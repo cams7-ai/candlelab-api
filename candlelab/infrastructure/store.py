@@ -50,6 +50,11 @@ class MongoStore:
         self.db.candles.create_index([("dataset_id", 1), ("open_time_ms", 1)], unique=True)
         self.db.acquisitions.create_index([("dataset_id", 1), ("acquired_at", 1)])
         self.db.sessions.create_index("id", unique=True)
+        self.db.session_time_windows.create_index("id", unique=True)
+        self.db.session_time_windows.create_index([("session_id", 1), ("id", 1)])
+        self.db.session_time_windows.create_index(
+            [("session_id", 1), ("start_time_ms", 1), ("end_time_ms", 1)]
+        )
         self.db.strategy_combinations.create_index("id", unique=True)
         self.db.strategy_combinations.create_index("name_key", unique=True)
         self.db.runs.create_index("id", unique=True)
@@ -313,7 +318,56 @@ class MongoStore:
             )
             self.db.sessions.update_one({"id": session_id, "deleting": True}, restore)
             raise
+        self.db.session_time_windows.delete_many({"session_id": session_id})
         self.db.sessions.delete_one({"id": session_id, "deleting": True})
+
+    def create_time_window(self, session_id, data):
+        session = self.session(session_id)
+        if not self.db.candles.find_one(
+            {
+                "dataset_id": session["dataset_id"],
+                "open_time_ms": {"$gte": data["start_time_ms"], "$lte": data["end_time_ms"]},
+            },
+            {"_id": 1},
+        ):
+            raise invalid("start_time_ms", "Nenhum candle disponível no intervalo informado.")
+        identity = {
+            "session_id": session_id,
+            "start_time_ms": data["start_time_ms"],
+            "end_time_ms": data["end_time_ms"],
+        }
+        if self.db.session_time_windows.find_one(identity, {"_id": 1}):
+            raise self._time_window_exists()
+        doc = {"id": uuid4().hex, "session_id": session_id, **data, "created_at": now().isoformat()}
+        try:
+            # The unique MongoDB primary key prevents simultaneous inserts of the
+            # same interval. The lookup above also recognizes older random _ids,
+            # preserving existing duplicates without a destructive migration.
+            self.db.session_time_windows.insert_one({"_id": digest(identity), **doc})
+        except DuplicateKeyError:
+            raise self._time_window_exists() from None
+        try:
+            # A session may be deleted between validation and insertion.
+            self.session(session_id)
+        except AppError:
+            self.db.session_time_windows.delete_one({"id": doc["id"]})
+            raise
+        return doc
+
+    @staticmethod
+    def _time_window_exists():
+        return AppError(
+            "TIME_WINDOW_EXISTS",
+            "Já existe uma janela com este intervalo nesta sessão.",
+            status=409,
+        )
+
+    def delete_time_window(self, session_id, window_id):
+        self.session(session_id)
+        if not self.db.session_time_windows.delete_one(
+            {"id": window_id, "session_id": session_id}
+        ).deleted_count:
+            raise AppError("NOT_FOUND", "Janela de tempo não encontrada nesta sessão.", status=404)
 
     def create_session(self, data, identifier=None):
         self.dataset(data["dataset_id"])

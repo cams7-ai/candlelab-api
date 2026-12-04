@@ -1,3 +1,4 @@
+from candlelab.domain.candles import MAX_TIME_MS
 from candlelab.domain.execution_profile import ExecutionProfile
 from candlelab.domain.series import SeriesDescriptor
 import re
@@ -66,6 +67,32 @@ class SessionRequest(Input):
         ):
             raise ValueError("Caixa deve ser positivo e taxa deve estar em [0,1).")
         return wire(d)
+
+
+class TimeWindowRequest(Input):
+    name: str = Field(min_length=1, max_length=200)
+    start_time_ms: Annotated[StrictInt, Field(ge=0, le=MAX_TIME_MS)]
+    end_time_ms: Annotated[StrictInt, Field(ge=0, le=MAX_TIME_MS)]
+
+    @field_validator("name")
+    @classmethod
+    def nonblank_name(cls, value):
+        value = value.strip()
+        if not value:
+            raise ValueError("Informe um nome para a janela.")
+        return value
+
+    @model_validator(mode="after")
+    def ordered(self):
+        if self.start_time_ms > self.end_time_ms:
+            raise ValueError("O fim deve ser igual ou posterior ao início.")
+        return self
+
+
+class SessionTimeWindow(TimeWindowRequest):
+    id: str
+    session_id: str
+    created_at: str
 
 
 class RunRequest(Input):

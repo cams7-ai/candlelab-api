@@ -37,6 +37,8 @@ from candlelab.schemas import (
     RunRequest,
     Session,
     SessionRequest,
+    TimeWindowRequest,
+    SessionTimeWindow,
 )
 
 
@@ -290,6 +292,26 @@ def create_app(settings=None, store=None, binance=None, cache=None, queue=None):
     @app.get(prefix + "/sessions/{session_id}", response_model=Session)
     def session(session_id: str):
         return store.session(session_id)
+
+    @app.get(prefix + "/sessions/{session_id}/time-windows", response_model=Page[SessionTimeWindow])
+    def time_windows(session_id: str, page: Annotated[Pagination, Depends()]):
+        store.session(session_id)
+        return store.page(
+            "session_time_windows", {"session_id": session_id}, page.limit, page.cursor
+        )
+
+    @app.post(
+        prefix + "/sessions/{session_id}/time-windows",
+        status_code=201,
+        response_model=SessionTimeWindow,
+    )
+    def create_time_window(session_id: str, request: TimeWindowRequest):
+        return store.create_time_window(session_id, request.model_dump())
+
+    @app.delete(prefix + "/sessions/{session_id}/time-windows/{window_id}", status_code=204)
+    def delete_time_window(session_id: str, window_id: str):
+        store.delete_time_window(session_id, window_id)
+        return Response(status_code=204)
 
     @app.post(prefix + "/sessions/{session_id}/runs", status_code=202, response_model=Run)
     def create_run(

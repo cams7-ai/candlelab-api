@@ -98,7 +98,9 @@ def test_errors_and_catalog_openapi(client, rows):
     assert catalog[0]["parameters_schema"]["properties"]["short_window"]["type"] == "integer"
     assert "5m" in client.get("/api/v1/instruments").json()["items"][0]["intervals"]
     schema = client.get("/openapi.json").json()
-    assert len(schema["paths"]) == 19
+    assert len(schema["paths"]) == 21
+    assert "/api/v1/sessions/{session_id}/time-windows" in schema["paths"]
+    assert "/api/v1/sessions/{session_id}/time-windows/{window_id}" in schema["paths"]
     assert "/api/v1/worker-queue" in schema["paths"]
     assert "/api/v1/runs/{run_id}/cancel" in schema["paths"]
     assert "/api/v1/indicators" in schema["paths"]
