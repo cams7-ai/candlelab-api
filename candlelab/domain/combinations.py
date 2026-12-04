@@ -18,10 +18,12 @@ COMBINABLE_IDS = {
     "TREND_FOLLOWING@1",
     "MOMENTUM@1",
     "MEAN_REVERSION@1",
+    "MEAN_REVERSION@2",
     "BREAKOUT@1",
     "SWING_TRADING@1",
     "EMA_ADX_ATR@1",
     "RSI_BOLLINGER@1",
+    "RSI_BOLLINGER@2",
     "BREAKOUT_VOLUME_ATR@1",
     "MACD_EMA_RSI@1",
 }
@@ -29,10 +31,15 @@ COMBINABLE_IDS = {
 
 def combinable(strategy_id, spec):
     from candlelab.domain.tutorial import COMPONENT_FIELDS
+    from candlelab.domain.report_strategies import SPECS
 
+    if strategy_id == "TV_ADX_BREAKOUT@1":
+        return True
     return (
-        strategy_id in COMBINABLE_IDS or strategy_id.removesuffix("@1") in COMPONENT_FIELDS
-    ) and (not spec.required_data or strategy_id == "RANKING_CONFIRMATION@1")
+        strategy_id in SPECS
+        or strategy_id in COMBINABLE_IDS
+        or strategy_id.split("@", 1)[0] in COMPONENT_FIELDS
+    ) and (not spec.required_data or strategy_id.split("@", 1)[0] == "RANKING_CONFIRMATION")
 
 
 class Member(Parameters):

@@ -7,7 +7,8 @@ from pydantic import Field, model_validator, field_validator
 
 from candlelab.domain.components import allows_rsi
 from candlelab.domain.errors import invalid
-from candlelab.domain.indicators import MovingAverage, RSI
+from candlelab.domain.indicators import MovingAverage as MovingAverage
+from candlelab.domain.indicators.runtime import IndicatorGraph
 from candlelab.domain.strategy_types import Parameters, Window, Evaluation, StrategySpec
 from candlelab.domain.numbers import INDICATOR_CONTEXT, decimal_input, wire
 
@@ -81,18 +82,29 @@ class IncrementalStrategy(Protocol):
 class CrossStrategy:
     def __init__(self, parameters, exponential=False, filtered=False):
         self.parameters = parameters
-        self.short = MovingAverage(parameters.short_window, exponential)
-        self.long = MovingAverage(parameters.long_window, exponential)
-        self.rsi = RSI(parameters.rsi_period) if filtered else None
+        self.indicator_graph = IndicatorGraph()
+        self.filtered = filtered
         self.prefix = "ema" if exponential else "sma"
         self.previous = None
 
     def on_close(self, candle):
         with localcontext(INDICATOR_CONTEXT):
-            short, long = self.short.update(candle.close), self.long.update(candle.close)
-            rsi = self.rsi.update(candle.close) if self.rsi else None
+            indicator = self.prefix.upper() + "@1"
+            short = self.indicator_graph.read(
+                indicator, {"period": self.parameters.short_window}, candle
+            )["value"]
+            long = self.indicator_graph.read(
+                indicator, {"period": self.parameters.long_window}, candle
+            )["value"]
+            rsi = (
+                self.indicator_graph.read("RSI@1", {"period": self.parameters.rsi_period}, candle)[
+                    "value"
+                ]
+                if self.filtered
+                else None
+            )
             values = {self.prefix + "_short": short, self.prefix + "_long": long}
-            if self.rsi:
+            if self.filtered:
                 values["rsi"] = rsi
             comparison = None if long is None else (short > long) - (short < long)
             previous, self.previous = self.previous, comparison
@@ -102,7 +114,7 @@ class CrossStrategy:
                 reason = "WARMUP"
             elif previous <= 0 < comparison:
                 side, reason = "BUY", "CROSS_UP"
-                if self.rsi and not allows_rsi(rsi, self.parameters.rsi_confirmation_min):
+                if self.filtered and not allows_rsi(rsi, self.parameters.rsi_confirmation_min):
                     side, reason = None, "RSI_FILTER_BLOCKED"
             elif previous >= 0 > comparison:
                 side, reason = "SELL", "CROSS_DOWN"
@@ -112,12 +124,14 @@ class CrossStrategy:
 class RSIStrategy:
     def __init__(self, parameters):
         self.parameters = parameters
-        self.rsi = RSI(parameters.period)
+        self.indicator_graph = IndicatorGraph()
         self.previous = None
 
     def on_close(self, candle):
         with localcontext(INDICATOR_CONTEXT):
-            current = self.rsi.update(candle.close)
+            current = self.indicator_graph.read(
+                "RSI@1", {"period": self.parameters.period}, candle
+            )["value"]
             previous, self.previous = self.previous, current
             ready = previous is not None and current is not None
             side, reason = None, "NO_CROSS" if ready else "WARMUP"
@@ -195,6 +209,30 @@ from candlelab.domain.tutorial import register  # noqa: E402
 
 register(REGISTRY)
 
+from candlelab.domain.rule_updates import register_rule_updates  # noqa: E402
+
+register_rule_updates(REGISTRY)
+
 from candlelab.domain.combinations import CUSTOM_ID, CUSTOM_SPEC  # noqa: E402
 
 REGISTRY[CUSTOM_ID] = CUSTOM_SPEC
+
+
+from candlelab.domain.report_strategies import register_report_strategies  # noqa: E402
+
+register_report_strategies(REGISTRY)
+
+
+from candlelab.domain.report_stop_strategies import register_report_stop_strategies  # noqa: E402
+
+register_report_stop_strategies(REGISTRY)
+
+
+from candlelab.domain.report_final_strategies import register_final_strategies  # noqa: E402
+
+register_final_strategies(REGISTRY)
+
+
+from candlelab.domain.order_composition import register_order_composition  # noqa: E402
+
+register_order_composition(REGISTRY)

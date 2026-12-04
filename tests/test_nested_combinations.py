@@ -111,6 +111,13 @@ def test_rejects_missing_signal_incompatible_groups_and_bounds():
 
 def test_published_recipes_resolve_to_reusable_rules():
     for item in catalog():
+        if item["id"] == "ORDER_COMBINATION@1":
+            assert (
+                item["defaults"]["members_json"]
+                and item["parameters_schema"]["properties"]["members_json"]["contentMediaType"]
+                == "application/json"
+            )
+            continue
         if item["category"] == "combination" or item["id"] == "SMA_RSI_FILTER@1":
             assert len(item["components"]) >= 2
             assert all(component["strategy_id"] in REGISTRY for component in item["components"])

@@ -3,7 +3,9 @@
 from decimal import Decimal as D, localcontext
 from fractions import Fraction
 
+from candlelab.domain.observation import observe, observe_candle
 from candlelab.domain.errors import invalid
+from candlelab.domain.orders import OrderIntent
 from candlelab.domain.numbers import MONEY_CONTEXT, NUMERIC_POLICY, wire
 
 
@@ -12,7 +14,9 @@ def floor_qty(budget, price, step):
     return (units.numerator // units.denominator) * step
 
 
-def simulate_external(candles, strategy, initial_cash, fee_rate, step, heartbeat):
+def simulate_external(
+    candles, strategy, initial_cash, fee_rate, step, heartbeat, end_policy="keep_open"
+):
     cash, btc, eth, cost, short_credit = initial_cash, D(0), D(0), D(0), D(0)
     fees = realized = trade_borrow = D(0)
     peak, drawdown = initial_cash, Fraction(0)
@@ -46,7 +50,9 @@ def simulate_external(candles, strategy, initial_cash, fee_rate, step, heartbeat
         events.append(item)
         return item
 
-    def fill(side, price, quantity, c, signal_id, asset="BTC", extra_fee=D(0)):
+    def fill(
+        side, price, quantity, c, signal_id, asset="BTC", extra_fee=D(0), at=None, reason=None
+    ):
         nonlocal cash, fees, buys, sells
         gross = quantity * price
         fee = gross * fee_rate + extra_fee
@@ -60,6 +66,8 @@ def simulate_external(candles, strategy, initial_cash, fee_rate, step, heartbeat
             side,
             c,
             signal_id=signal_id,
+            at=at,
+            **({"reason": reason} if reason else {}),
             price=wire(price),
             quantity=wire(quantity),
             fee=wire(fee),
@@ -92,7 +100,7 @@ def simulate_external(candles, strategy, initial_cash, fee_rate, step, heartbeat
                 side, signal_id = pending["side"], pending["id"]
                 skip = None
                 if strategy.kind == "ARBITRAGE":
-                    direction = pending["order"]["arbitrage_direction"]
+                    direction = OrderIntent.parse(pending["order"]).arbitrage_direction
                     ask = D(row["ask"] if direction == "A_B" else row["ask_b"])
                     bid = D(row["bid_b"] if direction == "A_B" else row["bid"])
                     transfer = D(strategy.p.transfer_rate)
@@ -169,6 +177,7 @@ def simulate_external(candles, strategy, initial_cash, fee_rate, step, heartbeat
                     )
                 )
             evaluation = strategy.on_close(c)
+            observe_candle(count, c)
             observed_ready |= evaluation.ready
             values = dict(evaluation.values)
             if strategy.kind == "PAIRS_TRADING":
@@ -193,6 +202,7 @@ def simulate_external(candles, strategy, initial_cash, fee_rate, step, heartbeat
                 )
             )
             if side:
+                observe("signal", side=side, reason=reason, open_time_ms=c.open_time_ms)
                 signal = event("signal", side, c, at=c.close_time_ms, reason=reason)
                 evaluations[-1]["signal_id"] = signal["id"]
                 pending = {**signal, "order": evaluation.order}
@@ -215,6 +225,36 @@ def simulate_external(candles, strategy, initial_cash, fee_rate, step, heartbeat
                 signal_id=pending["id"],
                 reason="NO_FUTURE_OPEN",
             )
+        if end_policy == "liquidate" and btc:
+            ticket = event("signal", "SELL", last, at=last.close_time_ms, reason="END_LIQUIDATION")
+            gross, fee = fill(
+                "SELL",
+                last.close,
+                btc,
+                last,
+                ticket["id"],
+                at=last.close_time_ms,
+                reason="END_LIQUIDATION",
+            )
+            pnl = gross - fee - cost
+            gross, fee = fill(
+                "BUY",
+                D(strategy.row(last)["eth_close"]),
+                eth,
+                last,
+                ticket["id"],
+                "ETH",
+                at=last.close_time_ms,
+                reason="END_LIQUIDATION",
+            )
+            pnl += short_credit - gross - fee
+            realized += pnl
+            trades += 1
+            wins += pnl - trade_borrow > 0
+            btc = eth = cost = short_credit = D(0)
+            equity[-1]["equity"] = wire(cash)
+            peak = max(peak, cash)
+            drawdown = max(drawdown, Fraction(peak - cash) / Fraction(peak))
         position_value = btc * last.close - eth * D(strategy.row(last).get("eth_close", "1"))
         final = cash + position_value
         unrealized = position_value - cost + short_credit

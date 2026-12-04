@@ -1,4 +1,5 @@
 from pydantic import BaseModel, Field, model_validator
+from typing import Literal
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from candlelab.domain.candles import INTERVALS
@@ -33,10 +34,20 @@ class Settings(BaseSettings):
     mongo_uri: str = "mongodb://localhost:27017"
     mongo_database: str = "candlelab"
     redis_url: str = "redis://localhost:6379/0"
+    log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] = "INFO"
+    log_progress_seconds: float = Field(default=5, ge=1, le=3600)
+    cancel_check_seconds: float = Field(default=1, ge=0.1, le=60)
+    analysis_cache_enabled: bool = True
+    analysis_cache_max_bytes: int = Field(default=8 * 1024 * 1024, ge=1024, le=64 * 1024 * 1024)
+    queue_redis_url: str = "redis://localhost:6380/0"
+    queue_reconcile_seconds: float = Field(default=10, ge=1, le=60)
     cors_origins: list[str] = ["http://localhost:3000", "http://localhost:5173"]
     instruments: list[Instrument] = [
         Instrument(symbol="BTCUSDT", base_asset="BTC"),
         Instrument(symbol="ETHUSDT", base_asset="ETH"),
+        Instrument(symbol="BNBUSDT", base_asset="BNB"),
+        Instrument(symbol="SOLUSDT", base_asset="SOL"),
+        Instrument(symbol="XRPUSDT", base_asset="XRP"),
     ]
     max_upload_bytes: int = Field(default=32 * 1024 * 1024, ge=1024, le=128 * 1024 * 1024)
     max_candles: int = Field(default=100_000, ge=1, le=1_000_000)

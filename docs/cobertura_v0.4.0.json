@@ -1,0 +1,1428 @@
+{
+  "version": "0.4.0",
+  "date": "2026-11-26",
+  "indicator_records": 137,
+  "strategy_records": 64,
+  "indicator_fiches": {
+    "1": {
+      "name": "24-hour volume",
+      "implementations": [
+        "VOLUME_24H@1"
+      ],
+      "evidence": "indicadores_mercado_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "2": {
+      "name": "Accumulation/distribution",
+      "implementations": [
+        "ADL@1"
+      ],
+      "evidence": "indicadores_mercado_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "3": {
+      "name": "Advance-decline line",
+      "implementations": [
+        "BREADTH_LINE@1"
+      ],
+      "evidence": "entrega_consolidada_v0.4.0.md",
+      "reference_nature": "Universo real definido: 5 pares Binance Spot",
+      "status": "Suporte implementado",
+      "limits": "Universo explícito e sincronizado; acumulador reinicia por execução."
+    },
+    "4": {
+      "name": "Advance-decline ratio",
+      "implementations": [
+        "BREADTH_RATIO@1"
+      ],
+      "evidence": "entrega_consolidada_v0.4.0.md",
+      "reference_nature": "Universo real definido: 5 pares Binance Spot",
+      "status": "Suporte implementado",
+      "limits": "Sem baixas, razão nula; estáveis excluídos."
+    },
+    "5": {
+      "name": "Advance-decline ratio (bars)",
+      "implementations": [
+        "ADVANCE_DECLINE_BARS@1"
+      ],
+      "evidence": "entrega_consolidada_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "6": {
+      "name": "Amplitude média diária",
+      "implementations": [
+        "DAILY_ADR@1"
+      ],
+      "evidence": "tendencias_sessoes_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "7": {
+      "name": "Amplitude média verdadeira",
+      "implementations": [
+        "ATR@2"
+      ],
+      "evidence": "entrega_consolidada_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "8": {
+      "name": "Arnaud Legoux moving average",
+      "implementations": [
+        "ALMA@1"
+      ],
+      "evidence": "indicadores_mercado_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "9": {
+      "name": "Aroon",
+      "implementations": [
+        "AROON@1"
+      ],
+      "evidence": "indicadores_mercado_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "10": {
+      "name": "Aroon oscillator",
+      "implementations": [
+        "AROON@1"
+      ],
+      "evidence": "indicadores_mercado_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "11": {
+      "name": "Auto fib extension",
+      "implementations": [
+        "PIVOT_FIB_EXTENSION@1"
+      ],
+      "evidence": "geometria_causal_v0.4.0.md",
+      "reference_nature": "Adaptação explícita sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Adaptação/aproximação declarada na referência; sem certificação do algoritmo nativo."
+    },
+    "12": {
+      "name": "Auto fib retracement",
+      "implementations": [
+        "PIVOT_FIB_RETRACEMENT@1"
+      ],
+      "evidence": "geometria_causal_v0.4.0.md",
+      "reference_nature": "Adaptação explícita sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Adaptação/aproximação declarada na referência; sem certificação do algoritmo nativo."
+    },
+    "13": {
+      "name": "Auto key levels - BETA",
+      "implementations": [
+        "PRIOR_DAY_VOLUME_PROFILE@1"
+      ],
+      "evidence": "entrega_consolidada_v0.4.0.md",
+      "reference_nature": "Aproximação sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Adaptação/aproximação declarada na referência; sem certificação do algoritmo nativo."
+    },
+    "14": {
+      "name": "Auto pitchfork",
+      "implementations": [
+        "PIVOT_PITCHFORK@1"
+      ],
+      "evidence": "geometria_causal_v0.4.0.md",
+      "reference_nature": "Adaptação explícita sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Adaptação/aproximação declarada na referência; sem certificação do algoritmo nativo."
+    },
+    "15": {
+      "name": "Auto trendlines - BETA",
+      "implementations": [
+        "PIVOT_TRENDLINE@1"
+      ],
+      "evidence": "geometria_causal_v0.4.0.md",
+      "reference_nature": "Adaptação explícita sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Adaptação/aproximação declarada na referência; sem certificação do algoritmo nativo."
+    },
+    "16": {
+      "name": "Average directional index",
+      "implementations": [
+        "DMI@1"
+      ],
+      "evidence": "entrega_consolidada_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "17": {
+      "name": "Awesome oscillator",
+      "implementations": [
+        "AWESOME_OSCILLATOR@1"
+      ],
+      "evidence": "indicadores_mercado_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "18": {
+      "name": "Balance of power",
+      "implementations": [
+        "BALANCE_OF_POWER@1"
+      ],
+      "evidence": "indicadores_mercado_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "19": {
+      "name": "Bandas de Bollinger",
+      "implementations": [
+        "BOLLINGER@1"
+      ],
+      "evidence": "entrega_consolidada_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "20": {
+      "name": "Bandas de Bollinger %B",
+      "implementations": [
+        "BOLLINGER_METRICS@1"
+      ],
+      "evidence": "indicadores_mercado_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "21": {
+      "name": "Barras de Bollinger",
+      "implementations": [
+        "web:src/bollingerBars.ts"
+      ],
+      "evidence": "entrega_consolidada_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "22": {
+      "name": "BBTrend",
+      "implementations": [
+        "BBTREND@1"
+      ],
+      "evidence": "tendencias_sessoes_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "23": {
+      "name": "CCI Woodies",
+      "implementations": [
+        "WOODIES_CCI@1"
+      ],
+      "evidence": "tendencias_sessoes_v0.4.0.md",
+      "reference_nature": "Aproximação sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Adaptação/aproximação declarada na referência; sem certificação do algoritmo nativo."
+    },
+    "24": {
+      "name": "Chaikin money flow",
+      "implementations": [
+        "CMF@1"
+      ],
+      "evidence": "indicadores_mercado_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "25": {
+      "name": "Chaikin oscillator",
+      "implementations": [
+        "CHAIKIN_OSCILLATOR@1"
+      ],
+      "evidence": "indicadores_mercado_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "26": {
+      "name": "Chande Kroll stop",
+      "implementations": [
+        "CHANDE_KROLL@1"
+      ],
+      "evidence": "tendencias_sessoes_v0.4.0.md",
+      "reference_nature": "Aproximação sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Adaptação/aproximação declarada na referência; sem certificação do algoritmo nativo."
+    },
+    "27": {
+      "name": "Chande momentum oscillator",
+      "implementations": [
+        "CMO@1"
+      ],
+      "evidence": "indicadores_mercado_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "28": {
+      "name": "Chandelier exit",
+      "implementations": [
+        "CHANDELIER_EXIT@1"
+      ],
+      "evidence": "tendencias_sessoes_v0.4.0.md",
+      "reference_nature": "Aproximação sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Adaptação/aproximação declarada na referência; sem certificação do algoritmo nativo."
+    },
+    "29": {
+      "name": "Chop zone",
+      "implementations": [
+        "CHOP_ZONE@1"
+      ],
+      "evidence": "geometria_causal_v0.4.0.md",
+      "reference_nature": "Adaptação explícita sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Adaptação/aproximação declarada na referência; sem certificação do algoritmo nativo."
+    },
+    "30": {
+      "name": "Choppiness index",
+      "implementations": [
+        "CHOPPINESS@1"
+      ],
+      "evidence": "osciladores_risco_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "31": {
+      "name": "Commodity channel index",
+      "implementations": [
+        "CCI@1"
+      ],
+      "evidence": "entrega_consolidada_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "32": {
+      "name": "Coppock curve",
+      "implementations": [
+        "COPPOCK@1"
+      ],
+      "evidence": "osciladores_risco_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "33": {
+      "name": "Correlation coefficient",
+      "implementations": [
+        "RETURN_CORRELATION@1",
+        "CORRELATION@2"
+      ],
+      "evidence": "entrega_consolidada_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Retornos preservados em @1; @2 permite preços ou retornos e fonte por dataset."
+    },
+    "34": {
+      "name": "Cumulative volume delta",
+      "implementations": [
+        "CVD_INTRABAR@1"
+      ],
+      "evidence": "intrabarras_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "35": {
+      "name": "Cumulative volume index",
+      "implementations": [
+        "BREADTH_CVI@1"
+      ],
+      "evidence": "entrega_consolidada_v0.4.0.md",
+      "reference_nature": "Universo real definido: 5 pares Binance Spot",
+      "status": "Suporte implementado",
+      "limits": "Volume cotado USDT; universo explícito, não toda a bolsa."
+    },
+    "36": {
+      "name": "Detrended price oscillator",
+      "implementations": [
+        "DPO@1"
+      ],
+      "evidence": "indicadores_mercado_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "37": {
+      "name": "Donchian channels",
+      "implementations": [
+        "DONCHIAN@2"
+      ],
+      "evidence": "entrega_consolidada_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "38": {
+      "name": "Double exponential moving average",
+      "implementations": [
+        "DEMA@1"
+      ],
+      "evidence": "indicadores_mercado_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "39": {
+      "name": "Ease of movement",
+      "implementations": [
+        "EASE_OF_MOVEMENT@1"
+      ],
+      "evidence": "osciladores_risco_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "40": {
+      "name": "Elder's force index",
+      "implementations": [
+        "ELDER_FORCE@1"
+      ],
+      "evidence": "indicadores_mercado_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "41": {
+      "name": "Envelope",
+      "implementations": [
+        "ENVELOPE@1"
+      ],
+      "evidence": "indicadores_mercado_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "42": {
+      "name": "Estocástico",
+      "implementations": [
+        "STOCHASTIC@1"
+      ],
+      "evidence": "entrega_consolidada_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "43": {
+      "name": "Exponential moving average",
+      "implementations": [
+        "EMA@2"
+      ],
+      "evidence": "entrega_consolidada_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "44": {
+      "name": "Fisher transform",
+      "implementations": [
+        "FISHER@1"
+      ],
+      "evidence": "osciladores_risco_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "45": {
+      "name": "Força Altista Baixista",
+      "implementations": [
+        "BULL_BEAR_POWER@1"
+      ],
+      "evidence": "indicadores_mercado_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "46": {
+      "name": "Gaps",
+      "implementations": [
+        "RANGE_GAPS@1"
+      ],
+      "evidence": "geometria_causal_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "47": {
+      "name": "Historical volatility",
+      "implementations": [
+        "HISTORICAL_VOLATILITY@1"
+      ],
+      "evidence": "osciladores_risco_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "48": {
+      "name": "Hull moving average",
+      "implementations": [
+        "HMA@1"
+      ],
+      "evidence": "entrega_consolidada_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "49": {
+      "name": "IFR de Connors",
+      "implementations": [
+        "CONNORS_RSI@1"
+      ],
+      "evidence": "osciladores_risco_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "50": {
+      "name": "Intervalo percentual de Williams",
+      "implementations": [
+        "WILLIAMS_R@1"
+      ],
+      "evidence": "indicadores_mercado_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "51": {
+      "name": "Kaufman's adaptive moving average",
+      "implementations": [
+        "KAMA@1"
+      ],
+      "evidence": "osciladores_risco_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "52": {
+      "name": "Keltner channels",
+      "implementations": [
+        "KELTNER@1"
+      ],
+      "evidence": "entrega_consolidada_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "53": {
+      "name": "Klinger oscillator",
+      "implementations": [
+        "KLINGER@1"
+      ],
+      "evidence": "componentes_avancados_v0.4.0.md",
+      "reference_nature": "Adaptação explícita sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Adaptação/aproximação declarada na referência; sem certificação do algoritmo nativo."
+    },
+    "54": {
+      "name": "Know sure thing",
+      "implementations": [
+        "KST@1"
+      ],
+      "evidence": "osciladores_risco_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "55": {
+      "name": "Largura da Banda de Bollinger",
+      "implementations": [
+        "BOLLINGER_METRICS@1"
+      ],
+      "evidence": "indicadores_mercado_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "56": {
+      "name": "Least squares moving average",
+      "implementations": [
+        "LSMA@1"
+      ],
+      "evidence": "osciladores_risco_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "57": {
+      "name": "Linear regression channel",
+      "implementations": [
+        "ROLLING_REGRESSION_CHANNEL@1"
+      ],
+      "evidence": "contexto_causal_v0.4.0.md",
+      "reference_nature": "Visualização retrospectiva sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "58": {
+      "name": "Mass index",
+      "implementations": [
+        "MASS_INDEX@1"
+      ],
+      "evidence": "osciladores_risco_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "59": {
+      "name": "McGinley dynamic",
+      "implementations": [
+        "MCGINLEY@1"
+      ],
+      "evidence": "componentes_avancados_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "60": {
+      "name": "Mediana",
+      "implementations": [
+        "MEDIAN_BANDS@1"
+      ],
+      "evidence": "componentes_avancados_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "61": {
+      "name": "Momentum",
+      "implementations": [
+        "MOMENTUM@1"
+      ],
+      "evidence": "entrega_consolidada_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "62": {
+      "name": "Money flow index",
+      "implementations": [
+        "MFI@1"
+      ],
+      "evidence": "indicadores_mercado_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "63": {
+      "name": "Moon phases",
+      "implementations": [
+        "MOON_PHASES@1"
+      ],
+      "evidence": "entrega_consolidada_v0.4.0.md",
+      "reference_nature": "Calendário lunar calculado pelas datas UTC reais",
+      "status": "Suporte implementado",
+      "limits": "Astronomy Engine 2.1.19; eventos publicados no fechamento do candle que contém o instante."
+    },
+    "64": {
+      "name": "Moving average crossover",
+      "implementations": [
+        "MA_CROSS@1"
+      ],
+      "evidence": "contexto_causal_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "65": {
+      "name": "Moving average ribbon",
+      "implementations": [
+        "MA_RIBBON@1",
+        "MA_RIBBON@2"
+      ],
+      "evidence": "contexto_causal_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "66": {
+      "name": "Multi-time period charts",
+      "implementations": [
+        "web:src/periodBoxes.ts"
+      ],
+      "evidence": "entrega_consolidada_v0.4.0.md",
+      "reference_nature": "Visualização retrospectiva sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Caixas UTC dia/semana/mês/trimestre/ano; Heikin Ashi apenas visual."
+    },
+    "67": {
+      "name": "Média móvel convergente e divergente",
+      "implementations": [
+        "MACD@2"
+      ],
+      "evidence": "entrega_consolidada_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "68": {
+      "name": "Média móvel ponderada por volume",
+      "implementations": [
+        "VWMA@1"
+      ],
+      "evidence": "entrega_consolidada_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "69": {
+      "name": "Média Móvel Tripla (TRIX)",
+      "implementations": [
+        "TRIX@1"
+      ],
+      "evidence": "indicadores_mercado_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "70": {
+      "name": "Negative volume index",
+      "implementations": [
+        "NVI@1"
+      ],
+      "evidence": "indicadores_mercado_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "71": {
+      "name": "Net volume",
+      "implementations": [
+        "NET_VOLUME@1"
+      ],
+      "evidence": "indicadores_mercado_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "72": {
+      "name": "Nuvem Ichimoku",
+      "implementations": [
+        "ICHIMOKU@1"
+      ],
+      "evidence": "entrega_consolidada_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "73": {
+      "name": "On-balance volume",
+      "implementations": [
+        "OBV@1"
+      ],
+      "evidence": "indicadores_mercado_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "74": {
+      "name": "Open interest",
+      "implementations": [
+        "OPEN_INTEREST@1"
+      ],
+      "evidence": "entrega_consolidada_v0.4.0.md",
+      "reference_nature": "Exemplo real de futuros · separado do mercado Spot",
+      "status": "Suporte implementado",
+      "limits": "Snapshot Futures identificado; última observação dentro da barra, sem preenchimento de lacunas."
+    },
+    "75": {
+      "name": "Percentage volume oscillator",
+      "implementations": [
+        "PVO@1"
+      ],
+      "evidence": "indicadores_mercado_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "76": {
+      "name": "Performance",
+      "implementations": [
+        "PERFORMANCE@1"
+      ],
+      "evidence": "indicadores_mercado_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "77": {
+      "name": "Pivot points high low",
+      "implementations": [
+        "PIVOTS@1"
+      ],
+      "evidence": "entrega_consolidada_v0.4.0.md",
+      "reference_nature": "Adaptação explícita sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Adaptação/aproximação declarada na referência; sem certificação do algoritmo nativo."
+    },
+    "78": {
+      "name": "Pivot points standard",
+      "implementations": [
+        "PIVOTS_STANDARD@1",
+        "PIVOTS_STANDARD@2"
+      ],
+      "evidence": "tendencias_sessoes_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "79": {
+      "name": "Positive volume index",
+      "implementations": [
+        "PVI@1"
+      ],
+      "evidence": "indicadores_mercado_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "80": {
+      "name": "Preço médio ponderado por volume",
+      "implementations": [
+        "ANCHORED_VWAP@1",
+        "ANCHORED_VWAP@2"
+      ],
+      "evidence": "tendencias_sessoes_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "81": {
+      "name": "Price momentum oscillator",
+      "implementations": [
+        "PMO@1"
+      ],
+      "evidence": "tendencias_sessoes_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "82": {
+      "name": "Price oscillator",
+      "implementations": [
+        "PPO@1"
+      ],
+      "evidence": "indicadores_mercado_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "83": {
+      "name": "Price target",
+      "implementations": [
+        "ANALYST_PRICE_TARGET@1"
+      ],
+      "evidence": "entrega_consolidada_v0.4.0.md",
+      "reference_nature": "Consenso de analistas não disponível neste estudo",
+      "status": "Mock fictício disponível; importação real pronta",
+      "limits": "Mock identificado em interface/diagnósticos/PDF; consenso real depende de fonte externa."
+    },
+    "84": {
+      "name": "Price-volume trend",
+      "implementations": [
+        "PVT@1"
+      ],
+      "evidence": "indicadores_mercado_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "85": {
+      "name": "Pring's special K",
+      "implementations": [
+        "SPECIAL_K@1"
+      ],
+      "evidence": "tendencias_sessoes_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "86": {
+      "name": "Rank correlation index",
+      "implementations": [
+        "RCI@1"
+      ],
+      "evidence": "componentes_avancados_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "87": {
+      "name": "Rate of change",
+      "implementations": [
+        "ROC@1"
+      ],
+      "evidence": "entrega_consolidada_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "88": {
+      "name": "RCI ribbon",
+      "implementations": [
+        "RCI_RIBBON@1"
+      ],
+      "evidence": "componentes_avancados_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "89": {
+      "name": "Relative strength index",
+      "implementations": [
+        "RSI@1"
+      ],
+      "evidence": "entrega_consolidada_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "90": {
+      "name": "Relative vigor index",
+      "implementations": [
+        "RELATIVE_VIGOR@1"
+      ],
+      "evidence": "componentes_avancados_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "91": {
+      "name": "Relative volatility index",
+      "implementations": [
+        "RELATIVE_VOLATILITY@1"
+      ],
+      "evidence": "componentes_avancados_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "92": {
+      "name": "Relative volume at time",
+      "implementations": [
+        "RELATIVE_VOLUME_TIME@1"
+      ],
+      "evidence": "contexto_causal_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "93": {
+      "name": "Rob Booker - intraday pivot points",
+      "implementations": [
+        "UTC_BLOCK_PIVOT@1"
+      ],
+      "evidence": "confirmacoes_v0.4.0.md",
+      "reference_nature": "Adaptação explícita sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Adaptação/aproximação declarada na referência; sem certificação do algoritmo nativo."
+    },
+    "94": {
+      "name": "Rob Booker - Knoxville divergence",
+      "implementations": [
+        "KNOXVILLE_DIVERGENCE@1"
+      ],
+      "evidence": "confirmacoes_v0.4.0.md",
+      "reference_nature": "Adaptação explícita sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Adaptação/aproximação declarada na referência; sem certificação do algoritmo nativo."
+    },
+    "95": {
+      "name": "Rob Booker - missed pivot points",
+      "implementations": [
+        "MISSED_PIVOT@1"
+      ],
+      "evidence": "confirmacoes_v0.4.0.md",
+      "reference_nature": "Adaptação explícita sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Adaptação/aproximação declarada na referência; sem certificação do algoritmo nativo."
+    },
+    "96": {
+      "name": "Rob Booker - reversal",
+      "implementations": [
+        "ROB_BOOKER_REVERSAL@1"
+      ],
+      "evidence": "confirmacoes_v0.4.0.md",
+      "reference_nature": "Adaptação explícita sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Adaptação/aproximação declarada na referência; sem certificação do algoritmo nativo."
+    },
+    "97": {
+      "name": "Rob Booker - Ziv ghost pivots",
+      "implementations": [
+        "DEVELOPING_PIVOT@1"
+      ],
+      "evidence": "tendencias_sessoes_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "98": {
+      "name": "RSI divergence indicator",
+      "implementations": [
+        "RSI_DIVERGENCE@1"
+      ],
+      "evidence": "confirmacoes_v0.4.0.md",
+      "reference_nature": "Adaptação explícita sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Adaptação/aproximação declarada na referência; sem certificação do algoritmo nativo."
+    },
+    "99": {
+      "name": "RSI Estocástico",
+      "implementations": [
+        "STOCH_RSI@1"
+      ],
+      "evidence": "componentes_avancados_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "100": {
+      "name": "SAR Parabólico",
+      "implementations": [
+        "PARABOLIC_SAR@1"
+      ],
+      "evidence": "entrega_consolidada_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "101": {
+      "name": "Sazonalidade",
+      "implementations": [
+        "SEASONALITY_MONTH@1",
+        "SEASONALITY_CALENDAR@1"
+      ],
+      "evidence": "entrega_consolidada_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Tabela e barras mensais; exige histórico suficiente."
+    },
+    "102": {
+      "name": "Simple moving average",
+      "implementations": [
+        "SMA@1"
+      ],
+      "evidence": "entrega_consolidada_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "103": {
+      "name": "SMI ergodic indicator",
+      "implementations": [
+        "SMI_ERGODIC@1"
+      ],
+      "evidence": "componentes_avancados_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "104": {
+      "name": "SMI ergodic oscillator",
+      "implementations": [
+        "SMI_ERGODIC@1"
+      ],
+      "evidence": "componentes_avancados_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "105": {
+      "name": "Smoothed moving average",
+      "implementations": [
+        "SMMA@1"
+      ],
+      "evidence": "indicadores_mercado_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "106": {
+      "name": "Stochastic momentum index",
+      "implementations": [
+        "STOCHASTIC_MOMENTUM@1"
+      ],
+      "evidence": "componentes_avancados_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "107": {
+      "name": "Supertrend",
+      "implementations": [
+        "SUPERTREND@1"
+      ],
+      "evidence": "entrega_consolidada_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "108": {
+      "name": "Technical ratings",
+      "implementations": [
+        "TECHNICAL_RATINGS_MA@1",
+        "TECHNICAL_RATINGS@2",
+        "TECHNICAL_RATINGS_MTF@1"
+      ],
+      "evidence": "entrega_consolidada_v0.4.0.md",
+      "reference_nature": "Technical Ratings · opção Médias (15 componentes)",
+      "status": "Suporte implementado",
+      "limits": "MA-only @1 preservado; @2: 26 votos, grupos, nuvem deslocada 26 barras e tendência EMA50 explícita. Tabela simultânea UTC confirmada via MTF@1."
+    },
+    "109": {
+      "name": "Time-weighted average price",
+      "implementations": [
+        "DAILY_TWAP@1",
+        "TWAP@2"
+      ],
+      "evidence": "tendencias_sessoes_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "110": {
+      "name": "Trading sessions",
+      "implementations": [
+        "UTC_SESSIONS@1"
+      ],
+      "evidence": "contexto_causal_v0.4.0.md",
+      "reference_nature": "Recorte horário ilustrativo sobre preços reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "111": {
+      "name": "Trend strength index",
+      "implementations": [
+        "TREND_STRENGTH@1"
+      ],
+      "evidence": "osciladores_risco_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "112": {
+      "name": "Triple exponential moving average",
+      "implementations": [
+        "TEMA@1"
+      ],
+      "evidence": "indicadores_mercado_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "113": {
+      "name": "True strength index",
+      "implementations": [
+        "TRUE_STRENGTH@1"
+      ],
+      "evidence": "osciladores_risco_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "114": {
+      "name": "Ulcer index",
+      "implementations": [
+        "ULCER_INDEX@1"
+      ],
+      "evidence": "osciladores_risco_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "115": {
+      "name": "Ultimate oscillator",
+      "implementations": [
+        "ULTIMATE_OSCILLATOR@1"
+      ],
+      "evidence": "osciladores_risco_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "116": {
+      "name": "Up/down volume",
+      "implementations": [
+        "UP_DOWN_INTRABAR@1"
+      ],
+      "evidence": "intrabarras_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "117": {
+      "name": "Visible average price",
+      "implementations": [
+        "web:src/visibleAverage.ts"
+      ],
+      "evidence": "entrega_consolidada_v0.4.0.md",
+      "reference_nature": "Visualização retrospectiva sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "118": {
+      "name": "Volatility stop",
+      "implementations": [
+        "VOLATILITY_STOP@1"
+      ],
+      "evidence": "tendencias_sessoes_v0.4.0.md",
+      "reference_nature": "Adaptação explícita sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Adaptação/aproximação declarada na referência; sem certificação do algoritmo nativo."
+    },
+    "119": {
+      "name": "Volume",
+      "implementations": [
+        "VOLUME@1"
+      ],
+      "evidence": "indicadores_mercado_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "120": {
+      "name": "Volume delta",
+      "implementations": [
+        "VOLUME_DELTA_INTRABAR@1"
+      ],
+      "evidence": "intrabarras_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "121": {
+      "name": "Vortex indicator",
+      "implementations": [
+        "VORTEX@1"
+      ],
+      "evidence": "osciladores_risco_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "122": {
+      "name": "VWAP auto-anchored",
+      "implementations": [
+        "VWAP_PERIODIC@1",
+        "ANCHORED_VWAP@2"
+      ],
+      "evidence": "tendencias_sessoes_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "123": {
+      "name": "Weighted moving average",
+      "implementations": [
+        "WMA@1"
+      ],
+      "evidence": "entrega_consolidada_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "124": {
+      "name": "Williams alligator",
+      "implementations": [
+        "WILLIAMS_ALLIGATOR@1"
+      ],
+      "evidence": "tendencias_sessoes_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    },
+    "125": {
+      "name": "Williams fractal",
+      "implementations": [
+        "WILLIAMS_FRACTAL@1"
+      ],
+      "evidence": "contexto_causal_v0.4.0.md",
+      "reference_nature": "Adaptação explícita sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Adaptação/aproximação declarada na referência; sem certificação do algoritmo nativo."
+    },
+    "126": {
+      "name": "Zigzag",
+      "implementations": [
+        "ZIGZAG_CONFIRMED@1"
+      ],
+      "evidence": "entrega_consolidada_v0.4.0.md",
+      "reference_nature": "Visualização retrospectiva sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Pivôs confirmados; desenho retrospectivo e última perna revisável, sem antecipar sinais."
+    },
+    "127": {
+      "name": "Índice de movimento direcional",
+      "implementations": [
+        "DMI@1"
+      ],
+      "evidence": "entrega_consolidada_v0.4.0.md",
+      "reference_nature": "Cálculo sobre dados reais",
+      "status": "Suporte implementado",
+      "limits": "Convenções locais de parâmetros, aquecimento e causalidade; ver documentação do componente."
+    }
+  },
+  "strategy_fiches": {
+    "5": {
+      "name": "Consecutive up/down",
+      "executors": [
+        "TV_CONSECUTIVE_UP_DOWN@1"
+      ]
+    },
+    "7": {
+      "name": "Inside bar",
+      "executors": [
+        "TV_INSIDE_BAR@1"
+      ]
+    },
+    "12": {
+      "name": "Outside bar",
+      "executors": [
+        "TV_OUTSIDE_BAR@1"
+      ]
+    },
+    "11": {
+      "name": "Moving average crossover — confirmação",
+      "executors": [
+        "TV_MA_CONFIRMATION@1"
+      ]
+    },
+    "8": {
+      "name": "Keltner channels",
+      "executors": [
+        "TV_KELTNER@1"
+      ]
+    },
+    "9": {
+      "name": "MACD — histograma",
+      "executors": [
+        "TV_MACD@1"
+      ]
+    },
+    "13": {
+      "name": "Parabolic SAR — confirmação no fechamento",
+      "executors": [
+        "TV_PARABOLIC_SAR@1"
+      ]
+    },
+    "14": {
+      "name": "Pivot extension — confirmação causal",
+      "executors": [
+        "TV_PIVOT_EXTENSION@1"
+      ]
+    },
+    "18": {
+      "name": "RSI — regras do relatório",
+      "executors": [
+        "TV_RSI@1"
+      ]
+    },
+    "19": {
+      "name": "Stochastic slow",
+      "executors": [
+        "TV_STOCHASTIC_SLOW@1"
+      ]
+    },
+    "20": {
+      "name": "Supertrend — mudança de estado",
+      "executors": [
+        "TV_SUPERTREND@1"
+      ]
+    },
+    "22": {
+      "name": "Two moving averages crossover",
+      "executors": [
+        "TV_TWO_MA_CROSS@1"
+      ]
+    },
+    "2": {
+      "name": "Bollinger Bands — ordens stop",
+      "executors": [
+        "TV_BOLLINGER_STOP@1"
+      ]
+    },
+    "3": {
+      "name": "Bollinger Bands Directed — Spot comprado",
+      "executors": [
+        "TV_BOLLINGER_DIRECTED_STOP@1"
+      ]
+    },
+    "4": {
+      "name": "Channel breakout — ordens stop",
+      "executors": [
+        "TV_CHANNEL_BREAKOUT@1"
+      ]
+    },
+    "10": {
+      "name": "Momentum — ordens stop",
+      "executors": [
+        "TV_MOMENTUM_STOP@1"
+      ]
+    },
+    "15": {
+      "name": "Pivot reversal — ordens stop",
+      "executors": [
+        "TV_PIVOT_REVERSAL@1"
+      ]
+    },
+    "16": {
+      "name": "Price channel — ordens stop",
+      "executors": [
+        "TV_PRICE_CHANNEL@1"
+      ]
+    },
+    "23": {
+      "name": "Volatility expansion-close — ordens stop",
+      "executors": [
+        "TV_VOLATILITY_EXPANSION@1"
+      ]
+    },
+    "1": {
+      "name": "Bar up/down — limite diário UTC",
+      "executors": [
+        "TV_BAR_UP_DOWN@1"
+      ]
+    },
+    "6": {
+      "name": "Greedy — adições e proteção em ticks",
+      "executors": [
+        "TV_GREEDY@1"
+      ]
+    },
+    "17": {
+      "name": "ADX breakout — caixa de consolidação",
+      "executors": [
+        "TV_ADX_BREAKOUT@1"
+      ]
+    },
+    "21": {
+      "name": "Technical Ratings — grupo MAs 15",
+      "executors": [
+        "TV_TECHNICAL_RATINGS@1",
+        "TV_TECHNICAL_RATINGS@2"
+      ]
+    }
+  }
+}

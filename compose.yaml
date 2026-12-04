@@ -1,25 +1,34 @@
 x-app: &app
   build: .
-  image: candlelab-api:0.2.0
+  image: candlelab-api:0.4.0
   environment: &environment
     CANDLELAB_MONGO_URI: mongodb://mongo:27017
     CANDLELAB_MONGO_DATABASE: ${CANDLELAB_MONGO_DATABASE:-candlelab}
     CANDLELAB_REDIS_URL: redis://redis:6379/0
+    CANDLELAB_QUEUE_REDIS_URL: redis://redis-queue:6379/0
+    CANDLELAB_QUEUE_RECONCILE_SECONDS: ${CANDLELAB_QUEUE_RECONCILE_SECONDS:-10}
     CANDLELAB_CORS_ORIGINS: '${CANDLELAB_CORS_ORIGINS:-["http://localhost:3000","http://localhost:5173"]}'
     CANDLELAB_MAX_UPLOAD_BYTES: ${CANDLELAB_MAX_UPLOAD_BYTES:-33554432}
     CANDLELAB_MAX_CANDLES: ${CANDLELAB_MAX_CANDLES:-100000}
     CANDLELAB_BATCH_SIZE: ${CANDLELAB_BATCH_SIZE:-500}
     CANDLELAB_CACHE_TTL: ${CANDLELAB_CACHE_TTL:-300}
+    CANDLELAB_LOG_LEVEL: ${CANDLELAB_LOG_LEVEL:-INFO}
+    CANDLELAB_LOG_PROGRESS_SECONDS: ${CANDLELAB_LOG_PROGRESS_SECONDS:-5}
+    CANDLELAB_CANCEL_CHECK_SECONDS: ${CANDLELAB_CANCEL_CHECK_SECONDS:-1}
+    CANDLELAB_ANALYSIS_CACHE_ENABLED: ${CANDLELAB_ANALYSIS_CACHE_ENABLED:-true}
+    CANDLELAB_ANALYSIS_CACHE_MAX_BYTES: ${CANDLELAB_ANALYSIS_CACHE_MAX_BYTES:-8388608}
     CANDLELAB_LEASE_SECONDS: ${CANDLELAB_LEASE_SECONDS:-60}
     CANDLELAB_POLL_SECONDS: ${CANDLELAB_POLL_SECONDS:-1}
     CANDLELAB_BINANCE_TIMEOUT: ${CANDLELAB_BINANCE_TIMEOUT:-10}
     CANDLELAB_BINANCE_RETRIES: ${CANDLELAB_BINANCE_RETRIES:-3}
     CANDLELAB_MAX_RETRY_AFTER: ${CANDLELAB_MAX_RETRY_AFTER:-30}
-    CANDLELAB_INSTRUMENTS: '${CANDLELAB_INSTRUMENTS:-[{"symbol":"BTCUSDT","base_asset":"BTC"},{"symbol":"ETHUSDT","base_asset":"ETH"}]}'
+    CANDLELAB_INSTRUMENTS: '${CANDLELAB_INSTRUMENTS:-[{"symbol":"BTCUSDT","base_asset":"BTC"},{"symbol":"ETHUSDT","base_asset":"ETH"},{"symbol":"BNBUSDT","base_asset":"BNB"},{"symbol":"SOLUSDT","base_asset":"SOL"},{"symbol":"XRPUSDT","base_asset":"XRP"}]}'
   depends_on:
     mongo:
       condition: service_healthy
     redis:
+      condition: service_started
+    redis-queue:
       condition: service_started
   restart: unless-stopped
   init: true
@@ -36,6 +45,8 @@ services:
       retries: 5
   worker:
     <<: *app
+    deploy:
+      replicas: ${WORKER_REPLICAS:-1}
     command: [python, -m, candlelab.worker]
     healthcheck:
       test: [CMD, python, -c, "from candlelab.config import Settings; from candlelab.infrastructure.store import MongoStore; MongoStore(Settings()).ping()"]
@@ -67,5 +78,20 @@ services:
       retries: 5
     restart: unless-stopped
 
+  redis-queue:
+    image: redis:7.4.2-alpine
+    ports:
+      - '${DOCKER_BIND_IP:-0.0.0.0}:${QUEUE_REDIS_PORT:-6380}:6379'
+    command: [redis-server, --bind, 0.0.0.0, --protected-mode, 'no', --maxmemory, 128mb, --maxmemory-policy, noeviction, --appendonly, 'yes', --appendfsync, everysec]
+    volumes:
+      - redis_queue_data:/data
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
 volumes:
   mongo_data:
+  redis_queue_data:

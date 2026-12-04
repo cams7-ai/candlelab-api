@@ -3,24 +3,60 @@
 from decimal import Decimal, Inexact, localcontext
 from fractions import Fraction
 
+from candlelab.domain.observation import observe, observe_candle
 from candlelab.domain.errors import invalid
 from candlelab.domain.numbers import MONEY_CONTEXT, NUMERIC_POLICY, wire
 from candlelab.domain.strategies import resolve
+from candlelab.domain.orders import OrderIntent, purchase_quantity
 
 ENGINE_VERSION = "CANDLELAB_ENGINE@1"
 EXECUTION_POLICY = "NEXT_OPEN_ALL_IN_KEEP_OPEN@1"
 
 
 def simulate(
-    candles, strategy_id, parameters, initial_cash, fee_rate, quantity_step, heartbeat=None
+    candles,
+    strategy_id,
+    parameters,
+    initial_cash,
+    fee_rate,
+    quantity_step,
+    heartbeat=None,
+    end_policy="keep_open",
 ):
+    from candlelab.domain.analysis import ANALYSIS_ID, simulate_analysis
+
+    if strategy_id == ANALYSIS_ID:
+        return simulate_analysis(candles, parameters, heartbeat)
     spec, params = resolve(strategy_id, parameters)
+    if end_policy == "liquidate" and hasattr(params, "end_policy"):
+        params = params.model_copy(update={"end_policy": "liquidate"})
     strategy = spec.factory(params)
+    from candlelab.domain.indicators.runtime import bind_indicators
+
+    bind_indicators(strategy)
+    from candlelab.domain.report_stop_strategies import SPECS as STOP_STRATEGIES
+    from candlelab.domain.stop_orders import StopOrderIntent
+
+    from candlelab.domain.report_final_strategies import PROTECTED_IDS
+
+    if strategy_id in PROTECTED_IDS:
+        from candlelab.domain.protected_engine import simulate_protected
+
+        return simulate_protected(
+            candles, strategy_id, strategy, initial_cash, fee_rate, quantity_step, heartbeat
+        )
+    stop_mode = strategy_id in STOP_STRATEGIES
     if strategy_id in ("ARBITRAGE@1", "PAIRS_TRADING@1"):
         from candlelab.domain.external_engine import simulate_external
 
         return simulate_external(
-            candles, strategy, initial_cash, fee_rate, quantity_step, heartbeat
+            candles,
+            strategy,
+            initial_cash,
+            fee_rate,
+            quantity_step,
+            heartbeat,
+            end_policy=end_policy,
         )
     cash, qty, cost, fees, realized = initial_cash, Decimal(0), Decimal(0), Decimal(0), Decimal(0)
     peak, max_drawdown = initial_cash, Fraction(0)
@@ -71,39 +107,36 @@ def simulate(
                     else ("NO_POSITION" if side == "SELL" and not qty else None)
                 )
                 new_qty = qty
+                intent = (StopOrderIntent if stop_mode else OrderIntent).parse(pending.get("order"))
                 order = pending.get("order") or {}
-                price = candle.open
-                if order.get("limit_price") is not None:
-                    limit = order["limit_price"]
-                    if order.get("maker"):
-                        row = strategy.row(candle)
-                        if not row["maker_buy_filled" if side == "BUY" else "maker_sell_filled"]:
-                            reason = "PASSIVE_ORDER_NOT_FILLED"
-                        price = limit
-                    elif (side == "BUY" and candle.low > limit) or (
-                        side == "SELL" and candle.high < limit
-                    ):
-                        reason = "LIMIT_NOT_TOUCHED"
-                    else:
-                        price = (
-                            min(candle.open, limit) if side == "BUY" else max(candle.open, limit)
-                        )
+                price = intent.reference_price(candle, side)
+                if stop_mode:
+                    if not intent.is_active(candle):
+                        reason = "STOP_ORDER_EXPIRED"
+                    elif not reason and price is None:
+                        reason, price = "STOP_NOT_TOUCHED", candle.open
+                    elif not reason and side == "BUY" and intent.ambiguous_flat_entry(candle):
+                        reason = "AMBIGUOUS_STOP_BAR"
+                elif intent.maker:
+                    row = strategy.row(candle)
+                    if not row["maker_buy_filled" if side == "BUY" else "maker_sell_filled"]:
+                        reason = "PASSIVE_ORDER_NOT_FILLED"
+                elif price is None:
+                    reason, price = "LIMIT_NOT_TOUCHED", candle.open
                 if strategy_id == "SCALPING@1" or (
                     strategy_id == "MARKET_MAKING@1" and not order.get("maker")
                 ):
                     row = strategy.row(candle)
                     price = Decimal(row["ask" if side == "BUY" else "bid"])
                 if not reason and side == "BUY":
-                    # Exact rational floor prevents a division rounding across the step boundary.
-                    budget = (
-                        min(Fraction(cash), Fraction(initial_cash) / order["installments"])
-                        if order.get("installments")
-                        else Fraction(cash)
+                    new_qty = purchase_quantity(
+                        cash,
+                        initial_cash,
+                        price,
+                        fee_rate,
+                        quantity_step,
+                        intent.installments,
                     )
-                    units = budget / (
-                        Fraction(price) * (1 + Fraction(fee_rate)) * Fraction(quantity_step)
-                    )
-                    new_qty = (units.numerator // units.denominator) * quantity_step
                     if new_qty == 0:
                         reason = "ZERO_QUANTITY"
                 if not reason and strategy_id in ("SCALPING@1", "MARKET_MAKING@1"):
@@ -119,9 +152,16 @@ def simulate(
                         "skipped",
                         side,
                         pending["open_time_ms"],
-                        candle.open_time_ms,
+                        candle.close_time_ms
+                        if stop_mode
+                        and (
+                            reason in ("STOP_NOT_TOUCHED", "AMBIGUOUS_STOP_BAR")
+                            or (intent.is_active(candle) and price != candle.open)
+                        )
+                        else candle.open_time_ms,
                         signal_id=signal_id,
                         reason=reason,
+                        **(intent.event_fields() if stop_mode else {}),
                     )
                 else:
                     gross = new_qty * price
@@ -148,8 +188,10 @@ def simulate(
                         side,
                         candle.open_time_ms,
                         candle.close_time_ms
-                        if order.get("limit_price") is not None
-                        and not order.get("maker")
+                        if (
+                            stop_mode
+                            or (order.get("limit_price") is not None and not order.get("maker"))
+                        )
                         and price != candle.open
                         else candle.open_time_ms,
                         signal_id=signal_id,
@@ -157,6 +199,16 @@ def simulate(
                         quantity=wire(new_qty),
                         fee=wire(fee),
                         gross=wire(gross),
+                        **(
+                            {
+                                **intent.event_fields(),
+                                "time_resolution": "OPEN"
+                                if price == candle.open
+                                else "INTRABAR_UNKNOWN",
+                            }
+                            if stop_mode
+                            else {}
+                        ),
                     )
                     ledger.append(
                         {
@@ -176,6 +228,7 @@ def simulate(
                         strategy.on_fill(side, price)
                 pending = None
             evaluation = strategy.on_close(candle)
+            observe_candle(count, candle)
             observed_ready |= evaluation.ready
             indicators.append(
                 {
@@ -193,6 +246,12 @@ def simulate(
                 }
             )
             if evaluation.side:
+                observe(
+                    "signal",
+                    side=evaluation.side,
+                    reason=evaluation.reason,
+                    open_time_ms=candle.open_time_ms,
+                )
                 pending = event(
                     "signal",
                     evaluation.side,
@@ -200,6 +259,7 @@ def simulate(
                     candle.close_time_ms,
                     reason=evaluation.reason,
                     evaluation_index=count - 1,
+                    **(StopOrderIntent.parse(evaluation.order).event_fields() if stop_mode else {}),
                 )
                 evaluations[-1]["signal_id"] = pending["id"]
                 pending = {**pending, "order": evaluation.order}
@@ -218,8 +278,54 @@ def simulate(
                 pending["open_time_ms"],
                 last.close_time_ms,
                 signal_id=pending["id"],
-                reason="NO_FUTURE_OPEN",
+                reason="NO_FUTURE_BAR" if stop_mode else "NO_FUTURE_OPEN",
+                **(StopOrderIntent.parse(pending["order"]).event_fields() if stop_mode else {}),
             )
+        if end_policy == "liquidate" and qty:
+            signal = event(
+                "signal", "SELL", last.open_time_ms, last.close_time_ms, reason="END_LIQUIDATION"
+            )
+            quantity = qty
+            gross = quantity * last.close
+            fee = gross * fee_rate
+            delta = gross - fee
+            pnl = delta - cost
+            cash += delta
+            fees += fee
+            realized += pnl
+            wins += pnl > 0
+            sells += 1
+            qty = cost = Decimal(0)
+            closing = event(
+                "fill",
+                "SELL",
+                last.open_time_ms,
+                last.close_time_ms,
+                signal_id=signal["id"],
+                price=wire(last.close),
+                quantity=wire(quantity),
+                fee=wire(fee),
+                gross=wire(gross),
+                reason="END_LIQUIDATION",
+                time_resolution="FINAL_CLOSE",
+            )
+            ledger.append(
+                dict(
+                    seq=len(ledger),
+                    kind="FILL",
+                    fill_id=closing["id"],
+                    signal_id=signal["id"],
+                    cash_delta=wire(delta),
+                    asset_delta=wire(-quantity),
+                    fee=wire(fee),
+                    cash_after=wire(cash),
+                    position_after="0",
+                    cost_basis_after="0",
+                )
+            )
+            equity[-1]["equity"] = wire(cash)
+            peak = max(peak, cash)
+            max_drawdown = max(max_drawdown, Fraction(peak - cash) / Fraction(peak))
         position_value = qty * last.close
         final_equity = cash + position_value
         unrealized = position_value - cost

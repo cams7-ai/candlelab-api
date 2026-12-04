@@ -1,3 +1,5 @@
+from candlelab.domain.execution_profile import ExecutionProfile
+from candlelab.domain.series import SeriesDescriptor
 import re
 from datetime import datetime, timezone
 from typing import Annotated, Any, Generic, Literal, TypeVar
@@ -67,6 +69,7 @@ class SessionRequest(Input):
 
 
 class RunRequest(Input):
+    execution: ExecutionProfile | None = None
     auxiliary_filename: str | None = Field(default=None, min_length=1, max_length=255)
     strategy_id: str | None = Field(default=None, min_length=1, max_length=100)
     combination_id: str | None = Field(default=None, min_length=1, max_length=100)
@@ -154,14 +157,48 @@ class Summary(BaseModel):
     max_drawdown_pct: DecimalString
 
 
+class RunMetrics(BaseModel):
+    prepare_seconds: float = Field(default=0, ge=0)
+    read_seconds: float = Field(default=0, ge=0)
+    compute_seconds: float = Field(default=0, ge=0)
+    write_seconds: float = Field(default=0, ge=0)
+    cache_seconds: float = Field(default=0, ge=0)
+    total_seconds: float = Field(default=0, ge=0)
+    cpu_seconds: float = Field(default=0, ge=0)
+    queue_wait_seconds: float = Field(default=0, ge=0)
+    worker_peak_rss_mb: float = Field(default=0, ge=0)
+    candles_read: int = Field(default=0, ge=0)
+    intrabars_read: int = Field(default=0, ge=0)
+    analysis_cache_hit: bool = False
+
+
+class WorkerQueueStats(BaseModel):
+    counts: dict[str, int]
+    expired_leases: int
+    active_workers: int
+    oldest_queued_seconds: float
+    average_completed_metrics: dict[str, float | None]
+
+
 class Run(BaseModel):
+    kind: Literal["backtest", "analysis"] = "backtest"
+    series_metadata: dict[str, SeriesDescriptor] = {}
     combination_snapshot: dict[str, Any] | None = None
     auxiliary_filename: str | None = None
     id: str
     session_id: str
     strategy_id: str
     parameters: dict[str, Any]
-    status: Literal["queued", "running", "completed", "failed"]
+    status: Literal["queued", "running", "completed", "failed", "cancelled"]
+    created_at: str | None = None
+    started_at: str | None = None
+    first_started_at: str | None = None
+    completed_at: str | None = None
+    cancelled_at: str | None = None
+    worker_id: str | None = None
+    attempts: int = 0
+    processed_candles: int = 0
+    metrics: RunMetrics | None = None
     summary: Summary | None
     error: ErrorResponse | None
     policy: dict[str, str]
@@ -193,6 +230,32 @@ class EventPoint(BaseModel):
     fee: DecimalString | None = None
     gross: DecimalString | None = None
     reason: str | None = None
+    order_type: (
+        Literal[
+            "STOP_NEXT_BAR@1",
+            "REPORT_MARKET_RISK@1",
+            "PROTECTIVE_STOP@1",
+            "TAKE_PROFIT@1",
+            "MARKET",
+            "MARKET_CLOSE",
+            "STOP",
+            "LIMIT",
+            "PROTECTIVE_STOP",
+            "TAKE_PROFIT",
+        ]
+        | None
+    ) = Field(default=None, exclude_if=lambda v: v is None)
+    trigger_price: DecimalString | None = Field(default=None, exclude_if=lambda v: v is None)
+    opposing_trigger_price: DecimalString | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
+    valid_open_time_ms: Timestamp | None = Field(default=None, exclude_if=lambda v: v is None)
+    time_resolution: Literal["OPEN", "INTRABAR_UNKNOWN", "CLOSE", "BAR", "1m"] | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
+    execution_bar_open_time_ms: Timestamp | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
 
 
 T = TypeVar("T")

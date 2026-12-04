@@ -14,6 +14,9 @@ from candlelab.config import Settings
 from candlelab.domain.candles import MAX_TIME_MS
 from candlelab.domain.errors import AppError, invalid
 from candlelab.domain.strategies import catalog
+from candlelab.domain.indicators.runtime import indicator_catalog
+from candlelab.domain.analysis import AnalysisRequest
+from candlelab.domain.series import IndicatorCatalogResponse
 from candlelab.domain.combinations import CombinationDefinition, CombinationResponse
 from candlelab.infrastructure.binance import BinanceClient
 from candlelab.infrastructure.cache import CandleCache
@@ -30,6 +33,7 @@ from candlelab.schemas import (
     IndicatorPoint,
     Page,
     Run,
+    WorkerQueueStats,
     RunRequest,
     Session,
     SessionRequest,
@@ -91,19 +95,21 @@ class TimeRange:
         self.value = (from_ms, to_ms)
 
 
-def create_app(settings=None, store=None, binance=None, cache=None):
+def create_app(settings=None, store=None, binance=None, cache=None, queue=None):
     settings = settings or Settings()
     owns_store = store is None
     owns_binance = binance is None
     store = store if store is not None else MongoStore(settings)
     binance = binance if binance is not None else BinanceClient(settings)
     cache = cache if cache is not None else CandleCache(settings)
-    service = Service(settings, store, binance)
+    service = Service(settings, store, binance, queue=queue)
 
     @asynccontextmanager
     async def lifespan(app):
         await run_in_threadpool(store.indexes)
         yield
+        if queue is None:
+            service.queue.close()
         if owns_store:
             store.client.close()
         if owns_binance:
@@ -111,7 +117,7 @@ def create_app(settings=None, store=None, binance=None, cache=None):
 
     app = FastAPI(
         title="CandleLab API",
-        version="0.3.0",
+        version="0.4.0",
         lifespan=lifespan,
         responses={status: {"model": ErrorResponse} for status in (404, 409, 422, 502, 503)},
     )
@@ -188,6 +194,10 @@ def create_app(settings=None, store=None, binance=None, cache=None):
                 for i in settings.instruments
             ]
         }
+
+    @app.get(prefix + "/indicators", response_model=IndicatorCatalogResponse)
+    def indicators():
+        return {"items": indicator_catalog()}
 
     @app.get(prefix + "/strategies", response_model=StrategiesResponse)
     def strategies():
@@ -289,10 +299,36 @@ def create_app(settings=None, store=None, binance=None, cache=None):
     ):
         return service.run(session_id, request, idempotency_key)
 
+    @app.post(prefix + "/sessions/{session_id}/quarterly-runs", status_code=202)
+    def quarterly_runs(
+        session_id: str,
+        request: RunRequest,
+        idempotency_key: Annotated[str, Header(min_length=1, max_length=200)],
+    ):
+        from candlelab.application.quarterly import create_quarterly
+
+        return create_quarterly(service, session_id, request, idempotency_key)
+
+    @app.post(prefix + "/sessions/{session_id}/analyses", status_code=202, response_model=Run)
+    def create_analysis(
+        session_id: str,
+        request: AnalysisRequest,
+        idempotency_key: Annotated[str | None, Header(min_length=1, max_length=200)] = None,
+    ):
+        return service.analyze(session_id, request, idempotency_key)
+
     @app.get(prefix + "/sessions/{session_id}/runs", response_model=Page[Run])
     def runs(session_id: str, page: Annotated[Pagination, Depends()]):
         store.session(session_id)
         return store.page("runs", {"session_id": session_id}, page.limit, page.cursor)
+
+    @app.get(prefix + "/worker-queue", response_model=WorkerQueueStats)
+    def worker_queue():
+        return store.worker_queue_stats()
+
+    @app.post(prefix + "/runs/{run_id}/cancel", response_model=Run)
+    def cancel_run(run_id: str):
+        return store.cancel_run(run_id)
 
     @app.delete(prefix + "/runs/{run_id}", status_code=204)
     def delete_run(run_id: str):
@@ -318,12 +354,25 @@ def create_app(settings=None, store=None, binance=None, cache=None):
             raise AppError(
                 "SERIES_UNAVAILABLE", "Séries disponíveis somente após conclusão.", status=409
             )
-        return store.page(
-            "series",
-            {"run_id": run_id, "attempt_id": run["published_attempt_id"], "kind": kind},
-            page.limit,
-            page.cursor,
-            times.value,
+        key = "series:v1:" + digest(
+            {
+                "id": run_id,
+                "attempt_id": run["published_attempt_id"],
+                "kind": kind,
+                "cursor": page.cursor,
+                "limit": page.limit,
+                "time": times.value,
+            }
+        )
+        return cache.read(
+            key,
+            lambda: store.page(
+                "series",
+                {"run_id": run_id, "attempt_id": run["published_attempt_id"], "kind": kind},
+                page.limit,
+                page.cursor,
+                times.value,
+            ),
         )
 
     return app

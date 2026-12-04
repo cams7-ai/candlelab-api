@@ -94,11 +94,14 @@ def test_errors_and_catalog_openapi(client, rows):
         == 503
     )
     catalog = client.get("/api/v1/strategies").json()["items"]
-    assert len(catalog) == 34
+    assert len(catalog) == 64
     assert catalog[0]["parameters_schema"]["properties"]["short_window"]["type"] == "integer"
     assert "5m" in client.get("/api/v1/instruments").json()["items"][0]["intervals"]
     schema = client.get("/openapi.json").json()
-    assert len(schema["paths"]) == 14
+    assert len(schema["paths"]) == 19
+    assert "/api/v1/worker-queue" in schema["paths"]
+    assert "/api/v1/runs/{run_id}/cancel" in schema["paths"]
+    assert "/api/v1/indicators" in schema["paths"]
     assert "/api/v1/strategy-combinations" in schema["paths"]
     assert "/api/v1/strategy-combinations/{combination_id}" in schema["paths"]
     assert "202" in schema["paths"]["/api/v1/sessions/{session_id}/runs"]["post"]["responses"]

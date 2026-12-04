@@ -1,0 +1,10 @@
+{
+  "previous": 120,
+  "current": 121,
+  "unchanged_previous_entries": true,
+  "new_ids": [
+    "SEASONALITY_CALENDAR@1"
+  ],
+  "monthly_output_sha256": "8c26b3de6ab825f1950966c85166910ea70cb4266f1a99e3950ca2537e29f165",
+  "monthly_points_compared": 30528
+}

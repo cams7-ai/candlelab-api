@@ -2,6 +2,8 @@
 
 import hashlib
 import json
+import os
+import socket
 from datetime import datetime, timedelta, timezone
 from uuid import uuid4
 
@@ -58,6 +60,7 @@ class MongoStore:
             partialFilterExpression={"idempotency_key": {"$type": "string"}},
         )
         self.db.runs.create_index([("status", 1), ("lease_until", 1)])
+        self.db.runs.create_index([("status", 1), ("created_at", 1), ("id", 1)])
         self.db.series.create_index(
             [("run_id", 1), ("attempt_id", 1), ("kind", 1), ("open_time_ms", 1), ("seq", 1)],
             unique=True,
@@ -66,7 +69,7 @@ class MongoStore:
     def ping(self):
         self.db.command("ping")
 
-    def publish_dataset(self, candles, instrument, interval, provenance):
+    def publish_dataset(self, candles, instrument, interval, provenance, preserve_name=False):
         query = provenance.get("query", {})
         name = (
             provenance.get("filename") if provenance.get("mode") == "UPLOAD" else None
@@ -100,7 +103,15 @@ class MongoStore:
         try:
             self.db.datasets.update_one(
                 {"_id": dataset_id},
-                {"$setOnInsert": document, "$set": {"name": name}},
+                {
+                    "$setOnInsert": document,
+                    **(
+                        {"$set": {"name": name}}
+                        if not preserve_name
+                        or not self.db.datasets.find_one({"_id": dataset_id, "status": "ready"})
+                        else {}
+                    ),
+                },
                 upsert=True,
             )
         except DuplicateKeyError:
@@ -150,6 +161,12 @@ class MongoStore:
         return clean(doc)
 
     def _assert_dataset_unused(self, dataset_id):
+        if self.db.runs.find_one({"policy.intrabar_dataset_id": dataset_id}):
+            raise AppError(
+                "DATASET_IN_USE",
+                "Intrabarras vinculadas a processamentos não podem ser excluídas.",
+                status=409,
+            )
         sessions = list(
             self.db.sessions.find({"dataset_id": dataset_id}, {"_id": 0, "id": 1, "name": 1})
         )
@@ -298,10 +315,20 @@ class MongoStore:
             raise
         self.db.sessions.delete_one({"id": session_id, "deleting": True})
 
-    def create_session(self, data):
+    def create_session(self, data, identifier=None):
         self.dataset(data["dataset_id"])
-        doc = {"id": uuid4().hex, **data}
-        self.db.sessions.insert_one(doc.copy())
+        doc = {"id": identifier or uuid4().hex, **data}
+        try:
+            self.db.sessions.insert_one(doc.copy())
+        except DuplicateKeyError:
+            existing = self.session(doc["id"])
+            if existing != doc:
+                raise AppError(
+                    "IDEMPOTENCY_CONFLICT",
+                    "A sessão trimestral já existe com outros parâmetros.",
+                    status=409,
+                )
+            return existing
         try:
             self.dataset(data["dataset_id"])
         except AppError:
@@ -319,13 +346,89 @@ class MongoStore:
 
     def delete_run(self, run_id):
         run = self.run(run_id)
-        if run["status"] not in ("completed", "failed"):
+        if run["status"] not in ("completed", "failed", "cancelled"):
             raise AppError(
                 "RUN_ACTIVE", "Aguarde o término do processamento para excluir.", status=409
             )
         # Remove results first so an interrupted deletion can safely be retried.
         self.db.series.delete_many({"run_id": run_id})
-        self.db.runs.delete_one({"id": run_id, "status": {"$in": ["completed", "failed"]}})
+        self.db.runs.delete_one(
+            {"id": run_id, "status": {"$in": ["completed", "failed", "cancelled"]}}
+        )
+
+    def cancel_run(self, run_id):
+        doc = self.db.runs.find_one_and_update(
+            {"id": run_id, "status": {"$in": ["queued", "running"]}},
+            {"$set": {"status": "cancelled", "cancelled_at": now().isoformat()}},
+            return_document=ReturnDocument.AFTER,
+        )
+        if doc is None:
+            doc = self.run(run_id)
+            if doc["status"] != "cancelled":
+                raise AppError("RUN_NOT_CANCELLABLE", "O processamento já terminou.", status=409)
+        self.db.series.delete_many({"run_id": run_id})
+        return clean(doc)
+
+    def ensure_active(self, job):
+        if self.db.runs.find_one(self.ownership(job), {"_id": 1}):
+            return
+        state = self.db.runs.find_one({"id": job["id"]}, {"status": 1})
+        if state and state["status"] == "cancelled":
+            raise AppError("RUN_CANCELLED", "Processamento cancelado pelo usuário.", status=409)
+        raise AppError("LEASE_LOST", "Posse da tarefa expirada ou perdida.", status=409)
+
+    def update_metrics(self, job, metrics, processed_candles):
+        self.db.runs.update_one(
+            {"id": job["id"], "attempt_id": job["attempt_id"]},
+            {"$set": {"metrics": metrics, "processed_candles": processed_candles}},
+        )
+
+    def update_progress(self, job, count):
+        self.db.runs.update_one(self.ownership(job), {"$set": {"processed_candles": count}})
+
+    def worker_queue_stats(self):
+        current = now()
+        durations = (
+            "queue_wait_seconds",
+            "read_seconds",
+            "compute_seconds",
+            "write_seconds",
+            "total_seconds",
+        )
+        groups = list(
+            self.db.runs.aggregate(
+                [
+                    {
+                        "$group": {
+                            "_id": "$status",
+                            "count": {"$sum": 1},
+                            "oldest": {"$min": "$created_at"},
+                            **{field: {"$avg": f"$metrics.{field}"} for field in durations},
+                        }
+                    }
+                ]
+            )
+        )
+        counts = dict.fromkeys(("queued", "running", "completed", "failed", "cancelled"), 0)
+        oldest = 0.0
+        averages = dict.fromkeys(durations)
+        for group in groups:
+            if group["_id"] in counts:
+                counts[group["_id"]] = group["count"]
+            if group["_id"] == "queued" and group.get("oldest"):
+                oldest = max(0, (current - datetime.fromisoformat(group["oldest"])).total_seconds())
+            if group["_id"] == "completed":
+                averages = {field: group.get(field) for field in durations}
+        active = {"status": "running", "lease_until": {"$gt": current}, "worker_id": {"$ne": None}}
+        return {
+            "counts": counts,
+            "expired_leases": self.db.runs.count_documents(
+                {"status": "running", "lease_until": {"$lte": current}}
+            ),
+            "active_workers": len(self.db.runs.distinct("worker_id", active)),
+            "oldest_queued_seconds": oldest,
+            "average_completed_metrics": averages,
+        }
 
     def create_run(
         self,
@@ -336,10 +439,18 @@ class MongoStore:
         policy,
         auxiliary_filename=None,
         combination_snapshot=None,
+        series_metadata=None,
+        kind="backtest",
     ):
         session = self.session(session_id)
         dataset = self.dataset(session["dataset_id"])
         request_data = {"strategy_id": strategy_id, "parameters": parameters}
+        if policy.get("forced_end_policy"):
+            request_data["forced_end_policy"] = policy["forced_end_policy"]
+        if policy.get("execution_profile"):
+            request_data["execution_profile"] = policy["execution_profile"]
+            if policy.get("intrabar_content_hash"):
+                request_data["intrabar_content_hash"] = policy["intrabar_content_hash"]
         if auxiliary_filename is not None:
             request_data["auxiliary_filename"] = auxiliary_filename
         if combination_snapshot is not None:
@@ -352,10 +463,12 @@ class MongoStore:
         doc = {
             "id": uuid4().hex,
             "session_id": session_id,
+            "kind": kind,
             "strategy_id": strategy_id,
             "parameters": parameters,
             "auxiliary_filename": auxiliary_filename,
             "combination_snapshot": combination_snapshot,
+            "series_metadata": series_metadata or {},
             "status": "queued",
             "summary": None,
             "error": None,
@@ -379,6 +492,11 @@ class MongoStore:
         try:
             self.session(session_id)
             self.dataset(session["dataset_id"])
+            linked = policy.get("intrabar_dataset_snapshot")
+            if linked:
+                source = self.dataset(linked["id"])
+                if source["content_hash"] != linked["content_hash"]:
+                    raise AppError("SOURCE_CHANGED", "Fonte intrabar alterada.", status=409)
         except AppError:
             # Session deletion may race with insertion after the initial check.
             self.db.runs.delete_one({"id": doc["id"]})
@@ -398,7 +516,7 @@ class MongoStore:
 
     def claim(self):
         current = now()
-        return self.db.runs.find_one_and_update(
+        doc = self.db.runs.find_one_and_update(
             {
                 "$or": [
                     {"status": "queued"},
@@ -410,11 +528,23 @@ class MongoStore:
                     "status": "running",
                     "attempt_id": uuid4().hex,
                     "lease_until": current + timedelta(seconds=self.settings.lease_seconds),
-                }
+                    "started_at": current.isoformat(),
+                    "worker_id": f"{socket.gethostname()}:{os.getpid()}",
+                    "processed_candles": 0,
+                },
+                "$inc": {"attempts": 1},
+                "$unset": {"metrics": ""},
             },
-            sort=[("id", ASCENDING)],
+            sort=[("created_at", ASCENDING), ("id", ASCENDING)],
             return_document=ReturnDocument.AFTER,
         )
+        if doc and not doc.get("first_started_at"):
+            self.db.runs.update_one(
+                {"id": doc["id"], "attempt_id": doc["attempt_id"], "first_started_at": None},
+                {"$set": {"first_started_at": current.isoformat()}},
+            )
+            doc["first_started_at"] = current.isoformat()
+        return doc
 
     def ownership(self, job):
         return {
@@ -430,6 +560,7 @@ class MongoStore:
             {"$set": {"lease_until": now() + timedelta(seconds=self.settings.lease_seconds)}},
         )
         if not result.matched_count:
+            self.ensure_active(job)
             raise AppError("LEASE_LOST", "Posse da tarefa expirada.", status=409)
 
     def save_results(self, job, result):

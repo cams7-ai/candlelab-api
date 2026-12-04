@@ -1,4 +1,19 @@
-# CandleLab API 0.3.0
+# CandleLab API 0.4.0
+
+[Organização e manutenção do código](docs/manutencao_codigo.md).
+
+Estado atual: [fechamento das pendências 0.4.0](docs/fechamento_pendencias_v0.4.0.md).
+
+Entrega atual: [cobertura consolidada 0.4.0](docs/entrega_consolidada_v0.4.0.md) — **137 cálculos, 64 estratégias/componentes**, suporte às 127 fichas e executores das 23 estratégias; consenso real de analistas depende de fonte externa.
+
+Versão atual: **0.4.0**. [histórico de análise independente e validação da expansão](docs/geometria_causal_v0.4.0.md).
+
+Documentação revisada em **26/11/2026**. As seções identificadas como histórico
+registram o estado de cada entrega; suas contagens e validações são referentes
+àquela etapa. Para o estado atual, consulte os relatórios de entrega e fechamento acima.
+
+O frontend também exporta [painéis PDF de análises independentes](../candlelab-web/docs/), usando os endpoints existentes.
+
 
 Backend local e monousuário para importar candles Binance Spot e executar backtests
 reproduzíveis com carteiras independentes. Python 3.11+, FastAPI/Pydantic, PyMongo e
@@ -19,8 +34,9 @@ interfaces IPv4 por padrão (`DOCKER_BIND_IP=0.0.0.0`). O volume
 `mongo_data` preserva datasets, sessões, tarefas e resultados após reinícios.
 `docker compose down` preserva esse volume; `down -v` apaga os dados.
 
-O Compose inicia API, worker, MongoDB e Redis com versões fixadas e health checks.
-Redis é opcional para leituras: sua falha não impede upload ou execução offline.
+O Compose inicia API, worker, MongoDB, Redis de cache e Redis de notificações
+com versões fixadas e health checks. A falha dos Redis não impede upload ou
+execução: o MongoDB preserva tarefas, posse e resultados.
 O worker verifica MongoDB no health check e renova a posse das tarefas em andamento.
 O endpoint Binance é a única operação da aplicação que consulta serviços externos.
 
@@ -31,7 +47,7 @@ Para iniciar somente MongoDB e Redis em segundo plano, sem subir a API ou o work
 ```bash
 cp .env.example .env # Apenas na primeira configuração; preserve um .env existente.
 docker compose up -d mongo
-docker compose up -d redis
+docker compose up -d redis redis-queue
 ```
 
 Quando quiser iniciar a aplicação, construa a imagem e suba cada serviço separadamente:
@@ -49,20 +65,21 @@ necessárias caso ainda estejam paradas. Para acompanhar ou parar um serviço:
 docker compose logs -f api
 docker compose stop api
 docker compose stop worker
-docker compose stop mongo redis
+docker compose stop mongo redis redis-queue
 ```
 
 ### Conexões pelo host ou por outra máquina
 
 As portas publicadas podem ser configuradas no `.env` com `API_PORT` (8000),
-`MONGO_PORT` (27017) e `REDIS_PORT` (6379). Use `localhost` na própria máquina
+`MONGO_PORT` (27017), `REDIS_PORT` (6379) e `QUEUE_REDIS_PORT` (6380). Use `localhost` na própria máquina
 ou o IP do host Docker para acessar de outra máquina:
 
 | Serviço | Endereço externo padrão |
 | --- | --- |
 | API | `http://IP_DO_HOST:8000` |
 | MongoDB / Compass | `mongodb://IP_DO_HOST:27017/candlelab` |
-| Redis | `redis://IP_DO_HOST:6379/0` |
+| Redis de cache | `redis://IP_DO_HOST:6379/0` |
+| Redis de notificações | `redis://IP_DO_HOST:6380/0` |
 
 MongoDB e Redis não exigem usuário, senha ou TLS nessa configuração. O Redis
 aceita conexões externas com `--protected-mode no`. Restrinja o acesso dessas
@@ -72,12 +89,58 @@ máquina, configure `DOCKER_BIND_IP=127.0.0.1`.
 Após alterar as portas ou o endereço de publicação, aplique a configuração:
 
 ```bash
-docker compose up -d api worker mongo redis
+docker compose up -d api worker mongo redis redis-queue
 ```
 
 O worker não possui porta de atendimento. API e worker continuam usando os nomes
-internos `mongo:27017` e `redis:6379`, independentemente das portas publicadas.
+internos `mongo:27017`, `redis:6379` e `redis-queue:6379`, independentemente
+das portas publicadas.
 Para um frontend em outra máquina, inclua sua origem em `CANDLELAB_CORS_ORIGINS`.
+
+### Notificações de tarefas e múltiplos workers
+
+Backtests, análises e cada execução de um lote trimestral enviam uma notificação
+à lista Redis depois de persistir a tarefa no MongoDB. Workers ociosos aguardam
+com `BLPOP`; cada worker continua obtendo a posse atomicamente no MongoDB,
+com renovação de lease e isolamento de tentativas. Avisos duplicados ou antigos
+não provocam reexecução de tarefas concluídas. O worker drena as tarefas disponíveis
+antes de voltar a aguardar notificações.
+
+A fila contém apenas avisos, limitados aos 1.000 mais recentes por banco MongoDB.
+Tarefas sem aviso, incluindo leases expirados, são recuperadas por uma conferência
+no MongoDB a cada `CANDLELAB_QUEUE_RECONCILE_SECONDS` (10 segundos por padrão).
+Se o Redis da fila falhar, o worker volta a consultar o MongoDB com o intervalo
+`CANDLELAB_POLL_SECONDS` (1 segundo por padrão). Nenhuma tarefa depende de um aviso
+para continuar disponível.
+
+O serviço `redis-queue` é separado do cache: usa AOF com `appendfsync everysec`,
+volume `redis_queue_data`, limite de 128 MB e política `noeviction`. O cache mantém
+LRU e pode descartar chaves. Perda de avisos, inclusive no último segundo antes
+de uma falha do Redis, é coberta pela recuperação periódica no MongoDB.
+
+Para aplicar a atualização com Docker e iniciar dois processos workers:
+
+```bash
+docker compose up -d --build --scale worker=2 api worker redis redis-queue
+```
+
+Ajuste a quantidade conforme CPU e memória disponíveis. O paralelismo beneficia
+execuções independentes; uma execução individual continua em um único worker.
+Uploads e aquisição Binance mantêm o fluxo HTTP existente.
+
+Para API e worker executados pelo `uv`, inicie as dependências com
+`docker compose up -d mongo redis redis-queue`. Use no `.env`:
+
+```dotenv
+CANDLELAB_QUEUE_REDIS_URL=redis://localhost:6380/0
+CANDLELAB_QUEUE_RECONCILE_SECONDS=10
+```
+
+Se alterar `QUEUE_REDIS_PORT`, ajuste também essa URL para os processos no host.
+API e workers devem usar a mesma URL e `CANDLELAB_MONGO_DATABASE`. Para desativar
+as notificações e usar somente polling, configure `CANDLELAB_QUEUE_REDIS_URL=`
+nesses processos. Reinicie API e workers após atualizar o código/configuração.
+`docker compose down` preserva o volume da fila; `down -v` também o remove.
 
 ## Desenvolvimento
 
@@ -108,6 +171,186 @@ pares Spot cotados em USDT, configure `CANDLELAB_INSTRUMENTS` com `symbol`,
 sem afirmar equivalência com os filtros atuais da exchange. A execução guarda o
 passo e sua versão; alterações posteriores no catálogo não mudam tarefas criadas.
 Origens permitidas pelo navegador estão em `CANDLELAB_CORS_ORIGINS`.
+
+### Logs de execução
+
+O comando `uv run python -m candlelab.worker` exibe logs no terminal, com data/hora,
+nível e contexto `[execucao=... tentativa=... estrategia=...]`. O nível padrão é
+`INFO`: início da tarefa, sessão/dataset, quantidade de candles, início dos
+indicadores instanciados pelo grafo, progresso do cálculo, término do cálculo,
+início da gravação e conclusão após publicação dos resultados. Interrupções
+incluem código/mensagem; falhas inesperadas incluem traceback.
+
+Indicadores e avaliação da estratégia acontecem juntos no processamento dos
+candles. A leitura pode ocorrer durante o cálculo; no perfil uniforme os dados
+são carregados antes do laço de avaliação. A abertura do candle nos logs é o
+horário histórico dos dados em milissegundos Unix; o timestamp no início da
+mensagem é o momento em que o worker executa a operação.
+
+O progresso é verificado a cada 100 candles e exibido no máximo uma vez a cada
+`CANDLELAB_LOG_PROGRESS_SECONDS` (5 segundos por padrão). Tarefas pequenas podem
+terminar antes do primeiro aviso periódico e sempre registram a quantidade final
+processada. Isso evita escrever uma mensagem por candle em `INFO`.
+
+Para ver parâmetros e sinais de compra/venda com motivo e abertura do candle:
+
+```bash
+CANDLELAB_LOG_LEVEL=DEBUG uv run python -m candlelab.worker
+```
+
+Também é possível configurar no `.env`:
+
+```dotenv
+CANDLELAB_LOG_LEVEL=INFO
+CANDLELAB_LOG_PROGRESS_SECONDS=5
+```
+
+Níveis aceitos: `DEBUG`, `INFO`, `WARNING`, `ERROR`, `CRITICAL`. Parâmetros textuais
+com mais de 200 caracteres são resumidos pelo tamanho, evitando despejar snapshots
+inteiros no terminal. `DEBUG` pode gerar muitas mensagens de sinais; use-o para
+investigações. Essas configurações são aplicadas pelo worker; o servidor HTTP
+mantém a configuração de logs do Uvicorn.
+
+Com Docker, recrie o worker após alterar as variáveis do `.env` e acompanhe:
+
+```bash
+docker compose up -d --build worker
+docker compose logs -f worker
+```
+
+### Métricas, fila e cancelamento
+
+`GET /api/v1/runs/{run_id}` e as listagens de execuções agora incluem
+`created_at`, `started_at`, `first_started_at`, `completed_at`, `cancelled_at`,
+`worker_id`, `attempts`, `processed_candles` e `metrics`. Registros antigos
+continuam legíveis; métricas ausentes são retornadas como `null`.
+
+As métricas da última tentativa incluem:
+
+| Campo | Significado |
+| --- | --- |
+| `prepare_seconds` | Preparação e consultas de metadados |
+| `read_seconds` | Tempo gasto avançando os iteradores de candles, incluindo intrabarras |
+| `compute_seconds` | Tempo do motor descontando a leitura dos candles; inclui controles de execução |
+| `write_seconds` | Gravação, renovação da posse e publicação dos resultados |
+| `cache_seconds` | Chave, consulta, validação e serialização do cache de análise |
+| `total_seconds` | Tempo total observado no worker, sem o tempo em fila |
+| `cpu_seconds` | CPU consumida pelo processo durante a tentativa |
+| `queue_wait_seconds` | Intervalo da criação até a primeira posse da tarefa |
+| `worker_peak_rss_mb` | Pico acumulado de memória residente do processo em MiB |
+| `candles_read`, `intrabars_read` | Quantidades efetivamente lidas |
+| `analysis_cache_hit` | Se os cálculos da análise foram reutilizados |
+
+O pico de memória pertence ao processo inteiro e pode refletir tarefas anteriores;
+não representa a memória exclusiva da tarefa. O progresso é persistido no máximo
+uma vez por intervalo de log, verificado a cada 100 candles. As métricas finais
+são atualizadas logo após o processamento; por um breve intervalo após a publicação
+elas ainda podem estar ausentes. Uma tentativa antiga não sobrescreve métricas de
+uma tentativa nova.
+
+Para consultar a fila persistida no MongoDB:
+
+```bash
+curl -s http://localhost:8000/api/v1/worker-queue
+```
+
+A resposta informa contagens por estado, leases expirados, workers que possuem
+uma tarefa com lease válido, idade da tarefa mais antiga em espera e médias das
+métricas de execuções concluídas que possuem esses dados. `active_workers` não
+inclui processos ociosos. Esses números não dependem da quantidade de avisos no
+Redis. A tomada de tarefas prioriza a data de criação, com desempate pelo ID.
+
+Para cancelar uma tarefa em espera ou em execução:
+
+```bash
+curl -s -X POST http://localhost:8000/api/v1/runs/ID_DA_EXECUCAO/cancel
+```
+
+O estado passa atomicamente para `cancelled`, impedindo posse e publicação de
+resultados. O worker interrompe o cálculo cooperativamente nos pontos de controle,
+verificados durante a leitura e a cada 100 candles. As consultas de controle são
+limitadas por `CANDLELAB_CANCEL_CHECK_SECONDS` (1 segundo por padrão); um cálculo
+lento dentro de um candle pode levar mais tempo para perceber o cancelamento.
+A gravação também valida a posse por lote. Séries parciais são removidas ao perceber
+o cancelamento; a exclusão posterior da tarefa remove qualquer resíduo inacessível.
+
+Repetir o cancelamento de uma tarefa cancelada é seguro. Uma tarefa já concluída
+ou com falha retorna `409`; ID inexistente retorna `404`. Tarefas canceladas podem
+ser excluídas por `DELETE /api/v1/runs/{run_id}`. Clientes devem aceitar o novo
+estado terminal `cancelled`; o contrato atualizado está em `docs/openapi.json`.
+
+### Reutilização de análises de indicadores
+
+O worker pode reutilizar uma análise completa de indicadores de outra execução.
+A chave inclui hash do conteúdo do dataset, ativo, intervalo, parâmetros,
+políticas, código de domínio, versões do Python e bibliotecas de cálculo e o lock
+de dependências quando disponível. Os valores decimais permanecem strings, com
+validação do conteúdo e da quantidade de candles ao recuperar o cache.
+
+O cache usa o Redis de cache, TTL `CANDLELAB_CACHE_TTL` (300 segundos por padrão)
+e tamanho máximo `CANDLELAB_ANALYSIS_CACHE_MAX_BYTES` (8 MiB por entrada).
+`CANDLELAB_ANALYSIS_CACHE_ENABLED=false` desativa essa reutilização. Resultados
+acima do limite são calculados e persistidos normalmente. Falha, descarte ou
+conteúdo inválido no Redis provoca cálculo normal, com recuo curto nas tentativas
+de cache após uma falha de conexão.
+
+Esse reaproveitamento cobre análises completas idênticas. Backtests preservam o
+estado próprio de estratégia e carteira; dentro de cada execução, o grafo já
+compartilha indicadores de mesmo ID e parâmetros entre componentes compatíveis.
+Novas execuções continuam validando existência do dataset, cancelamento e posse,
+e publicam seus próprios resultados no MongoDB, inclusive quando usam cache.
+
+### Comparar e ajustar a quantidade de workers
+
+Use um dataset representativo para comparar 1, 2 e 4 processos:
+
+```bash
+uv run python -m candlelab.benchmark_workers \
+  --input tests/fixtures/candles-btcusdt-spot-5m_2026-08-19T0000Z_a_2026-08-22T0000Z.json \
+  --workers 1 2 4 --jobs 8 --repeats 3 \
+  --output /tmp/candlelab-worker-benchmark.json
+```
+
+O comando usa o MongoDB configurado, cria bancos exclusivos
+`candlelab_benchmark_*` e os remove ao terminar. Não usa a fila Redis nem altera
+tarefas da aplicação. Ele mede o processamento de um lote de backtests com workers
+já inicializados, incluindo leitura e gravação no MongoDB. Upload, inicialização
+dos processos e latência de notificação ficam fora do tempo comparado. As rodadas
+alternam a ordem das configurações. Os workers de benchmark usam logs em `WARNING`.
+
+O relatório contém taxa de tarefas, CPU, soma dos picos individuais de memória e
+tempos por etapa. A recomendação escolhe a menor quantidade de workers que fica
+a até 5% da maior mediana de tarefas/s. A soma dos picos individuais não é uma
+medida de consumo simultâneo exato. Use `--strategy-id` e `--parameters` (objeto
+JSON) para representar outras estratégias, `--symbol`/`--interval` para outros
+datasets e `--timeout-seconds` para limitar cada rodada (600 segundos por padrão,
+após a inicialização). O processo precisa poder criar e remover seus bancos de
+teste. Uma interrupção forçada do processo principal pode deixar um banco temporário.
+
+Medição local de 28/11/2026, `SMA_CROSS@1`, 865 candles, 8 tarefas por rodada,
+3 repetições por configuração:
+
+| Workers | Mediana de tarefas/s | Mediana da soma dos picos de memória |
+| --- | --- | --- |
+| 1 | 4,70 | 55,0 MiB |
+| 2 | 9,94 | 109,9 MiB |
+| 4 | 16,18 | 219,8 MiB |
+
+Relatório completo: [benchmark local](docs/worker_benchmark_2026-11-28.json).
+O ganho de aproximadamente 3,44 vezes com 4 workers se aplica a esse lote pequeno;
+repita a medição com a carga real antes de escolher a configuração de uso contínuo.
+
+No Compose, configure `WORKER_REPLICAS` no `.env` (padrão 1) ou use `--scale`:
+
+```bash
+docker compose up -d --build --scale worker=4 api worker redis redis-queue
+```
+
+No desenvolvimento com `uv`, cada terminal adicional executando
+`uv run python -m candlelab.worker` inicia mais um processo independente. Reinicie
+API e workers para aplicar o novo contrato e as configurações. O Redis de
+notificações deve estar disponível para despertar os workers imediatamente;
+sem ele, continua valendo a recuperação pelo polling do MongoDB.
 
 ## Usar por HTTP
 
@@ -209,11 +452,91 @@ mesmo envelope em `error`. Valores financeiros/indicadores/percentuais são stri
 decimais canônicas; timestamps `_ms` são inteiros UTC. `"2.5"` em `_pct` significa
 2,5 pontos percentuais. Taxa `"0.001"` é 0,1%.
 
+### Análises independentes de indicadores — 0.4.0
+
+Consulte os 137 cálculos disponíveis, seus parâmetros e saídas:
+
+```bash
+curl -s http://localhost:8000/api/v1/indicators
+curl -s -X POST http://localhost:8000/api/v1/sessions/SESSION_ID/analyses \
+  -H 'Content-Type: application/json' -H 'Idempotency-Key: exemplo-analise-1' \
+  -d '{"indicators":[{"key":"media","indicator_id":"SMA@1","parameters":{"period":10}},{"key":"forca","indicator_id":"RSI@1","parameters":{"period":14},"outputs":["value"]}]}'
+```
+
+Substitua `SESSION_ID` pelo ID da sessão criada anteriormente. A resposta é HTTP
+202, com `kind: analysis` e `summary: null`. São aceitas de 1 a 8 seleções com
+chaves únicas; `outputs` é opcional e restringe as saídas publicadas. A análise
+produz indicadores e metadados, sem operações ou métricas financeiras.
+
+Use o `id` retornado como `RUN_ID` para acompanhar e consultar os valores após
+`completed`:
+
+```bash
+curl -s http://localhost:8000/api/v1/runs/RUN_ID
+curl -s 'http://localhost:8000/api/v1/runs/RUN_ID/series?kind=indicators&limit=100'
+```
+
+As saídas recebem prefixos como `media__value`; valores em aquecimento são `null`.
+O campo opcional `dataset_sources` vincula datasets já importados a seleções de
+correlação ou amplitude, usando a forma
+`{"chave_da_selecao":{"ETHUSDT":"DATASET_ID"}}`. Os vínculos devem corresponder
+aos símbolos, intervalos e cobertura exigidos pelo cálculo; os snapshots são
+validados e congelados antes da fila. Consulte o [contrato de correlação](docs/correlacao_retornos_v0.4.0.md)
+e a [entrega atual](docs/entrega_consolidada_v0.4.0.md).
+
+### Perfil comum de execução e intrabarras — 0.4.0
+
+Para executar uma estratégia OHLCV com o contrato financeiro comum, envie
+`execution` no pedido de backtest:
+
+```bash
+curl -s -X POST http://localhost:8000/api/v1/sessions/SESSION_ID/runs \
+  -H 'Content-Type: application/json' -H 'Idempotency-Key: exemplo-perfil-1' \
+  -d '{"strategy_id":"SMA_CROSS@1","parameters":{"short_window":9,"long_window":21},"execution":{"contract":"UNIFORM_SPOT@1","stop_loss_pct":"3","take_profit_pct":"6"}}'
+```
+
+Os padrões são slippage de 5 bps, nocional mínimo de 5 USDT, alocação de 95%,
+stop/alvo desativados e `end_policy: liquidate`. A comissão vem da sessão.
+O perfil substitui custos e proteções da estratégia, preservando seus sinais.
+Sem `execution`, o endpoint `/runs` mantém a política nativa da estratégia.
+Estratégias que exigem dados auxiliares usam seus motores próprios e não aceitam
+o perfil comum.
+
+Para intrabarras, acrescente `intrabar_dataset_id: "DATASET_1M_ID"` dentro de
+`execution`. Importe antes um dataset de 1m do mesmo símbolo, cobrindo exatamente
+o principal de 5m ou 1h e reconstruindo seus OHLC, sem minutos extras ou lacunas.
+Os sinais observam o fechamento principal; a execução usa os minutos seguintes,
+com prioridade conservadora de stop em ambiguidades dentro do minuto.
+
+### Execuções trimestrais independentes — 0.4.0
+
+```bash
+curl -s -X POST http://localhost:8000/api/v1/sessions/SESSION_ID/quarterly-runs \
+  -H 'Content-Type: application/json' -H 'Idempotency-Key: exemplo-trimestres-1' \
+  -d '{"strategy_id":"SMA_CROSS@1","parameters":{"short_window":9,"long_window":21}}'
+```
+
+Esse endpoint exige `Idempotency-Key` e aceita o mesmo corpo de `/runs`, inclusive
+`combination_id` para configurações salvas compatíveis e `execution` opcional.
+Retorna HTTP 202 com `contract: INDEPENDENT_UTC_QUARTERS@1`,
+`initial_cash_per_session` e `items`; cada item contém `quarter`, `partial`,
+`session_id` e `run`. Consulte cada `run.id` nos endpoints de acompanhamento e séries.
+
+São criados datasets recortados e sessões independentes por trimestre UTC, com
+capital reiniciado e liquidação final. São aceitos de 1 a 100 trimestres; `partial`
+identifica recortes que não cobrem o trimestre completo. Nas estratégias OHLCV,
+omitir `execution` aplica o perfil comum com seus padrões e liquidação final.
+Estratégias com dados auxiliares mantêm o motor nativo e também liquidam ao final;
+as fontes são validadas no dataset pai e recortadas por trimestre, inclusive nas
+combinações salvas/aninhadas. Veja o [fechamento atual](docs/fechamento_pendencias_v0.4.0.md).
+
 ## Motor e estratégias
 
 O domínio não importa HTTP, MongoDB ou Redis. `simulate` recebe candles, estratégia,
 parâmetros, caixa, taxa e passo. O registro em `candlelab/domain/strategies.py`
-contém 22 estratégias. As quatro opções originais são:
+publica **64 estratégias/componentes na 0.4.0**. O catálogo independente de
+cálculos publica **137 itens** em `GET /api/v1/indicators`. O executor interno de
+composição não é uma opção pública adicional. As quatro opções originais são:
 
 | ID | Padrões | Regra |
 | --- | --- | --- |
@@ -222,12 +545,12 @@ contém 22 estratégias. As quatro opções originais são:
 | `RSI_REVERSION@1` | 14, 30/70 | Saída da sobrevenda/sobrecompra; Wilder com semente SMA |
 | `SMA_RSI_FILTER@1` | 9/21, RSI 14, confirmação 50 | BUY por cruzamento e RSI >= confirmação; SELL por SMA |
 
-O catálogo inclui ainda 12 estratégias individuais e seis combinações, conforme o
+Entre os itens preservados da versão 0.2.0 estão 12 estratégias individuais e seis combinações, conforme o
 [guia de estratégias do CandleLab Web](../candlelab-web/docs/estrategias_v0.2.0.md).
-Elas são registradas por `candlelab/domain/tutorial.py`. O endpoint
+Os parâmetros e descrições ficam em `candlelab/domain/tutorial_catalog.py`; as versões corrigidas são registradas em `candlelab/domain/rule_updates.py`. O endpoint
 `GET /api/v1/strategies` publica os parâmetros, limites e padrões efetivos.
 
-### Estratégias individuais adicionais
+### Estratégias individuais da versão 0.2.0 preservadas
 
 | ID | Padrões (exceto dados auxiliares) | Regra |
 | --- | --- | --- |
@@ -244,7 +567,7 @@ Elas são registradas por `candlelab/domain/tutorial.py`. O endpoint
 | `PAIRS_TRADING@1` | `{"stop_pct": "3", "period": 20, "entry_z": "2", "stop_z": "4", "borrow_rate_per_candle": "0.00001"}` | Z-score causal BTC/ETH: compra BTC e vende ETH a descoberto com nocionais iguais; encerra as duas pernas na normalização/stop. |
 | `MACHINE_LEARNING@1` | `{"stop_pct": "3", "buy_probability": "0.6", "sell_probability": "0.5"}` | Compra acima do limiar externo; vende abaixo do limiar de saída ou stop. |
 
-### Combinações de estratégias
+### Receitas da versão 0.2.0 preservadas
 
 | ID | Padrões (exceto dados auxiliares) | Regra |
 | --- | --- | --- |
@@ -326,8 +649,14 @@ float. A run preserva versões do motor, execução, passo e política numérica
   cada tentativa. Resultados são isolados por tentativa. Conclusão/falha exigem posse
   vigente; worker antigo não publica sobre o novo. Tarefa `running` com lease expirado
   é retomada. Séries de tentativas incompletas permanecem ocultas para auditoria.
-- Redis só guarda páginas de candles imutáveis com TTL. Queda, perda de cache ou
-  JSON inválido provocam leitura pelo MongoDB; tarefas e resultados nunca dependem
+- Redis guarda páginas de candles e séries de execuções concluídas (indicadores,
+  eventos e patrimônio), com TTL de 300 segundos por padrão, configurável por
+  `CANDLELAB_CACHE_TTL`. Consultas repetidas reutilizam a página sem reler a coleção
+  de séries. As chaves incluem execução, tentativa publicada, tipo, paginação e
+  intervalo de tempo. A existência e o estado da execução são verificados no MongoDB
+  antes do cache, preservando exclusões e ocultando tentativas incompletas.
+  Queda, perda de cache ou JSON inválido provocam leitura pelo MongoDB;
+  tarefas e resultados nunca dependem
   do cache. O Compose limita sua memória e permite descarte por LRU.
 
 ## Referências e validação
@@ -355,10 +684,11 @@ A especificação solicitada está em [docs/prompt_261114.md](docs/prompt_261114
 O registro de comandos e resultados fica em [docs/validacao.md](docs/validacao.md).
 
 As fixtures pequenas BTCUSDT e ETHUSDT são sintéticas e verificam comportamento,
-sem representar dados da exchange. O anexo de 865 candles não é distribuído neste
-checkout. Forneça o JSON em `tests/fixtures/candles-btcusdt-spot-5m_2026-08-19T0000Z_a_2026-08-22T0000Z.json`
-ou informe o caminho em `CANDLELAB_ACCEPTANCE_FILE` para o teste de aceitação opcional.
-Ele confere primeira/última abertura, quantidade e rejeição de `1m`.
+sem representar dados da exchange. O anexo local de 865 candles está incluído em
+`tests/fixtures/candles-btcusdt-spot-5m_2026-08-19T0000Z_a_2026-08-22T0000Z.json`
+e é usado por padrão no teste de aceitação. Origem, limitações de procedência e hash estão em
+[fixtures](tests/fixtures/README.md). `CANDLELAB_ACCEPTANCE_FILE` permite selecionar outro arquivo.
+O teste confere primeira/última abertura, quantidade e rejeição de `1m`.
 
 Os testes unitários/HTTP simulam Binance e MongoDB; integração real é habilitada
 por `CANDLELAB_TEST_MONGO_URI` e `CANDLELAB_TEST_REDIS_URL` (banco temporário isolado):
@@ -366,21 +696,33 @@ por `CANDLELAB_TEST_MONGO_URI` e `CANDLELAB_TEST_REDIS_URL` (banco temporário i
 ```bash
 CANDLELAB_TEST_MONGO_URI=mongodb://localhost:27017 \
 CANDLELAB_TEST_REDIS_URL=redis://localhost:6379/0 uv run pytest -m integration -q
+uv run pytest tests/test_acceptance.py -q
+# Para testar outro arquivo:
 CANDLELAB_ACCEPTANCE_FILE=/caminho/arquivo.json uv run pytest tests/test_acceptance.py -q
+```
+
+Para validar as notificações em um Redis real, sem depender de MongoDB real:
+
+```bash
+CANDLELAB_TEST_QUEUE_REDIS_URL=redis://localhost:6380/0 uv run pytest tests/test_job_queue.py -m integration -q
 ```
 
 Não há autenticação: a configuração fornecida publica API, MongoDB e Redis em
 todas as interfaces IPv4 para acesso em rede confiável. Upload e simulação sobre snapshots existentes funcionam sem internet;
 a instalação inicial de dependências e imagens requer acesso aos registries.
 
-## Versão 0.2.0
+## Histórico — versão 0.2.0
 
 O [prompt desta versão](docs/prompt_261116_v0.2.0.md) foi criado antes das alterações e executado neste projeto. Consulte o [guia de estratégias e importação](docs/estrategias_v0.2.0.md) para as 18 novas opções, regras, padrões e hipóteses de execução. As quatro opções anteriores permanecem disponíveis. A entrada auxiliar é importada por processamento, com snapshot persistido e validação de cobertura temporal; não há dados externos fabricados automaticamente. Suporte adicional a candles de 1 hora.
 
 Veja os [resultados de validação 0.2.0](docs/validacao_v0.2.0.md).
 
 
-## Cadastro e execução de combinações — 0.3.0
+## Histórico — cadastro e execução de combinações na 0.3.0
+
+Esta seção registra a evolução das combinações. As contagens descrevem as etapas
+originais; o catálogo atual contém 64 estratégias/componentes. O suporte a grupos
+aninhados e grades descrito nas subseções posteriores amplia a primeira entrega.
 
 [Prompt executado](docs/prompt_261119_v0.3.0.md) · [Validação](docs/validacao_v0.3.0.md).
 
@@ -474,7 +816,7 @@ DELETE `/api/v1/sessions/{id}` retorna HTTP 409 com `SESSION_IN_USE` enquanto ho
 A proteção é aplicada na camada de armazenamento, com nova verificação após bloquear a criação de processamentos. Vínculos criados durante a validação ou falhas na consulta mantêm a sessão e seus dados disponíveis.
 
 
-Verificação da atualização de exclusão (21/11/2026): os testes HTTP/armazenamento abrangem os três tipos de cadastro e todos os estados de processamento, grupos aninhados, cópias ambíguas, snapshots históricos, consultas sem limite de página e falhas do banco. O formato de erro e os endpoints existentes foram preservados; nenhuma migração de dados ou mudança de versão é necessária. A versão permanece 0.3.0.
+Verificação da atualização de exclusão (21/11/2026): os testes HTTP/armazenamento abrangem os três tipos de cadastro e todos os estados de processamento, grupos aninhados, cópias ambíguas, snapshots históricos, consultas sem limite de página e falhas do banco. O formato de erro e os endpoints existentes foram preservados; aquela entrega não exigiu migração de dados e manteve a versão 0.3.0. A versão atual do projeto é 0.4.0.
 
 
 ### Paridade entre receitas e componentes
@@ -484,3 +826,54 @@ Verificação da atualização de exclusão (21/11/2026): os testes HTTP/armazen
 O catálogo publica opções específicas da receita em `components[].parameter_overrides`, além dos parâmetros numéricos da própria receita. Os campos enum publicam nomes de exibição em `x-enum-labels`. A interface permite escolher, validar e persistir essas opções na criação, edição e nos ajustes por execução.
 
 `tests/test_recipe_parity.py` verifica a cobertura de parâmetros de todas as seis receitas e da SMA com RSI, além da equivalência financeira das cinco receitas OHLCV e da SMA com RSI em cenários determinísticos e trajetórias reproduzíveis com parâmetros modificados. Momentum + Ranking continua exigindo dados externos `universe` e não participa da composição livre OHLCV. A receita também encerra posições ao perder elegibilidade, enquanto o componente individual de ranking atua como filtro de compra; não se declara equivalência com uma composição livre. Os 110 digests históricos das receitas e estratégias publicadas continuam preservados.
+
+## Histórico — versão 0.4.0 e estrutura reutilizável
+
+Refatoração e migração dos recursos atuais para separar cálculo, regras, execução e apresentação. Consulte a [arquitetura 0.4.0](docs/arquitetura_v0.4.0.md) e a [validação](docs/validacao_v0.4.0.md). Esta entrega prepara a expansão; não implementa integralmente as 23 estratégias e os 127 indicadores dos relatórios.
+
+## Histórico — correções versionadas e integração na 0.4.0
+
+Na entrega 0.4.0, o catálogo passou a incluir 39 itens: os 34 anteriores e cinco versões corrigidas `@2`, preservando `@1` para histórico. Ranking exige BTC no universo líquido; a recuperação Bollinger exige fechamento dentro das bandas. Configurações existentes não são migradas automaticamente.
+
+Consulte [correções e testes com MongoDB/Redis reais](docs/correcoes_regras_v0.4.0.md).
+
+
+Estado histórico da entrega: [0.4.0 — validações e pendências](docs/estado_v0.4.0.md).
+
+## Recursos adicionais da versão atual — 0.4.0
+
+### Sazonalidade mensal UTC — 0.4.0
+
+A análise independente agora oferece `SEASONALITY_MONTH@1`: retornos de meses completos, média, desvio amostral e contagem por mês escolhido. Veja [fórmulas, disponibilidade, limites e validação](docs/sazonalidade_v0.4.0.md).
+
+### Perfil do dia UTC anterior — 0.4.0
+
+A análise independente oferece `PRIOR_DAY_VOLUME_PROFILE@1`, aproximação de POC/área de valor por HLC3 de candles reais de 1m. Veja [fórmulas, requisitos, limites e validação](docs/perfil_diario_v0.4.0.md).
+
+### Tabela sazonal dos 12 meses — 0.4.0
+
+A análise independente oferece `SEASONALITY_CALENDAR@1`: tabela dos 12 meses com média, desvio amostral e contagem em uma seleção. Veja [contrato, compatibilidade, qualidade do histórico e validação](docs/calendario_sazonal_v0.4.0.md).
+
+### Razão de candles de alta/baixa — 0.4.0
+
+A análise independente oferece `ADVANCE_DECLINE_BARS@1`: razão e contagens em janela de candles, com dojis sem voto. Veja [fórmula, aquecimento, limites e validação](docs/razao_candles_v0.4.0.md).
+
+### Zigzag na confirmação dos pivôs — 0.4.0
+
+A análise independente oferece `ZIGZAG_CONFIRMED@1`: estado e eventos aceitos por desvio percentual, publicados na confirmação. Consulte [fórmula, disponibilidade e diferença do desenho retrospectivo](docs/zigzag_v0.4.0.md).
+
+### Média dos fechamentos visíveis — 0.4.0
+
+A web oferece a visualização retrospectiva da ficha 117 no controle **Média visível** do gráfico. O viewport não altera os cálculos, snapshots ou exportações do processamento. Veja [uso, precisão, arquitetura e validação](docs/media_visivel_v0.4.0.md).
+
+### Barras de Bollinger — 0.4.0
+
+A web oferece o modo **Barras de Bollinger**, com corpo e pavios da mesma largura nos mesmos OHLC. Consulte [uso, renderização, compatibilidade e validação](docs/barras_bollinger_v0.4.0.md).
+
+### Caixas diárias UTC — 0.4.0
+
+O gráfico oferece caixas retrospectivas H–L por dia UTC, com identificação de cobertura parcial e resumo OHLC. Consulte [uso, limites e validação](docs/caixas_diarias_v0.4.0.md).
+
+### Correlação de retornos entre ativos — 0.4.0
+
+`RETURN_CORRELATION@1` calcula Pearson sobre retornos sincronizados, com snapshot explícito de comparação importável na análise independente. Consulte [formato, disponibilidade, limites e validação](docs/correlacao_retornos_v0.4.0.md).

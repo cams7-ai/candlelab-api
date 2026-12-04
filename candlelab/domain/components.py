@@ -6,6 +6,7 @@ Filters grant entry permission; they are not independent buy/sell votes.
 
 from dataclasses import dataclass, field
 from decimal import Decimal as D
+from candlelab.domain.risk import trailing_atr
 
 
 @dataclass
@@ -49,6 +50,8 @@ def bollinger_recovery(f):
     f.values = {"sma": f.mean, "bollinger_lower": f.lower, "bollinger_upper": f.upper}
     f.ready = f.lower is not None and f.old.get("lower") is not None
     f.buy = f.ready and f.previous_c.close < f.old["lower"] and f.c.close >= f.lower
+    if f.data.get("rule_version", 1) >= 2:
+        f.buy = f.buy and f.upper is not None and f.c.close <= f.upper
     f.sell = f.mean is not None and f.c.close >= f.mean
 
 
@@ -121,8 +124,12 @@ def ranking_confirmation(f):
         key=lambda symbol: (-D(universe[symbol]["roc"]), symbol),
     )
     rank = ranked.index("BTCUSDT") + 1 if "BTCUSDT" in ranked else len(universe) + 1
-    eligible = rank <= f.p.top_n and D(universe["BTCUSDT"]["roc"]) > D(f.p.min_roc)
-    f.values["rank"] = D(rank)
+    if f.data.get("rule_version", 1) >= 2:
+        rank = ranked.index("BTCUSDT") + 1 if "BTCUSDT" in ranked else None
+    eligible = (
+        rank is not None and rank <= f.p.top_n and D(universe["BTCUSDT"]["roc"]) > D(f.p.min_roc)
+    )
+    f.values["rank"] = D(rank) if rank is not None else None
     f.buy = f.buy and eligible
     f.sell = f.sell or not eligible
 
@@ -194,8 +201,7 @@ def atr_exit(f):
     if s.position and f.atr is not None:
         if s.trail is not None and f.c.close <= s.trail:
             f.sell, f.reason = True, "ATR_STOP_CLOSE"
-        candidate = f.c.close - D(f.p.atr_multiple) * f.atr
-        s.trail = max(s.trail, candidate) if s.trail is not None else candidate
+        s.trail = trailing_atr(f.c.close, f.atr, f.p.atr_multiple, s.trail)
         f.values["atr_stop"] = s.trail
 
 

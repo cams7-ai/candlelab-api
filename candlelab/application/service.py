@@ -1,16 +1,26 @@
 import hashlib
-import json
+
+from candlelab.infrastructure.job_queue import JobQueue
 
 from candlelab.domain.candles import decode_json, parse_candles
-from candlelab.domain.engine import ENGINE_VERSION, EXECUTION_POLICY
 from candlelab.domain.errors import invalid
-from candlelab.domain.numbers import NUMERIC_POLICY
-from candlelab.domain.strategies import resolve
+from candlelab.domain.series import strategy_series
+from candlelab.domain.run_policies import analysis_policy, strategy_policy
+from candlelab.domain.auxiliary_sources import validate_auxiliary_sources
+from candlelab.application.analysis_sources import prepare_analysis
+from candlelab.application.run_selection import resolve_run_selection, load_intrabar_source
 
 
 class Service:
-    def __init__(self, settings, store, binance):
+    def __init__(self, settings, store, binance, queue=None):
         self.settings, self.store, self.binance = settings, store, binance
+        self.queue = queue if queue is not None else JobQueue(settings)
+
+    def _enqueue(self, *args, **kwargs):
+        run = self.store.create_run(*args, **kwargs)
+        if run["status"] == "queued":
+            self.queue.notify(run["id"])
+        return run
 
     def upload(self, raw, filename, symbol, interval):
         instrument = self.settings.instrument(symbol, interval)
@@ -29,66 +39,63 @@ class Service:
         candles, provenance = self.binance.acquire(request)
         return self.store.publish_dataset(candles, instrument, request.interval, provenance)
 
-    def run(self, session_id, request, key):
-        combination_snapshot = None
-        auxiliary_filename = request.auxiliary_filename
-        strategy_id, raw_parameters = request.strategy_id, request.parameters
-        if request.combination_id:
-            from candlelab.domain.combinations import CombinationDefinition, CUSTOM_ID
+    def analyze(self, session_id, request, key):
+        from candlelab.domain.analysis import ANALYSIS_ID, analysis_metadata
 
-            combination_snapshot = self.store.combination(request.combination_id)
-            definition = CombinationDefinition.model_validate(
-                {k: v for k, v in combination_snapshot.items() if k != "id"}
-            )
-            if definition.kind == "custom":
-                strategy_id = CUSTOM_ID
-                raw_parameters = {"definition_json": json.dumps(definition.model_dump())}
-            else:
-                strategy_id, raw_parameters = definition.strategy_id, definition.parameters
-                auxiliary_filename = definition.auxiliary_filename
-        spec, parameters = resolve(strategy_id, raw_parameters)
+        session = self.store.session(session_id)
+        dataset = self.store.dataset(session["dataset_id"])
+
+        request, source_snapshots = prepare_analysis(self.store, dataset, request)
+        instrument = self.settings.instrument(dataset["symbol"], dataset["interval"])
+        return self._enqueue(
+            session_id,
+            ANALYSIS_ID,
+            {"indicators_json": request.model_dump_json()},
+            key,
+            analysis_policy(request, instrument, source_snapshots),
+            series_metadata=analysis_metadata(request),
+            kind="analysis",
+        )
+
+    def run(self, session_id, request, key, *, liquidate=False):
+        selection = resolve_run_selection(self.store, request)
+        strategy_id, spec, parameters = selection.strategy_id, selection.spec, selection.parameters
+        if strategy_id == "ORDER_COMBINATION@1" and request.execution is None:
+            raise invalid("execution", "A composição de ordens exige o perfil UNIFORM_SPOT@1.")
         session = self.store.session(session_id)
         dataset = self.store.dataset(session["dataset_id"])
         instrument = self.settings.instrument(dataset["symbol"], dataset["interval"])
-        from candlelab.domain.combinations import auxiliary_sources
-
-        sources = list(auxiliary_sources(strategy_id, parameters.model_dump()))
-        if sources:
-            from candlelab.domain.tutorial_data import rows_from_json
-
-            times = {c.open_time_ms for c in self.store.candles(dataset["id"])}
-            for source_id, source_parameters in sources:
-                rows = rows_from_json(source_parameters["auxiliary_json"], source_id.split("@")[0])
-                if set(rows) != times:
-                    raise invalid(
-                        "auxiliary_json",
-                        "Forneça exatamente uma observação por abertura do dataset, sem faltas ou timestamps extras.",
-                    )
-                if (
-                    source_id in ("PAIRS_TRADING@1", "MOMENTUM_RANKING@1", "RANKING_CONFIRMATION@1")
-                    and dataset["symbol"] != "BTCUSDT"
-                ):
-                    raise invalid("strategy_id", "Esta estratégia relativa exige dataset BTCUSDT.")
-        policy = {
-            "engine_version": ENGINE_VERSION if spec.category == "legacy" else "CANDLELAB_ENGINE@2",
-            "strategy_data_policy": "AUXILIARY_OPEN_SNAPSHOT@1" if sources else "OHLCV@1",
-            "execution_policy": EXECUTION_POLICY
-            if spec.category == "legacy"
-            else "TUTORIAL_NEXT_OPEN_LIMITS_COLLATERAL@1",
-            "numeric_policy": NUMERIC_POLICY,
-            "quantity_step": instrument.quantity_step,
-            "instrument_version": instrument.version,
-            "slippage": "0",
-        }
-        if strategy_id == "CUSTOM_COMBINATION@1":
-            policy["engine_version"] = "CANDLELAB_COMPOSITION@1"
-            policy["execution_policy"] = "SAME_CLOSE_VOTES_NEXT_OPEN@1"
-        return self.store.create_run(
+        sources = validate_auxiliary_sources(
+            strategy_id,
+            parameters.model_dump(),
+            self.store.candles(dataset["id"]),
+            dataset["symbol"],
+        )
+        policy = strategy_policy(
+            strategy_id,
+            spec,
+            parameters,
+            instrument,
+            has_auxiliary=bool(sources),
+            execution=request.execution,
+            liquidate=liquidate,
+        )
+        if request.execution is not None and request.execution.intrabar_dataset_id:
+            source = load_intrabar_source(
+                self.store,
+                dataset,
+                request.execution.intrabar_dataset_id,
+                message="Selecione intrabarras de 1m do mesmo ativo.",
+            )
+            policy["intrabar_dataset_id"] = source.dataset["id"]
+            policy["intrabar_content_hash"] = source.dataset["content_hash"]
+        return self._enqueue(
             session_id,
             strategy_id,
             parameters.model_dump(),
             key,
             policy,
-            auxiliary_filename=auxiliary_filename,
-            combination_snapshot=combination_snapshot,
+            auxiliary_filename=selection.auxiliary_filename,
+            combination_snapshot=selection.combination_snapshot,
+            series_metadata=strategy_series(strategy_id, parameters.model_dump()),
         )

@@ -1,0 +1,506 @@
+{
+  "rows": 81149,
+  "gaps": 29,
+  "public_import_policy": "UNCHANGED_REJECT_GAPS_AND_INVALID_CLOSE_TIMES",
+  "rejected_rows": [
+    {
+      "index": 491,
+      "month": "2017-09",
+      "reason": "Timestamps n\u00e3o correspondem ao intervalo alinhado UTC."
+    },
+    {
+      "index": 2953,
+      "month": "2017-12",
+      "reason": "Timestamps n\u00e3o correspondem ao intervalo alinhado UTC."
+    },
+    {
+      "index": 3352,
+      "month": "2018-01",
+      "reason": "Timestamps n\u00e3o correspondem ao intervalo alinhado UTC."
+    },
+    {
+      "index": 4188,
+      "month": "2018-02",
+      "reason": "Timestamps n\u00e3o correspondem ao intervalo alinhado UTC."
+    },
+    {
+      "index": 4189,
+      "month": "2018-02",
+      "reason": "Timestamps n\u00e3o correspondem ao intervalo alinhado UTC."
+    },
+    {
+      "index": 4190,
+      "month": "2018-02",
+      "reason": "Timestamps n\u00e3o correspondem ao intervalo alinhado UTC."
+    },
+    {
+      "index": 4191,
+      "month": "2018-02",
+      "reason": "Timestamps n\u00e3o correspondem ao intervalo alinhado UTC."
+    },
+    {
+      "index": 4192,
+      "month": "2018-02",
+      "reason": "Timestamps n\u00e3o correspondem ao intervalo alinhado UTC."
+    },
+    {
+      "index": 4193,
+      "month": "2018-02",
+      "reason": "Timestamps n\u00e3o correspondem ao intervalo alinhado UTC."
+    },
+    {
+      "index": 4194,
+      "month": "2018-02",
+      "reason": "Timestamps n\u00e3o correspondem ao intervalo alinhado UTC."
+    },
+    {
+      "index": 4195,
+      "month": "2018-02",
+      "reason": "Timestamps n\u00e3o correspondem ao intervalo alinhado UTC."
+    },
+    {
+      "index": 4196,
+      "month": "2018-02",
+      "reason": "Timestamps n\u00e3o correspondem ao intervalo alinhado UTC."
+    },
+    {
+      "index": 4197,
+      "month": "2018-02",
+      "reason": "Timestamps n\u00e3o correspondem ao intervalo alinhado UTC."
+    },
+    {
+      "index": 4198,
+      "month": "2018-02",
+      "reason": "Timestamps n\u00e3o correspondem ao intervalo alinhado UTC."
+    },
+    {
+      "index": 4199,
+      "month": "2018-02",
+      "reason": "Timestamps n\u00e3o correspondem ao intervalo alinhado UTC."
+    },
+    {
+      "index": 4200,
+      "month": "2018-02",
+      "reason": "Timestamps n\u00e3o correspondem ao intervalo alinhado UTC."
+    },
+    {
+      "index": 4201,
+      "month": "2018-02",
+      "reason": "Timestamps n\u00e3o correspondem ao intervalo alinhado UTC."
+    },
+    {
+      "index": 4202,
+      "month": "2018-02",
+      "reason": "Timestamps n\u00e3o correspondem ao intervalo alinhado UTC."
+    },
+    {
+      "index": 4203,
+      "month": "2018-02",
+      "reason": "Timestamps n\u00e3o correspondem ao intervalo alinhado UTC."
+    },
+    {
+      "index": 4204,
+      "month": "2018-02",
+      "reason": "Timestamps n\u00e3o correspondem ao intervalo alinhado UTC."
+    },
+    {
+      "index": 4205,
+      "month": "2018-02",
+      "reason": "Timestamps n\u00e3o correspondem ao intervalo alinhado UTC."
+    },
+    {
+      "index": 4206,
+      "month": "2018-02",
+      "reason": "Timestamps n\u00e3o correspondem ao intervalo alinhado UTC."
+    },
+    {
+      "index": 4207,
+      "month": "2018-02",
+      "reason": "Timestamps n\u00e3o correspondem ao intervalo alinhado UTC."
+    },
+    {
+      "index": 4208,
+      "month": "2018-02",
+      "reason": "Timestamps n\u00e3o correspondem ao intervalo alinhado UTC."
+    },
+    {
+      "index": 4209,
+      "month": "2018-02",
+      "reason": "Timestamps n\u00e3o correspondem ao intervalo alinhado UTC."
+    },
+    {
+      "index": 4210,
+      "month": "2018-02",
+      "reason": "Timestamps n\u00e3o correspondem ao intervalo alinhado UTC."
+    },
+    {
+      "index": 4211,
+      "month": "2018-02",
+      "reason": "Timestamps n\u00e3o correspondem ao intervalo alinhado UTC."
+    },
+    {
+      "index": 4212,
+      "month": "2018-02",
+      "reason": "Timestamps n\u00e3o correspondem ao intervalo alinhado UTC."
+    },
+    {
+      "index": 4213,
+      "month": "2018-02",
+      "reason": "Timestamps n\u00e3o correspondem ao intervalo alinhado UTC."
+    },
+    {
+      "index": 4214,
+      "month": "2018-02",
+      "reason": "Timestamps n\u00e3o correspondem ao intervalo alinhado UTC."
+    },
+    {
+      "index": 4215,
+      "month": "2018-02",
+      "reason": "Timestamps n\u00e3o correspondem ao intervalo alinhado UTC."
+    },
+    {
+      "index": 4216,
+      "month": "2018-02",
+      "reason": "Timestamps n\u00e3o correspondem ao intervalo alinhado UTC."
+    },
+    {
+      "index": 4217,
+      "month": "2018-02",
+      "reason": "Timestamps n\u00e3o correspondem ao intervalo alinhado UTC."
+    },
+    {
+      "index": 4218,
+      "month": "2018-02",
+      "reason": "Timestamps n\u00e3o correspondem ao intervalo alinhado UTC."
+    },
+    {
+      "index": 4219,
+      "month": "2018-02",
+      "reason": "Timestamps n\u00e3o correspondem ao intervalo alinhado UTC."
+    },
+    {
+      "index": 4220,
+      "month": "2018-02",
+      "reason": "Timestamps n\u00e3o correspondem ao intervalo alinhado UTC."
+    },
+    {
+      "index": 4221,
+      "month": "2018-02",
+      "reason": "Timestamps n\u00e3o correspondem ao intervalo alinhado UTC."
+    },
+    {
+      "index": 4222,
+      "month": "2018-02",
+      "reason": "Timestamps n\u00e3o correspondem ao intervalo alinhado UTC."
+    },
+    {
+      "index": 4223,
+      "month": "2018-02",
+      "reason": "Timestamps n\u00e3o correspondem ao intervalo alinhado UTC."
+    },
+    {
+      "index": 4224,
+      "month": "2018-02",
+      "reason": "Timestamps n\u00e3o correspondem ao intervalo alinhado UTC."
+    },
+    {
+      "index": 4225,
+      "month": "2018-02",
+      "reason": "Timestamps n\u00e3o correspondem ao intervalo alinhado UTC."
+    },
+    {
+      "index": 4226,
+      "month": "2018-02",
+      "reason": "Timestamps n\u00e3o correspondem ao intervalo alinhado UTC."
+    },
+    {
+      "index": 4227,
+      "month": "2018-02",
+      "reason": "Timestamps n\u00e3o correspondem ao intervalo alinhado UTC."
+    },
+    {
+      "index": 4228,
+      "month": "2018-02",
+      "reason": "Timestamps n\u00e3o correspondem ao intervalo alinhado UTC."
+    },
+    {
+      "index": 4229,
+      "month": "2018-02",
+      "reason": "Timestamps n\u00e3o correspondem ao intervalo alinhado UTC."
+    },
+    {
+      "index": 4230,
+      "month": "2018-02",
+      "reason": "Timestamps n\u00e3o correspondem ao intervalo alinhado UTC."
+    },
+    {
+      "index": 4231,
+      "month": "2018-02",
+      "reason": "Timestamps n\u00e3o correspondem ao intervalo alinhado UTC."
+    },
+    {
+      "index": 7649,
+      "month": "2018-07",
+      "reason": "Timestamps n\u00e3o correspondem ao intervalo alinhado UTC."
+    },
+    {
+      "index": 15749,
+      "month": "2019-06",
+      "reason": "Timestamps n\u00e3o correspondem ao intervalo alinhado UTC."
+    },
+    {
+      "index": 21894,
+      "month": "2020-02",
+      "reason": "Timestamps n\u00e3o correspondem ao intervalo alinhado UTC."
+    },
+    {
+      "index": 22223,
+      "month": "2020-03",
+      "reason": "Timestamps n\u00e3o correspondem ao intervalo alinhado UTC."
+    },
+    {
+      "index": 29229,
+      "month": "2020-12",
+      "reason": "Timestamps n\u00e3o correspondem ao intervalo alinhado UTC."
+    },
+    {
+      "index": 30462,
+      "month": "2021-02",
+      "reason": "Timestamps n\u00e3o correspondem ao intervalo alinhado UTC."
+    },
+    {
+      "index": 32211,
+      "month": "2021-04",
+      "reason": "Timestamps n\u00e3o correspondem ao intervalo alinhado UTC."
+    },
+    {
+      "index": 34845,
+      "month": "2021-08",
+      "reason": "Timestamps n\u00e3o correspondem ao intervalo alinhado UTC."
+    },
+    {
+      "index": 38034,
+      "month": "2021-12",
+      "reason": "Timestamps n\u00e3o correspondem ao intervalo alinhado UTC."
+    },
+    {
+      "index": 48962,
+      "month": "2023-03",
+      "reason": "Timestamps n\u00e3o correspondem ao intervalo alinhado UTC."
+    }
+  ],
+  "excluded_months": [
+    "2017-09",
+    "2017-12",
+    "2018-01",
+    "2018-02",
+    "2018-07",
+    "2019-06",
+    "2020-02",
+    "2020-03",
+    "2020-12",
+    "2021-02",
+    "2021-04",
+    "2021-08",
+    "2021-12",
+    "2023-03"
+  ],
+  "sources": [
+    {
+      "file": "data/BTCUSDT-1h-historico-klines.json.gz",
+      "sha256": "9cffa560892375ec715efc75f1b51d0012fdfa9d677bcf098806d77381e7a642"
+    },
+    {
+      "file": "calculos/101-sazonalidade-completo.json.gz",
+      "sha256": "52bde097a150e9a20e8f769dbbb762920466aa78e6dd4a1b72c95cf7db944eb9"
+    }
+  ],
+  "matched_calendar_months": 12,
+  "comparison": "ANNEX_SAMPLES_FILTERED_TO_COMPLETE_MONTHS_WITH_VALID_CANDLES",
+  "actual": {
+    "m01_mean_return_pct": "7.526813626489135004313688727856925763396613400808",
+    "m01_stddev_sample_pct": "19.872014842717614440849287952357770102522308148434",
+    "m01_sample_count": "8",
+    "m02_mean_return_pct": "5.7160993244775020359630826207698606602367897787391",
+    "m02_stddev_sample_pct": "22.396468750871966441526083395992081416037128465228",
+    "m02_sample_count": "6",
+    "m03_mean_return_pct": "-2.2145668338533028496647417295021648892302474877812",
+    "m03_stddev_sample_pct": "18.537051870906114266797320357171325519901847188324",
+    "m03_sample_count": "5",
+    "m04_mean_return_pct": "8.5228355206190450720046770576821937623842520288561",
+    "m04_stddev_sample_pct": "19.861597450353557788419759379873590015939352739524",
+    "m04_sample_count": "7",
+    "m05_mean_return_pct": "-6.0495960361357859788564676109943021541398398345014",
+    "m05_stddev_sample_pct": "16.769215391122047358630519603450686904811081374141",
+    "m05_sample_count": "8",
+    "m06_mean_return_pct": "-9.3795688373710762460123378253609804703875782099883",
+    "m06_stddev_sample_pct": "17.404902029954283860972102628122957864246795045896",
+    "m06_sample_count": "6",
+    "m07_mean_return_pct": "8.2796005716557975536730517096163797748560050070830",
+    "m07_stddev_sample_pct": "10.961721677443096003817022234135914410676117093504",
+    "m07_sample_count": "8",
+    "m08_mean_return_pct": "-3.1539102308746009563133239882766759487841241421409",
+    "m08_stddev_sample_pct": "13.466986951709077864182204127571665055650474065653",
+    "m08_sample_count": "7",
+    "m09_mean_return_pct": "-0.8192275494247101953419814465028205413643692316708",
+    "m09_stddev_sample_pct": "7.6921049504640592166439518768271070109273555151483",
+    "m09_sample_count": "8",
+    "m10_mean_return_pct": "17.731726297947501514844204862492151728712952404701",
+    "m10_stddev_sample_pct": "19.186788103967550886546234656346756736238987794783",
+    "m10_sample_count": "9",
+    "m11_mean_return_pct": "9.5665685095261108839946163117730368154355506575882",
+    "m11_stddev_sample_pct": "29.193913260835107368001994522399939609160519140064",
+    "m11_sample_count": "6",
+    "m12_mean_return_pct": "-1.7392225667285567265116792769912503499734758087954",
+    "m12_stddev_sample_pct": "7.0688043083497555983121496989304779962119908899949",
+    "m12_sample_count": "6"
+  },
+  "expected": [
+    {
+      "calendar_month": 1,
+      "sample_count": 8,
+      "mean_return_pct": 7.526813626489136,
+      "stddev_sample_pct": 19.87201484271762
+    },
+    {
+      "calendar_month": 2,
+      "sample_count": 6,
+      "mean_return_pct": 5.716099324477499,
+      "stddev_sample_pct": 22.396468750871968
+    },
+    {
+      "calendar_month": 3,
+      "sample_count": 5,
+      "mean_return_pct": -2.2145668338533055,
+      "stddev_sample_pct": 18.53705187090611
+    },
+    {
+      "calendar_month": 4,
+      "sample_count": 7,
+      "mean_return_pct": 8.52283552061905,
+      "stddev_sample_pct": 19.861597450353564
+    },
+    {
+      "calendar_month": 5,
+      "sample_count": 8,
+      "mean_return_pct": -6.049596036135786,
+      "stddev_sample_pct": 16.769215391122046
+    },
+    {
+      "calendar_month": 6,
+      "sample_count": 6,
+      "mean_return_pct": -9.379568837371075,
+      "stddev_sample_pct": 17.40490202995428
+    },
+    {
+      "calendar_month": 7,
+      "sample_count": 8,
+      "mean_return_pct": 8.279600571655793,
+      "stddev_sample_pct": 10.961721677443094
+    },
+    {
+      "calendar_month": 8,
+      "sample_count": 7,
+      "mean_return_pct": -3.1539102308746028,
+      "stddev_sample_pct": 13.466986951709076
+    },
+    {
+      "calendar_month": 9,
+      "sample_count": 8,
+      "mean_return_pct": -0.8192275494247073,
+      "stddev_sample_pct": 7.692104950464057
+    },
+    {
+      "calendar_month": 10,
+      "sample_count": 9,
+      "mean_return_pct": 17.731726297947503,
+      "stddev_sample_pct": 19.186788103967547
+    },
+    {
+      "calendar_month": 11,
+      "sample_count": 6,
+      "mean_return_pct": 9.566568509526112,
+      "stddev_sample_pct": 29.193913260835107
+    },
+    {
+      "calendar_month": 12,
+      "sample_count": 6,
+      "mean_return_pct": -1.7392225667285546,
+      "stddev_sample_pct": 7.068804308349758
+    }
+  ],
+  "original_annex_statistics": [
+    {
+      "calendar_month": 1,
+      "sample_count": 8,
+      "mean_return_pct": 7.526813626489136,
+      "stddev_sample_pct": 19.87201484271762
+    },
+    {
+      "calendar_month": 2,
+      "sample_count": 6,
+      "mean_return_pct": 5.716099324477497,
+      "stddev_sample_pct": 22.396468750871968
+    },
+    {
+      "calendar_month": 3,
+      "sample_count": 5,
+      "mean_return_pct": -2.2145668338533055,
+      "stddev_sample_pct": 18.53705187090611
+    },
+    {
+      "calendar_month": 4,
+      "sample_count": 7,
+      "mean_return_pct": 8.52283552061905,
+      "stddev_sample_pct": 19.861597450353564
+    },
+    {
+      "calendar_month": 5,
+      "sample_count": 8,
+      "mean_return_pct": -6.049596036135786,
+      "stddev_sample_pct": 16.769215391122046
+    },
+    {
+      "calendar_month": 6,
+      "sample_count": 7,
+      "mean_return_pct": -4.200438647779197,
+      "stddev_sample_pct": 20.98108447003593
+    },
+    {
+      "calendar_month": 7,
+      "sample_count": 8,
+      "mean_return_pct": 8.279600571655793,
+      "stddev_sample_pct": 10.961721677443093
+    },
+    {
+      "calendar_month": 8,
+      "sample_count": 7,
+      "mean_return_pct": -3.1539102308746036,
+      "stddev_sample_pct": 13.466986951709076
+    },
+    {
+      "calendar_month": 9,
+      "sample_count": 8,
+      "mean_return_pct": -0.8192275494247072,
+      "stddev_sample_pct": 7.692104950464057
+    },
+    {
+      "calendar_month": 10,
+      "sample_count": 9,
+      "mean_return_pct": 17.731726297947503,
+      "stddev_sample_pct": 19.186788103967547
+    },
+    {
+      "calendar_month": 11,
+      "sample_count": 6,
+      "mean_return_pct": 9.566568509526112,
+      "stddev_sample_pct": 29.193913260835103
+    },
+    {
+      "calendar_month": 12,
+      "sample_count": 8,
+      "mean_return_pct": 1.2692250978222441,
+      "stddev_sample_pct": 17.588764516554193
+    }
+  ]
+}

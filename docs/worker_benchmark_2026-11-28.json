@@ -1,0 +1,177 @@
+{
+  "cases": [
+    {
+      "workers": 1,
+      "repeat": 1,
+      "jobs": 8,
+      "candles_per_job": 865,
+      "elapsed_seconds": 1.740006708999772,
+      "jobs_per_second": 4.597683421921247,
+      "sum_worker_peak_rss_mb": 54.86328125,
+      "total_cpu_seconds": 0.9582863770000003,
+      "average_metrics": {
+        "read_seconds": 0.02212475299648986,
+        "compute_seconds": 0.05868318137851247,
+        "write_seconds": 0.12514617762496982,
+        "total_seconds": 0.2119321533750167
+      }
+    },
+    {
+      "workers": 2,
+      "repeat": 1,
+      "jobs": 8,
+      "candles_per_job": 865,
+      "elapsed_seconds": 0.8063110150001194,
+      "jobs_per_second": 9.921729768256752,
+      "sum_worker_peak_rss_mb": 109.890625,
+      "total_cpu_seconds": 0.912456741,
+      "average_metrics": {
+        "read_seconds": 0.021623388877344496,
+        "compute_seconds": 0.05748770237261169,
+        "write_seconds": 0.1109480237499838,
+        "total_seconds": 0.19415728162493906
+      }
+    },
+    {
+      "workers": 4,
+      "repeat": 1,
+      "jobs": 8,
+      "candles_per_job": 865,
+      "elapsed_seconds": 0.42808915600016917,
+      "jobs_per_second": 18.68769598078032,
+      "sum_worker_peak_rss_mb": 219.578125,
+      "total_cpu_seconds": 0.9652546080000003,
+      "average_metrics": {
+        "read_seconds": 0.023768133624457732,
+        "compute_seconds": 0.06337883500054886,
+        "write_seconds": 0.10773394537505965,
+        "total_seconds": 0.19948157574998504
+      }
+    },
+    {
+      "workers": 2,
+      "repeat": 2,
+      "jobs": 8,
+      "candles_per_job": 865,
+      "elapsed_seconds": 0.7047203409997564,
+      "jobs_per_second": 11.352020843687788,
+      "sum_worker_peak_rss_mb": 109.7890625,
+      "total_cpu_seconds": 0.8093892980000001,
+      "average_metrics": {
+        "read_seconds": 0.019587253752433753,
+        "compute_seconds": 0.05290465112256015,
+        "write_seconds": 0.09435168550004391,
+        "total_seconds": 0.17048735099996293
+      }
+    },
+    {
+      "workers": 4,
+      "repeat": 2,
+      "jobs": 8,
+      "candles_per_job": 865,
+      "elapsed_seconds": 0.4944282760002352,
+      "jobs_per_second": 16.180304380480443,
+      "sum_worker_peak_rss_mb": 219.80078125,
+      "total_cpu_seconds": 1.128410912,
+      "average_metrics": {
+        "read_seconds": 0.027398067873832588,
+        "compute_seconds": 0.0778396823762364,
+        "write_seconds": 0.12516239587500877,
+        "total_seconds": 0.23541482399991764
+      }
+    },
+    {
+      "workers": 1,
+      "repeat": 2,
+      "jobs": 8,
+      "candles_per_job": 865,
+      "elapsed_seconds": 1.6623348419998365,
+      "jobs_per_second": 4.8125081649469434,
+      "sum_worker_peak_rss_mb": 55.01953125,
+      "total_cpu_seconds": 0.8903848000000002,
+      "average_metrics": {
+        "read_seconds": 0.021254088502587365,
+        "compute_seconds": 0.05720035537245849,
+        "write_seconds": 0.11904275200004122,
+        "total_seconds": 0.20283820837494204
+      }
+    },
+    {
+      "workers": 4,
+      "repeat": 3,
+      "jobs": 8,
+      "candles_per_job": 865,
+      "elapsed_seconds": 0.5012766630002261,
+      "jobs_per_second": 15.959250829908257,
+      "sum_worker_peak_rss_mb": 220.078125,
+      "total_cpu_seconds": 1.0477536900000002,
+      "average_metrics": {
+        "read_seconds": 0.02507729387383506,
+        "compute_seconds": 0.06806194525114506,
+        "write_seconds": 0.1324447007499998,
+        "total_seconds": 0.2300310997500219
+      }
+    },
+    {
+      "workers": 1,
+      "repeat": 3,
+      "jobs": 8,
+      "candles_per_job": 865,
+      "elapsed_seconds": 1.7026269549996869,
+      "jobs_per_second": 4.698621724804934,
+      "sum_worker_peak_rss_mb": 55.01953125,
+      "total_cpu_seconds": 0.910071273,
+      "average_metrics": {
+        "read_seconds": 0.021216292502515444,
+        "compute_seconds": 0.05846531812255762,
+        "write_seconds": 0.12375047099999392,
+        "total_seconds": 0.208548411250149
+      }
+    },
+    {
+      "workers": 2,
+      "repeat": 3,
+      "jobs": 8,
+      "candles_per_job": 865,
+      "elapsed_seconds": 0.804540230999919,
+      "jobs_per_second": 9.943567383892336,
+      "sum_worker_peak_rss_mb": 110.0390625,
+      "total_cpu_seconds": 0.911675943,
+      "average_metrics": {
+        "read_seconds": 0.021104105496931425,
+        "compute_seconds": 0.060447855878067,
+        "write_seconds": 0.10731708862505229,
+        "total_seconds": 0.19340407600003573
+      }
+    }
+  ],
+  "medians": [
+    {
+      "workers": 1,
+      "median_jobs_per_second": 4.698621724804934,
+      "median_sum_worker_peak_rss_mb": 55.01953125
+    },
+    {
+      "workers": 2,
+      "median_jobs_per_second": 9.943567383892336,
+      "median_sum_worker_peak_rss_mb": 109.890625
+    },
+    {
+      "workers": 4,
+      "median_jobs_per_second": 16.180304380480443,
+      "median_sum_worker_peak_rss_mb": 219.80078125
+    }
+  ],
+  "recommended_workers": 4,
+  "workload": {
+    "input_filename": "candles-btcusdt-spot-5m_2026-08-19T0000Z_a_2026-08-22T0000Z.json",
+    "input_sha256": "0e55f222022b2e3a4272e3e3cfb3307c9fc4f196fff9dc2ff17c68b24ef2e23f",
+    "strategy_id": "SMA_CROSS@1",
+    "parameters": {},
+    "symbol": "BTCUSDT",
+    "interval": "5m",
+    "jobs_per_case": 8,
+    "repeats": 3,
+    "measured_at": "2026-11-28T12:41:50.926010+00:00"
+  }
+}

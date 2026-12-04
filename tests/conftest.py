@@ -24,7 +24,9 @@ class OfflineRedis:
 
 @pytest.fixture
 def settings():
-    return Settings(_env_file=None, binance_retries=1)
+    return Settings(
+        _env_file=None, binance_retries=1, queue_redis_url="", analysis_cache_enabled=False
+    )
 
 
 @pytest.fixture

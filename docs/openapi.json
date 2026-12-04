@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "CandleLab API",
-    "version": "0.3.0"
+    "version": "0.4.0"
   },
   "paths": {
     "/health": {
@@ -82,6 +82,74 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/InstrumentsResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Bad Gateway",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/indicators": {
+      "get": {
+        "summary": "Indicators",
+        "operationId": "indicators_api_v1_indicators_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IndicatorCatalogResponse"
                 }
               }
             }
@@ -1593,6 +1661,358 @@
         }
       }
     },
+    "/api/v1/sessions/{session_id}/quarterly-runs": {
+      "post": {
+        "summary": "Quarterly Runs",
+        "operationId": "quarterly_runs_api_v1_sessions__session_id__quarterly_runs_post",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RunRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Gateway"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/sessions/{session_id}/analyses": {
+      "post": {
+        "summary": "Create Analysis",
+        "operationId": "create_analysis_api_v1_sessions__session_id__analyses_post",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnalysisRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Run"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Gateway"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/worker-queue": {
+      "get": {
+        "summary": "Worker Queue",
+        "operationId": "worker_queue_api_v1_worker_queue_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkerQueueStats"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Bad Gateway",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/runs/{run_id}/cancel": {
+      "post": {
+        "summary": "Cancel Run",
+        "operationId": "cancel_run_api_v1_runs__run_id__cancel_post",
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Run Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Run"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Gateway"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        }
+      }
+    },
     "/api/v1/runs/{run_id}": {
       "delete": {
         "summary": "Delete Run",
@@ -1903,6 +2323,35 @@
   },
   "components": {
     "schemas": {
+      "AnalysisRequest": {
+        "properties": {
+          "dataset_sources": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            "type": "object",
+            "title": "Dataset Sources"
+          },
+          "indicators": {
+            "items": {
+              "$ref": "#/components/schemas/IndicatorSelection"
+            },
+            "type": "array",
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Indicators"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "indicators"
+        ],
+        "title": "AnalysisRequest"
+      },
       "BinanceRequest": {
         "properties": {
           "symbol": {
@@ -2043,6 +2492,19 @@
       },
       "CombinationDefinition-Input": {
         "properties": {
+          "auxiliary_filename": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 255,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Auxiliary Filename"
+          },
           "name": {
             "type": "string",
             "maxLength": 200,
@@ -2111,6 +2573,19 @@
       },
       "CombinationDefinition-Output": {
         "properties": {
+          "auxiliary_filename": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 255,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Auxiliary Filename"
+          },
           "name": {
             "type": "string",
             "maxLength": 200,
@@ -2179,6 +2654,19 @@
       },
       "CombinationResponse": {
         "properties": {
+          "auxiliary_filename": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 255,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Auxiliary Filename"
+          },
           "name": {
             "type": "string",
             "maxLength": 200,
@@ -2499,6 +2987,95 @@
               }
             ],
             "title": "Reason"
+          },
+          "order_type": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "STOP_NEXT_BAR@1",
+                  "REPORT_MARKET_RISK@1",
+                  "PROTECTIVE_STOP@1",
+                  "TAKE_PROFIT@1",
+                  "MARKET",
+                  "MARKET_CLOSE",
+                  "STOP",
+                  "LIMIT",
+                  "PROTECTIVE_STOP",
+                  "TAKE_PROFIT"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Order Type"
+          },
+          "trigger_price": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^-?(?:0|[1-9][0-9]*)(?:\\.[0-9]+)?$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trigger Price"
+          },
+          "opposing_trigger_price": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^-?(?:0|[1-9][0-9]*)(?:\\.[0-9]+)?$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Opposing Trigger Price"
+          },
+          "valid_open_time_ms": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid Open Time Ms"
+          },
+          "time_resolution": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "OPEN",
+                  "INTRABAR_UNKNOWN",
+                  "CLOSE",
+                  "BAR",
+                  "1m"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time Resolution"
+          },
+          "execution_bar_open_time_ms": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Execution Bar Open Time Ms"
           }
         },
         "type": "object",
@@ -2511,6 +3088,146 @@
           "occurred_at_ms"
         ],
         "title": "EventPoint"
+      },
+      "ExecutionProfile": {
+        "properties": {
+          "contract": {
+            "type": "string",
+            "const": "UNIFORM_SPOT@1",
+            "title": "Contract",
+            "default": "UNIFORM_SPOT@1"
+          },
+          "slippage_bps": {
+            "type": "string",
+            "maxLength": 30,
+            "pattern": "^\\d+(?:\\.\\d{1,12})?$",
+            "title": "Slippage Bps",
+            "default": "5"
+          },
+          "min_notional": {
+            "type": "string",
+            "maxLength": 30,
+            "pattern": "^\\d+(?:\\.\\d{1,12})?$",
+            "title": "Min Notional",
+            "default": "5"
+          },
+          "allocation_pct": {
+            "type": "string",
+            "maxLength": 30,
+            "pattern": "^\\d+(?:\\.\\d{1,12})?$",
+            "title": "Allocation Pct",
+            "default": "95"
+          },
+          "stop_loss_pct": {
+            "type": "string",
+            "maxLength": 30,
+            "pattern": "^\\d+(?:\\.\\d{1,12})?$",
+            "title": "Stop Loss Pct",
+            "default": "0"
+          },
+          "take_profit_pct": {
+            "type": "string",
+            "maxLength": 30,
+            "pattern": "^\\d+(?:\\.\\d{1,12})?$",
+            "title": "Take Profit Pct",
+            "default": "0"
+          },
+          "end_policy": {
+            "type": "string",
+            "enum": [
+              "keep_open",
+              "liquidate"
+            ],
+            "title": "End Policy",
+            "default": "liquidate"
+          },
+          "intrabar_dataset_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Intrabar Dataset Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ExecutionProfile"
+      },
+      "IndicatorCatalogItem": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "parameters_schema": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Parameters Schema"
+          },
+          "defaults": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Defaults"
+          },
+          "outputs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Outputs"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "initialization": {
+            "type": "string",
+            "title": "Initialization"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "parameters_schema",
+          "defaults",
+          "outputs",
+          "source",
+          "initialization"
+        ],
+        "title": "IndicatorCatalogItem"
+      },
+      "IndicatorCatalogResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/IndicatorCatalogItem"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "contract_version": {
+            "type": "string",
+            "const": "INDICATORS@1",
+            "title": "Contract Version",
+            "default": "INDICATORS@1"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "IndicatorCatalogResponse"
       },
       "IndicatorPoint": {
         "properties": {
@@ -2541,6 +3258,49 @@
           "values"
         ],
         "title": "IndicatorPoint"
+      },
+      "IndicatorSelection": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{0,31}$",
+            "title": "Key"
+          },
+          "indicator_id": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Indicator Id"
+          },
+          "parameters": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Parameters"
+          },
+          "outputs": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array",
+                "maxItems": 36,
+                "minItems": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outputs"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "key",
+          "indicator_id"
+        ],
+        "title": "IndicatorSelection"
       },
       "InstrumentResponse": {
         "properties": {
@@ -2596,6 +3356,19 @@
       },
       "Member-Input": {
         "properties": {
+          "auxiliary_filename": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 255,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Auxiliary Filename"
+          },
           "strategy_id": {
             "type": "string",
             "maxLength": 100,
@@ -2624,6 +3397,19 @@
       },
       "Member-Output": {
         "properties": {
+          "auxiliary_filename": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 255,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Auxiliary Filename"
+          },
           "strategy_id": {
             "type": "string",
             "maxLength": 100,
@@ -2830,6 +3616,23 @@
       },
       "Run": {
         "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "backtest",
+              "analysis"
+            ],
+            "title": "Kind",
+            "default": "backtest"
+          },
+          "series_metadata": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/SeriesDescriptor"
+            },
+            "type": "object",
+            "title": "Series Metadata",
+            "default": {}
+          },
           "combination_snapshot": {
             "anyOf": [
               {
@@ -2876,9 +3679,96 @@
               "queued",
               "running",
               "completed",
-              "failed"
+              "failed",
+              "cancelled"
             ],
             "title": "Status"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "first_started_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Started At"
+          },
+          "completed_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed At"
+          },
+          "cancelled_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cancelled At"
+          },
+          "worker_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Worker Id"
+          },
+          "attempts": {
+            "type": "integer",
+            "title": "Attempts",
+            "default": 0
+          },
+          "processed_candles": {
+            "type": "integer",
+            "title": "Processed Candles",
+            "default": 0
+          },
+          "metrics": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RunMetrics"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "summary": {
             "anyOf": [
@@ -2937,8 +3827,95 @@
         ],
         "title": "Run"
       },
+      "RunMetrics": {
+        "properties": {
+          "prepare_seconds": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Prepare Seconds",
+            "default": 0
+          },
+          "read_seconds": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Read Seconds",
+            "default": 0
+          },
+          "compute_seconds": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Compute Seconds",
+            "default": 0
+          },
+          "write_seconds": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Write Seconds",
+            "default": 0
+          },
+          "cache_seconds": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Cache Seconds",
+            "default": 0
+          },
+          "total_seconds": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Total Seconds",
+            "default": 0
+          },
+          "cpu_seconds": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Cpu Seconds",
+            "default": 0
+          },
+          "queue_wait_seconds": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Queue Wait Seconds",
+            "default": 0
+          },
+          "worker_peak_rss_mb": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Worker Peak Rss Mb",
+            "default": 0
+          },
+          "candles_read": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Candles Read",
+            "default": 0
+          },
+          "intrabars_read": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Intrabars Read",
+            "default": 0
+          },
+          "analysis_cache_hit": {
+            "type": "boolean",
+            "title": "Analysis Cache Hit",
+            "default": false
+          }
+        },
+        "type": "object",
+        "title": "RunMetrics"
+      },
       "RunRequest": {
         "properties": {
+          "execution": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExecutionProfile"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "auxiliary_filename": {
             "anyOf": [
               {
@@ -2987,6 +3964,68 @@
         "additionalProperties": false,
         "type": "object",
         "title": "RunRequest"
+      },
+      "SeriesDescriptor": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit"
+          },
+          "pane": {
+            "type": "string",
+            "title": "Pane",
+            "default": "price"
+          },
+          "style": {
+            "type": "string",
+            "enum": [
+              "line",
+              "histogram"
+            ],
+            "title": "Style",
+            "default": "line"
+          },
+          "bounds": {
+            "anyOf": [
+              {
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "type": "array",
+                "maxItems": 2,
+                "minItems": 2
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bounds"
+          },
+          "threshold_parameters": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Threshold Parameters",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "label",
+          "unit"
+        ],
+        "title": "SeriesDescriptor"
       },
       "Session": {
         "properties": {
@@ -3262,6 +4301,52 @@
           "max_drawdown_pct"
         ],
         "title": "Summary"
+      },
+      "WorkerQueueStats": {
+        "properties": {
+          "counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Counts"
+          },
+          "expired_leases": {
+            "type": "integer",
+            "title": "Expired Leases"
+          },
+          "active_workers": {
+            "type": "integer",
+            "title": "Active Workers"
+          },
+          "oldest_queued_seconds": {
+            "type": "number",
+            "title": "Oldest Queued Seconds"
+          },
+          "average_completed_metrics": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "object",
+            "title": "Average Completed Metrics"
+          }
+        },
+        "type": "object",
+        "required": [
+          "counts",
+          "expired_leases",
+          "active_workers",
+          "oldest_queued_seconds",
+          "average_completed_metrics"
+        ],
+        "title": "WorkerQueueStats"
       }
     }
   }
