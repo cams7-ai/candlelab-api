@@ -50,7 +50,7 @@ class Settings(BaseSettings):
         Instrument(symbol="XRPUSDT", base_asset="XRP"),
     ]
     max_upload_bytes: int = Field(default=32 * 1024 * 1024, ge=1024, le=128 * 1024 * 1024)
-    max_candles: int = Field(default=100_000, ge=1, le=1_000_000)
+    max_candles: int = Field(default=300_000, ge=1, le=1_000_000)
     batch_size: int = Field(default=500, ge=1, le=2000)
     cache_ttl: int = Field(default=300, ge=1)
     lease_seconds: int = Field(default=60, ge=3)

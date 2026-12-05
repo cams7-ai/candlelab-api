@@ -315,8 +315,15 @@ class StrategyResponse(BaseModel):
     defaults: dict[str, Any]
 
 
+class AcquisitionLimits(BaseModel):
+    max_candles: int
+    max_per_request: int
+    interval_ms: dict[str, int]
+
+
 class InstrumentsResponse(BaseModel):
     items: list[InstrumentResponse]
+    acquisition_limits: AcquisitionLimits
 
 
 class StrategiesResponse(BaseModel):

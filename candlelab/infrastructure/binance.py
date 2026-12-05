@@ -87,6 +87,19 @@ class BinanceClient:
         cutoff = self.now()
         all_rows = []
         duration = INTERVALS[request.interval]
+        if complete_range:
+            first = (query["startTime"] + duration - 1) // duration * duration
+            last = min(
+                query["endTime"] // duration * duration, (cutoff - duration) // duration * duration
+            )
+            estimated = max(0, (last - first) // duration + 1)
+            if estimated > self.settings.max_candles:
+                required = f"{estimated:,}".replace(",", ".")
+                maximum = f"{self.settings.max_candles:,}".replace(",", ".")
+                raise invalid(
+                    "period",
+                    f"O período exige {required} candles de {request.interval}; o limite total configurado é {maximum}. Reduza o período ou ajuste CANDLELAB_MAX_CANDLES antes de buscar.",
+                )
         while True:
             rows = self.page(query)
             if not rows:

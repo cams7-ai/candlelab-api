@@ -22,11 +22,12 @@ def simulate(
     quantity_step,
     heartbeat=None,
     end_policy="keep_open",
+    analysis_sources=None,
 ):
     from candlelab.domain.analysis import ANALYSIS_ID, simulate_analysis
 
     if strategy_id == ANALYSIS_ID:
-        return simulate_analysis(candles, parameters, heartbeat)
+        return simulate_analysis(candles, parameters, heartbeat, analysis_sources)
     spec, params = resolve(strategy_id, parameters)
     if end_policy == "liquidate" and hasattr(params, "end_policy"):
         params = params.model_copy(update={"end_policy": "liquidate"})

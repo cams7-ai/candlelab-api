@@ -139,6 +139,7 @@ def definition_series(definition):
 
 
 class IndicatorCatalogItem(BaseModel):
+    required_interval: str | None = None
     id: str
     name: str
     parameters_schema: dict

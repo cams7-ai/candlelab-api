@@ -7,7 +7,7 @@ from candlelab.domain.errors import invalid
 from candlelab.domain.series import strategy_series
 from candlelab.domain.run_policies import analysis_policy, strategy_policy
 from candlelab.domain.auxiliary_sources import validate_auxiliary_sources
-from candlelab.application.analysis_sources import prepare_analysis
+from candlelab.application.analysis_sources import prepare_analysis, resolve_analysis_window
 from candlelab.application.run_selection import resolve_run_selection, load_intrabar_source
 
 
@@ -45,14 +45,23 @@ class Service:
         session = self.store.session(session_id)
         dataset = self.store.dataset(session["dataset_id"])
 
-        request, source_snapshots = prepare_analysis(self.store, dataset, request)
-        instrument = self.settings.instrument(dataset["symbol"], dataset["interval"])
+        window = resolve_analysis_window(self.store, session_id, dataset, request)
+        request, source_snapshots = prepare_analysis(self.store, dataset, request, window)
+        policy = analysis_policy(
+            request,
+            self.settings.instrument(dataset["symbol"], dataset["interval"]),
+            source_snapshots,
+        )
+        if window:
+            import json
+
+            policy["analysis_time_window"] = json.dumps(window, sort_keys=True)
         return self._enqueue(
             session_id,
             ANALYSIS_ID,
             {"indicators_json": request.model_dump_json()},
             key,
-            analysis_policy(request, instrument, source_snapshots),
+            policy,
             series_metadata=analysis_metadata(request),
             kind="analysis",
         )

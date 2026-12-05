@@ -166,6 +166,20 @@ class MongoStore:
         return clean(doc)
 
     def _assert_dataset_unused(self, dataset_id):
+        for run in self.db.runs.find(
+            {"policy.analysis_sources": {"$exists": True}}, {"policy.analysis_sources": 1}
+        ):
+            snapshots = json.loads(run["policy"]["analysis_sources"])
+            if any(
+                source["id"] == dataset_id
+                for sources in snapshots.values()
+                for source in sources.values()
+            ):
+                raise AppError(
+                    "DATASET_IN_USE",
+                    "Fontes auxiliares vinculadas a análises não podem ser excluídas.",
+                    status=409,
+                )
         if self.db.runs.find_one({"policy.intrabar_dataset_id": dataset_id}):
             raise AppError(
                 "DATASET_IN_USE",
@@ -211,8 +225,16 @@ class MongoStore:
         self.db.acquisitions.delete_many({"dataset_id": dataset_id})
         self.db.datasets.delete_one({"id": dataset_id, "status": "deleting"})
 
-    def candles(self, dataset_id):
-        for doc in self.db.candles.find({"dataset_id": dataset_id}).sort("open_time_ms", ASCENDING):
+    def candles(self, dataset_id, start_time_ms=None, end_time_ms=None):
+        query = {"dataset_id": dataset_id}
+        bounds = {}
+        if start_time_ms is not None:
+            bounds["$gte"] = start_time_ms
+        if end_time_ms is not None:
+            bounds["$lte"] = end_time_ms
+        if bounds:
+            query["open_time_ms"] = bounds
+        for doc in self.db.candles.find(query).sort("open_time_ms", ASCENDING):
             yield Candle.from_document(doc)
 
     def combination(self, combination_id):
@@ -361,6 +383,13 @@ class MongoStore:
             "Já existe uma janela com este intervalo nesta sessão.",
             status=409,
         )
+
+    def time_window(self, session_id, window_id):
+        self.session(session_id)
+        doc = self.db.session_time_windows.find_one({"id": window_id, "session_id": session_id})
+        if not doc:
+            raise AppError("NOT_FOUND", "Janela de tempo não encontrada nesta sessão.", status=404)
+        return clean(doc)
 
     def delete_time_window(self, session_id, window_id):
         self.session(session_id)

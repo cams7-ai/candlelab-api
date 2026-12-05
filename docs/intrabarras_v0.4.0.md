@@ -1,3 +1,5 @@
+> Atualização em 05/12/2026: os três intrabar também aceitam fontes auxiliares de 1m em sessões de 5m/1h, com agregação coincidente. Consulte [fontes auxiliares](fontes_auxiliares_indicadores.md). As restrições originais descritas abaixo registram a etapa anterior.
+
 # Volume por intrabarras de 1 minuto — 0.4.0
 
 Registro histórico desta etapa. Estado atual: [118 cálculos e referências geométricas causais](geometria_causal_v0.4.0.md).

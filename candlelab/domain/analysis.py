@@ -5,6 +5,7 @@ from typing import Any
 from pydantic import Field, model_validator
 from candlelab.domain.strategy_types import Parameters
 from candlelab.domain.observation import observe_candle
+from candlelab.domain.indicators.intrabar_sources import MINUTE_SOURCE_IDS, INTRABAR_IDS
 from candlelab.domain.errors import invalid
 from candlelab.domain.indicators.runtime import IndicatorGraph, resolve_indicator
 from candlelab.domain.numbers import NUMERIC_POLICY, wire
@@ -54,6 +55,9 @@ class IndicatorSelection(Parameters):
 
 
 class AnalysisRequest(Parameters):
+    time_window_id: str | None = Field(
+        default=None, min_length=1, max_length=128, exclude_if=lambda value: value is None
+    )
     dataset_sources: dict[str, dict[str, str]] = Field(
         default_factory=dict, exclude_if=lambda value: not value
     )
@@ -61,6 +65,12 @@ class AnalysisRequest(Parameters):
 
     @model_validator(mode="after")
     def unique_keys(self):
+        if self.time_window_id and not any(
+            s.indicator_id == "PRIOR_DAY_VOLUME_PROFILE@1" for s in self.indicators
+        ):
+            raise ValueError(
+                "A janela de processamento requer PRIOR_DAY_VOLUME_PROFILE@1 nesta análise."
+            )
         for key, sources in self.dataset_sources.items():
             selected = next((s for s in self.indicators if s.key == key), None)
             if (
@@ -68,6 +78,7 @@ class AnalysisRequest(Parameters):
                 or not (
                     selected.indicator_id in {"RETURN_CORRELATION@1", "CORRELATION@2"}
                     or selected.indicator_id.startswith("BREADTH_")
+                    or selected.indicator_id in MINUTE_SOURCE_IDS
                 )
                 or not 1 <= len(sources) <= 100
                 or any(
@@ -199,17 +210,36 @@ def analysis_metadata(request):
     return result
 
 
-def simulate_analysis(candles, parameters, heartbeat=None):
+def simulate_analysis(candles, parameters, heartbeat=None, analysis_sources=None):
     request = (
         AnalysisRequest.model_validate_json(parameters["indicators_json"])
         if set(parameters) == {"indicators_json"}
         else AnalysisRequest.model_validate(parameters)
     )
     graph, points, available = IndicatorGraph(), [], set()
-    readers = [
-        (selected, graph.prepare(selected.indicator_id, selected.parameters))
-        for selected in request.indicators
-    ]
+    readers = []
+    for selected in request.indicators:
+        if selected.indicator_id in MINUTE_SOURCE_IDS and request.dataset_sources.get(selected.key):
+            from candlelab.domain.indicators.profile_sources import profile_source_reader
+
+            if not analysis_sources or selected.key not in analysis_sources:
+                raise invalid("dataset_sources", "Fonte auxiliar de 1m não carregada.")
+            if selected.indicator_id in INTRABAR_IDS:
+                from candlelab.domain.indicators.intrabar_sources import intrabar_source_reader
+
+                read = intrabar_source_reader(
+                    analysis_sources[selected.key],
+                    selected.indicator_id,
+                    selected.parameters,
+                    heartbeat,
+                )
+            else:
+                read = profile_source_reader(
+                    analysis_sources[selected.key], selected.parameters, heartbeat
+                )
+        else:
+            read = graph.prepare(selected.indicator_id, selected.parameters)
+        readers.append((selected, read))
     for count, candle in enumerate(candles, 1):
         if heartbeat and count % 100 == 0:
             heartbeat()

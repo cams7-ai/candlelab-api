@@ -11,7 +11,7 @@ from starlette.exceptions import HTTPException
 
 from candlelab.application.service import Service
 from candlelab.config import Settings
-from candlelab.domain.candles import MAX_TIME_MS
+from candlelab.domain.candles import MAX_TIME_MS, INTERVALS
 from candlelab.domain.errors import AppError, invalid
 from candlelab.domain.strategies import catalog
 from candlelab.domain.indicators.runtime import indicator_catalog
@@ -185,6 +185,11 @@ def create_app(settings=None, store=None, binance=None, cache=None, queue=None):
     @app.get(prefix + "/instruments", response_model=InstrumentsResponse)
     def instruments():
         return {
+            "acquisition_limits": {
+                "max_candles": settings.max_candles,
+                "max_per_request": 1000,
+                "interval_ms": INTERVALS,
+            },
             "items": [
                 {
                     "symbol": i.symbol,
@@ -194,7 +199,7 @@ def create_app(settings=None, store=None, binance=None, cache=None, queue=None):
                     "display_symbol": f"{i.base_asset}/{i.quote_asset}",
                 }
                 for i in settings.instruments
-            ]
+            ],
         }
 
     @app.get(prefix + "/indicators", response_model=IndicatorCatalogResponse)

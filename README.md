@@ -366,7 +366,7 @@ O upload exige JSON Binance de 12 posições, símbolo e intervalo. O símbolo �
 normalizado para maiúsculas e `display_symbol` informa `BTC/USDT` ou `ETH/USDT`.
 O parser valida tipos estritos, OHLC, volumes, timestamps, alinhamento, duração,
 duplicatas, ordem e continuidade. Diagnósticos usam índices de linha base zero.
-Limites padrão: arquivo de 32 MiB, 100.000 candles. A camada HTTP também limita o
+Limites padrão: arquivo de 32 MiB, 300.000 candles. A camada HTTP também limita o
 corpo completo a esse tamanho mais 64 KiB de envelope multipart.
 
 Consulta sob demanda à Binance, JSON mínimo:

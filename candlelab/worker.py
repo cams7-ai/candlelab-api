@@ -9,6 +9,7 @@ from pymongo.errors import PyMongoError
 
 from candlelab.config import Settings
 from candlelab.domain.engine import simulate
+from candlelab.domain.indicators.intrabar_sources import MINUTE_SOURCE_IDS
 from candlelab.domain.errors import AppError
 from candlelab.infrastructure.store import MongoStore
 from candlelab.infrastructure.job_queue import JobQueue
@@ -92,6 +93,65 @@ class Worker:
                 reports.parameters("Configuração da estratégia/análise", job["parameters"])
                 runner = simulate
                 extra = {}
+                main_window = None
+                if job.get("kind") == "analysis":
+                    from candlelab.domain.analysis import AnalysisRequest
+
+                    request = AnalysisRequest.model_validate_json(
+                        job["parameters"]["indicators_json"]
+                    )
+                    main_window = (
+                        json.loads(job["policy"]["analysis_time_window"])
+                        if job["policy"].get("analysis_time_window")
+                        else None
+                    )
+                    if request.time_window_id and (
+                        not main_window or main_window["id"] != request.time_window_id
+                    ):
+                        raise AppError(
+                            "INVALID_SNAPSHOT",
+                            "O snapshot da janela de processamento está ausente ou divergente.",
+                            status=409,
+                        )
+                    if main_window:
+                        reports.total = main_window["candle_count"]
+                    snapshots = json.loads(job["policy"].get("analysis_sources", "{}"))
+                    sources = {}
+                    for selected in request.indicators:
+                        if selected.indicator_id not in MINUTE_SOURCE_IDS:
+                            continue
+                        bindings = request.dataset_sources.get(selected.key)
+                        if not bindings:
+                            continue
+                        snapshot = snapshots.get(selected.key, {}).get(primary_dataset["symbol"])
+                        source_id = bindings.get(primary_dataset["symbol"])
+                        source = self.store.dataset(source_id)
+                        if (
+                            not snapshot
+                            or source["id"] != snapshot["id"]
+                            or source["content_hash"] != snapshot["content_hash"]
+                            or source["symbol"] != primary_dataset["symbol"]
+                            or source["interval"] != "1m"
+                        ):
+                            raise AppError(
+                                "SOURCE_CHANGED",
+                                "A fonte auxiliar de 1m não corresponde ao snapshot.",
+                                status=409,
+                            )
+                        source_candles = self.store.candles(source_id)
+                        if main_window and selected.indicator_id == "PRIOR_DAY_VOLUME_PROFILE@1":
+                            from candlelab.domain.indicators.session_components import DAY_MS
+
+                            first_day = main_window["first_open_time_ms"] // DAY_MS * DAY_MS
+                            last_day = main_window["last_open_time_ms"] // DAY_MS * DAY_MS
+                            source_candles = self.store.candles(
+                                source_id, first_day - DAY_MS, last_day - 60000
+                            )
+                        sources[selected.key] = measurements.candles(
+                            source_candles, check, intrabar=True
+                        )
+                    if sources:
+                        extra["analysis_sources"] = sources
                 if job["policy"].get("forced_end_policy"):
                     extra["end_policy"] = job["policy"]["forced_end_policy"]
                 if job["policy"].get("execution_profile"):
@@ -135,7 +195,16 @@ class Worker:
             if result is None:
                 with measurements.stage("compute_seconds"):
                     result = runner(
-                        measurements.candles(self.store.candles(session["dataset_id"]), check),
+                        measurements.candles(
+                            self.store.candles(
+                                session["dataset_id"],
+                                main_window["first_open_time_ms"],
+                                main_window["last_open_time_ms"],
+                            )
+                            if main_window
+                            else self.store.candles(session["dataset_id"]),
+                            check,
+                        ),
                         job["strategy_id"],
                         job["parameters"],
                         Decimal(session["initial_cash"]),
