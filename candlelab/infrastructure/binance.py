@@ -26,10 +26,10 @@ class BinanceClient:
         self.sleep = sleep
         self.now = now or (lambda: int(time.time() * 1000))
 
-    def page(self, query):
+    def page(self, query, url=BINANCE_URL):
         for attempt in range(self.settings.binance_retries + 1):
             try:
-                response = self.client.get(BINANCE_URL, params=query)
+                response = self.client.get(url, params=query)
             except httpx.RequestError:
                 if attempt == self.settings.binance_retries:
                     raise AppError(

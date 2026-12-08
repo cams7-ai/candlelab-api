@@ -43,6 +43,8 @@ class MongoStore:
         self.db = db if db is not None else self.client[settings.mongo_database]
 
     def indexes(self):
+        self.db.external_sources.create_index("id", unique=True)
+        self.db.external_sources.create_index([("indicator_id", 1), ("symbol", 1), ("id", 1)])
         self.db.datasets.create_index(
             [("source", 1), ("symbol", 1), ("interval", 1), ("content_hash", 1)], unique=True
         )
@@ -718,7 +720,7 @@ class MongoStore:
             self.ownership(job), {"$set": {"status": "failed", "error": error}}
         ).matched_count
 
-    def page(self, collection, query, limit, cursor=None, time_range=None):
+    def page(self, collection, query, limit, cursor=None, time_range=None, projection=None):
         scope = digest({"collection": collection, "query": query, "range": time_range})
         if cursor:
             import base64
@@ -766,7 +768,7 @@ class MongoStore:
             if collection in ("candles", "series")
             else [("id", 1)]
         )
-        docs = list(self.db[collection].find(query).sort(order).limit(limit + 1))
+        docs = list(self.db[collection].find(query, projection).sort(order).limit(limit + 1))
         next_cursor = None
         if len(docs) > limit:
             import base64

@@ -956,3 +956,13 @@ A revisão dos 46 módulos de indicadores consolidou os cálculos direcionais e 
 Execute `python scripts/audit_indicator_reuse.py` para repetir a checagem estrutural dos cálculos entre módulos. Ela normaliza nomes locais e procura subárvores com pelo menos 20 nós e três operações aritméticas, preservando atributos, constantes e ordem dos operadores. A revisão terminou sem blocos repetidos por esse critério. O relatório estrutural complementa a revisão semântica; não certifica equivalência entre quaisquer duas fórmulas possíveis.
 
 Continuam locais as regras próprias de calendário, confirmação de pivôs, ranking com empates, perfis de volume, agregação e fontes externas. As políticas de cada indicador, a validação dos parâmetros e operações aritméticas isoladas não são registradores ou algoritmos de indicadores duplicados. O catálogo, os aliases e os dados persistidos permanecem preservados.
+
+## Biblioteca de fontes externas
+
+`GET/POST /api/v1/external-sources` lista metadados paginados e cadastra observações de `OPEN_INTEREST@1` ou `ANALYST_PRICE_TARGET@1`. `GET /api/v1/external-sources/{id}` recupera o snapshot completo. As fontes são imutáveis, persistem no MongoDB e são deduplicadas por identidade e conteúdo normalizado. A criação da análise continua recebendo `source` e `snapshot_json`, congelando os dados utilizados.
+
+`POST /api/v1/external-sources/open-interest/binance` aceita `symbol`, `period`, `start_time_ms` e `end_time_ms`, consulta Binance USD-M Futures e cadastra as observações. O histórico de aquisição está limitado aos últimos 30 dias; arquivos históricos podem ser importados. OI não é convertido de candles Spot.
+
+`POST /api/v1/external-sources/analyst-mock` aceita `dataset_id` e `currency`. Configure `CANDLELAB_ANALYST_MOCK_URL` com a rota do Mockoon de exemplo. O adaptador marca toda resposta como `MOCK_PRICE_TARGET@1`, valida e cadastra a fonte fictícia. Sem configuração, retorna erro 503 explícito. Veja [o ambiente Mockoon e o contrato do indicador](../candlelab-web/docs/analyst_price_target_v0.4.0.md).
+
+`POST /api/v1/external-sources/open-interest/mockoon` aceita `dataset_id` e consulta o exemplo Mockoon configurado por `CANDLELAB_OPEN_INTEREST_MOCK_URL`. As observações ficam identificadas como `MOCK_OPEN_INTEREST@1`, com diagnóstico explícito no processamento, e não usam a limitação histórica da Binance real. Veja [o ambiente e o contrato do indicador](../candlelab-web/docs/open_interest_v0.4.0.md).

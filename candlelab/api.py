@@ -10,6 +10,9 @@ from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException
 
 from candlelab.application.service import Service
+from candlelab.application.external_sources import publish as publish_external, get_source
+from candlelab.domain.external_sources import ExternalSourceRequest, OpenInterestAcquisition, AnalystMockRequest, OpenInterestMockRequest
+from candlelab.infrastructure.external_sources import ExternalProviders
 from candlelab.config import Settings
 from candlelab.domain.candles import MAX_TIME_MS, INTERVALS
 from candlelab.domain.errors import AppError, invalid
@@ -97,10 +100,12 @@ class TimeRange:
         self.value = (from_ms, to_ms)
 
 
-def create_app(settings=None, store=None, binance=None, cache=None, queue=None):
+def create_app(settings=None, store=None, binance=None, cache=None, queue=None, external=None):
     settings = settings or Settings()
     owns_store = store is None
     owns_binance = binance is None
+    owns_external = external is None
+    external = external if external is not None else ExternalProviders(settings)
     store = store if store is not None else MongoStore(settings)
     binance = binance if binance is not None else BinanceClient(settings)
     cache = cache if cache is not None else CandleCache(settings)
@@ -116,6 +121,8 @@ def create_app(settings=None, store=None, binance=None, cache=None, queue=None):
             store.client.close()
         if owns_binance:
             binance.client.close()
+        if owns_external:
+            external.client.close()
 
     app = FastAPI(
         title="CandleLab API",
@@ -237,6 +244,42 @@ def create_app(settings=None, store=None, binance=None, cache=None, queue=None):
     def delete_combination(combination_id: str):
         store.delete_combination(combination_id)
         return Response(status_code=204)
+
+    @app.get(prefix + "/external-sources")
+    def external_sources(
+        page: Annotated[Pagination, Depends()],
+        indicator_id: Literal["OPEN_INTEREST@1", "ANALYST_PRICE_TARGET@1"] | None = None,
+        symbol: Annotated[str | None, Query(pattern=r"^[A-Z0-9]{2,30}$")] = None,
+    ):
+        query = {k: v for k, v in {"indicator_id": indicator_id, "symbol": symbol}.items() if v is not None}
+        return store.page("external_sources", query, page.limit, page.cursor, projection={"snapshot_json": 0})
+
+    @app.post(prefix + "/external-sources")
+    def import_external_source(request: ExternalSourceRequest):
+        settings.instrument(request.symbol)
+        return publish_external(store, request)
+
+    @app.post(prefix + "/external-sources/open-interest/binance")
+    def acquire_open_interest(request: OpenInterestAcquisition):
+        settings.instrument(request.symbol)
+        normalized = external.open_interest(request)
+        return publish_external(store, normalized, {"mode": "BINANCE_FUTURES", "query": request.model_dump()})
+
+    @app.post(prefix + "/external-sources/open-interest/mockoon")
+    def acquire_open_interest_mock(request: OpenInterestMockRequest):
+        dataset = store.dataset(request.dataset_id)
+        normalized = external.open_interest_mock(dataset)
+        return publish_external(store, normalized, {"mode": "MOCKOON", "dataset_id": request.dataset_id})
+
+    @app.post(prefix + "/external-sources/analyst-mock")
+    def acquire_analyst_mock(request: AnalystMockRequest):
+        dataset = store.dataset(request.dataset_id)
+        normalized = external.analyst_mock(dataset, request.currency)
+        return publish_external(store, normalized, {"mode": "MOCKOON", "dataset_id": request.dataset_id})
+
+    @app.get(prefix + "/external-sources/{source_id}")
+    def external_source(source_id: str):
+        return get_source(store, source_id)
 
     @app.post(prefix + "/datasets", response_model=Dataset)
     async def upload(

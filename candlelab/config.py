@@ -55,6 +55,8 @@ class Settings(BaseSettings):
     cache_ttl: int = Field(default=300, ge=1)
     lease_seconds: int = Field(default=60, ge=3)
     poll_seconds: float = Field(default=1, ge=0.01)
+    open_interest_mock_url: str | None = None
+    analyst_mock_url: str | None = None
     binance_timeout: float = Field(default=10, gt=0)
     binance_retries: int = Field(default=3, ge=0, le=5)
     max_retry_after: float = Field(default=30, ge=0, le=300)

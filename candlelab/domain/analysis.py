@@ -281,6 +281,12 @@ def simulate_analysis(candles, parameters, heartbeat=None, analysis_sources=None
                     for row in json.loads(s.parameters["snapshot_json"])
                 )
             )
+        ]
+        + [
+            f"MOCK_OPEN_INTEREST:{s.key}"
+            for s in request.indicators
+            if s.indicator_id == "OPEN_INTEREST@1"
+            and str(s.parameters.get("source", "")).startswith("MOCK_OPEN_INTEREST@1")
         ],
         numeric_policy=NUMERIC_POLICY,
     )
