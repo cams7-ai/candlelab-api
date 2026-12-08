@@ -1,19 +1,10 @@
 """Versioned cross-series calculations with explicit comparison snapshots."""
 
-from .comparison_components import CorrelationParameters, CorrelationVariants, ReturnCorrelation
+from .comparison_components import CorrelationVariants, ReturnCorrelation
 from .factories import decimal_factory
 
 
 def register_comparisons(registry, spec):
-    registry["RETURN_CORRELATION@1"] = spec(
-        "Correlação de retornos — Pearson entre ativos",
-        CorrelationParameters,
-        decimal_factory(ReturnCorrelation),
-        ("value",),
-        "close_synchronized_explicit_comparison_close",
-        "PERCENT_RETURNS_LAG_FULL_PAIRED_WINDOW_CENTERED_PEARSON_ZERO_VARIANCE_NULL_NO_FILL",
-    )
-
     registry["CORRELATION@2"] = spec(
         "Correlação de Pearson — preços ou retornos",
         CorrelationVariants,

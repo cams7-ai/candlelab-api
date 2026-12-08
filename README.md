@@ -877,3 +877,82 @@ O gráfico oferece caixas retrospectivas H–L por dia UTC, com identificação 
 ### Correlação de retornos entre ativos — 0.4.0
 
 `RETURN_CORRELATION@1` calcula Pearson sobre retornos sincronizados, com snapshot explícito de comparação importável na análise independente. Consulte [formato, disponibilidade, limites e validação](docs/correlacao_retornos_v0.4.0.md).
+
+### Reuso dos cálculos de médias e pivôs — 08/12/2026
+
+`average_calculations.py` concentra as fontes de preço, o acumulador de médias e bandas e a composição de quatro médias do Ribbon. `pivot_calculations.py` concentra as fórmulas de pivôs, incluindo a base tradicional compartilhada. Os componentes em `session_components.py`, `context_components.py` e `calendar_variants.py` usam esses núcleos e mantêm as regras de cada contrato: parâmetros, relógios, âncoras, reinícios e saídas.
+
+O TWAP diário antigo mantém soma por candle, enquanto o configurável mantém peso pela duração. Ribbon `@1` mantém a soma da janela e `@2` mantém os kernels versionados do grafo. Essas diferenças de acumulação ficam explícitas para preservar arredondamentos e compatibilidade. O VWAP periódico também reutiliza o acumulador, mantendo seus reinícios pela origem do dataset.
+
+`tests/test_indicator_reuse.py` compara 106 configurações com resultados congelados antes da refatoração, registrados em `tests/fixtures/indicator_reuse_reference.json`, com o commit de origem. São 1.230 candles reais e 120 candles sintéticos com volumes zero, extremos decimais, dias parciais e passagem de ano. O teste também confere o catálogo público completo, leituras repetidas, causalidade por prefixo e rejeição de lacunas. Para executar:
+
+```bash
+uv run pytest tests/test_indicator_reuse.py tests/test_calendar_variants.py tests/test_context_components.py tests/test_trend_components.py -q
+```
+
+### Contratos configuráveis — 08/12/2026
+
+O catálogo passa a 142 cálculos com `EMA@3`, `MACD@3`, `DONCHIAN@3`, `TECHNICAL_RATINGS@3` e `ANCHORED_VWAP@3`. Os 137 contratos anteriores conservam seus schemas, defaults e kernels. `configurable_variants.py` seleciona os kernels históricos conforme a inicialização e a janela, compartilha o cálculo de ratings e estende o VWAP com períodos relativos ao primeiro candle do dataset.
+
+EMA/MACD aceitam `initialization: first_close | sma_seed`; Donchian aceita `window: including_current | previous_candles`; ratings aceita `group` e `ma_rules: confirmed_cloud | unshifted_cloud`; VWAP aceita `anchor: dataset_period` com `period_days` além das âncoras anteriores. O grupo `mas` com nuvem sem deslocamento reproduz as saídas de `TECHNICAL_RATINGS_MA@1`. A tabela por timeframes permanece separada.
+
+`tests/test_configurable_variants.py` confere os modos, o snapshot HTTP/worker e a referência anterior à mudança em `tests/fixtures/configurable_legacy_reference.json`. O teste de reuso anterior continua conferindo o catálogo histórico, permitindo os cinco contratos adicionais.
+
+### Normalização das referências persistidas — 08/12/2026
+
+Novas análises enviadas com os 16 identificadores substituídos são convertidas para os contratos canônicos antes da persistência. A normalização fixa os modos históricos e restringe as saídas às originalmente solicitadas. `indicator_normalization` guarda deltas compactos e hashes que permitem reconstruir o pedido original sem duplicar snapshots grandes. Repetições com a mesma chave continuam reconhecendo os registros anteriores, mantendo conflitos quando parâmetros ou saídas diferem.
+
+Para os históricos concluídos, a migração acrescenta uma projeção canônica compacta em `indicator_normalization`, com `scope: historical_projection`. Os snapshots originais, `request_hash`, políticas, metadados e séries permanecem inalterados. Antes de escrever, ela compara as saídas antigas e canônicas com cada candle publicado da tentativa válida, verifica o hash do dataset e exige cobertura exata. Tarefas não concluídas são ignoradas; divergências são reportadas sem alteração do registro. A escrita usa comparação de estado para recusar mudanças concorrentes.
+
+A auditoria é o comportamento padrão. Execute na pasta da API, usando seu `.env`:
+
+```bash
+uv run python scripts/migrate_indicator_references.py --report /tmp/indicator-audit.json
+uv run python scripts/migrate_indicator_references.py --apply --report /tmp/indicator-migration.json
+```
+
+A repetição é idempotente e verifica os hashes da proveniência já existente. Para remover somente as projeções históricas desta versão, preservando o snapshot original e as normalizações de novas gravações:
+
+```bash
+uv run python scripts/migrate_indicator_references.py --rollback
+```
+
+`project_request` reconstrói a representação canônica de um histórico; `restore_request` reconstrói o pedido original de uma nova gravação normalizada. Ambos validam os hashes. A migração mantém os snapshots; os identificadores antigos são aceitos pelos aliases do resolvedor, sem registros independentes no catálogo.
+
+### Catálogo canônico e aliases — 08/12/2026
+
+O catálogo contém **126 registros de cálculo**. Os 16 registros substituídos foram removidos dos registradores e convertidos na tabela `candlelab/domain/indicators/aliases.py`. Essa tabela reúne o destino, o schema de entrada antigo, os parâmetros fixados e, quando necessário, uma política de execução compatível. O resolvedor cria uma visão temporária do contrato antigo e encaminha o cálculo ao núcleo canônico, projetando somente as saídas originais.
+
+`GET /api/v1/indicators` usa `contract_version: INDICATORS@2`, lista somente os 126 registros e publica `aliases` como mapa de nome antigo para destino. `GET /api/v1/indicators/{indicator_id}` descreve um registro ou alias sob demanda. Essa descrição permite editar seleções históricas e exportar seus parâmetros sem recolocar os aliases no catálogo. Os aliases mantêm a validação estrita dos schemas antigos; opções novas são aceitas somente nos contratos canônicos.
+
+As políticas pequenas de compatibilidade preservam a soma da janela do Ribbon antigo, os pesos unitários do TWAP diário, os relógios permissivos dos VWAPs antigos e o cálculo MAs-only. Leitores correntes de Ribbon, ratings, MACD e canais usam referências canônicas explícitas; a definição histórica da estratégia Technical Ratings @1 continua usando o alias MAs-only. Nenhum snapshot ou resultado persistido é reescrito por essa mudança.
+
+O exportador `scripts/export_report_demo_catalog.py` gera o catálogo canônico e as descrições de compatibilidade da demonstração a partir do mesmo resolvedor. Testes verificam a ausência dos 16 nomes no registro, seus schemas e saídas históricos, os dados congelados anteriores, o novo contrato HTTP, as estratégias e a edição de aliases sob demanda.
+
+
+### Núcleos matemáticos compartilhados
+
+`candlelab/domain/indicators/kernels.py` concentra as reduções de janela, as recorrências SMA/EMA e Wilder, a diferença entre EMAs, o MACD, os canais de preço, o desvio padrão populacional, o True Range, RSI, ROC e os momentos/projeções de regressão linear. As classes históricas delegam a esses núcleos, e os contratos configuráveis selecionam as mesmas políticas. O cálculo MACD e a montagem do histograma têm uma implementação compartilhada; canais com e sem o candle atual reutilizam as mesmas reduções.
+
+As políticas preservam a inicialização por média simples ou primeira observação, o contexto Decimal usado para calcular o coeficiente exponencial, a ordem de adição/remoção na soma incremental, a redução completa da janela e o comportamento de valores ausentes. Esses modos mantêm os resultados anteriores sem duplicar as fórmulas. O catálogo, os aliases e os snapshots persistidos não mudam.
+
+Wilder e ContiguousWilder usam uma única recorrência, preservando respectivamente a soma incremental da semente e a janela contígua reiniciada após valores ausentes. Klinger reutiliza o núcleo MACD sobre sua força de volume; Chaikin reutiliza a diferença entre EMAs sobre a linha de acumulação/distribuição. Bands e PopulationDeviation compartilham a fórmula centrada do desvio populacional. Volatility e TrueRange compartilham a amplitude contra o fechamento anterior, mantendo em seus adaptadores a inclusão ou exclusão do primeiro candle.
+
+`tests/test_shared_kernels.py` compara 444 cenários com hashes congelados antes da refatoração, incluindo períodos curtos, aquecimento, valores ausentes e contextos Decimal diferentes entre construção e atualização. Também congela o catálogo e as descrições dos aliases.
+
+`tests/test_statistical_kernels.py` acrescenta 360 cenários congelados anteriores à unificação de Wilder, desvio, diferença de EMAs e True Range, além de 24 séries do grafo sobre candles reais e casos extremos. As referências incluem diferentes contextos Decimal, aquecimento, valores ausentes e recuperação após erros.
+
+RSI e SeriesRSI compartilham variações de preço, separação de ganhos/perdas e normalização. A semente incremental do RSI original e a janela contígua de SeriesRSI permanecem explícitas; ambos reutilizam a mesma recorrência Wilder. ROCSeries e PriorWindow usam RateOfChange com atualização antes ou depois da avaliação, preservando inclusive a recuperação após entradas inválidas. LinearWindow e RegressionChannel compartilham média, produto cruzado centrado e projeção; cada adaptador mantém a fórmula da variância das coordenadas e o momento original de seu arredondamento.
+
+`tests/test_momentum_regression_kernels.py` congela 700 cenários anteriores à refatoração e 26 séries do grafo, incluindo RSI, ROC, LSMA, correlação temporal, canal de regressão, Connors RSI, Coppock e KST. Há casos constantes, reversões, dados ausentes, períodos curtos e contextos Decimal distintos na construção e atualização.
+
+
+### Auditoria abrangente de reuso dos indicadores
+
+A revisão dos 46 módulos de indicadores consolidou os cálculos direcionais e DX, estatísticas de correlação, seleção de fontes OHLC, retorno percentual, posição estocástica, janelas de média e produtos ponderados nos núcleos compartilhados. DMI/ADX mantêm suas diferenças de primeiro candle, aquecimento, valores nulos e representação dos zeros. As correlações preservam a ordem dos produtos, potência versus multiplicação, escala e limitação das saídas. Retornos percentuais mantêm a ordem da multiplicação por 100.
+
+`tests/test_indicator_catalog_reuse.py` compara 852 cenários congelados antes dessa revisão: todos os 126 registros canônicos e 16 aliases, sobre candles reais e casos extremos, com três precisões de construção. Os snapshots de comparação e de breadth são explícitos e sincronizados; nenhum cenário depende de erros de cobertura para passar. Os testes dos núcleos também cobrem valores ausentes e diferentes precisões de atualização.
+
+Execute `python scripts/audit_indicator_reuse.py` para repetir a checagem estrutural dos cálculos entre módulos. Ela normaliza nomes locais e procura subárvores com pelo menos 20 nós e três operações aritméticas, preservando atributos, constantes e ordem dos operadores. A revisão terminou sem blocos repetidos por esse critério. O relatório estrutural complementa a revisão semântica; não certifica equivalência entre quaisquer duas fórmulas possíveis.
+
+Continuam locais as regras próprias de calendário, confirmação de pivôs, ranking com empates, perfis de volume, agregação e fontes externas. As políticas de cada indicador, a validação dos parâmetros e operações aritméticas isoladas não são registradores ou algoritmos de indicadores duplicados. O catálogo, os aliases e os dados persistidos permanecem preservados.

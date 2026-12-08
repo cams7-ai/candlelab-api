@@ -76,35 +76,6 @@ class DailyADR:
         return {"value": sum(self.ranges) / self.days if len(self.ranges) == self.days else None}
 
 
-class TraditionalPivots:
-    def __init__(self):
-        self.session, self.levels = UTCSession(), dict(pivot=None, r1=None, s1=None)
-
-    def update(self, c):
-        changed, completed = self.session.update(c)
-        if changed:
-            if completed is None:
-                self.levels = dict(pivot=None, r1=None, s1=None)
-            else:
-                pivot = (completed.high + completed.low + completed.close) / 3
-                self.levels = dict(
-                    pivot=pivot, r1=2 * pivot - completed.low, s1=2 * pivot - completed.high
-                )
-        return dict(self.levels)
-
-
-class DailyTWAP:
-    def __init__(self):
-        self.session, self.total = UTCSession(), D(0)
-
-    def update(self, c):
-        changed, _ = self.session.update(c)
-        if changed:
-            self.total = D(0)
-        self.total += (c.open + c.high + c.low + c.close) / 4
-        return {"value": self.total / self.session.count}
-
-
 class DevelopingPivot:
     def __init__(self):
         self.session = UTCSession()
@@ -112,37 +83,3 @@ class DevelopingPivot:
     def update(self, c):
         self.session.update(c)
         return {"value": (self.session.high + self.session.low + c.close) / 3}
-
-
-class WeightedPrice:
-    def __init__(self):
-        self.reset()
-
-    def reset(self):
-        self.total, self.volume = D(0), D(0)
-
-    def update(self, c):
-        self.total += (c.high + c.low + c.close) / 3 * c.base_volume
-        self.volume += c.base_volume
-        return {"value": self.total / self.volume if self.volume else None}
-
-
-class PeriodicVWAP:
-    def __init__(self, days):
-        self.clock, self.average, self.days, self.origin, self.bucket = (
-            UniformClock(),
-            WeightedPrice(),
-            days,
-            None,
-            None,
-        )
-
-    def update(self, c):
-        self.clock.update(c)
-        if self.origin is None:
-            self.origin = c.open_time_ms
-        bucket = (c.open_time_ms - self.origin) // (self.days * DAY_MS)
-        if bucket != self.bucket:
-            self.average.reset()
-            self.bucket = bucket
-        return self.average.update(c)

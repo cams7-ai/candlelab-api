@@ -273,8 +273,8 @@ SPECS = {
         "MACD — histograma",
         MACDTrading,
         lambda p: one(
-            "MACD@2",
-            {"fast": p.fast, "slow": p.slow, "signal": p.signal},
+            "MACD@3",
+            {"fast": p.fast, "slow": p.slow, "signal": p.signal, "initialization": "first_close"},
             {"macd": "macd", "macd_signal": "signal", "macd_histogram": "histogram"},
         ),
         zero_macd,

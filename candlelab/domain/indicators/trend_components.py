@@ -1,5 +1,8 @@
 """Causal trend references and long-horizon momentum for the report expansion."""
 
+from .kernels import sum_products
+from .kernels import candle_source
+
 from collections import deque
 from decimal import Decimal as D
 from typing import Annotated
@@ -212,7 +215,11 @@ class SpecialK:
         values = [
             (smooth.update(roc.update(c.close)), weight) for roc, smooth, weight in self.nodes
         ]
-        value = sum(v * w for v, w in values) if all(v is not None for v, _ in values) else None
+        value = (
+            sum_products((v for v, _ in values), (w for _, w in values))
+            if all(v is not None for v, _ in values)
+            else None
+        )
         return dict(value=value, signal=self.second_signal.update(self.first_signal.update(value)))
 
 
@@ -237,7 +244,7 @@ class Alligator:
         ]
 
     def update(self, c):
-        middle = (c.high + c.low) / 2
+        middle = candle_source(c, "hl2")
         return dict(
             zip(
                 ("jaw", "teeth", "lips"),

@@ -1,5 +1,7 @@
 """Explicit synchronized close snapshots; no network, fill or future observations."""
 
+from .kernels import percentage_change
+
 import json
 from collections import deque
 from decimal import Decimal as D
@@ -8,6 +10,13 @@ from pydantic import Field, StrictInt, field_validator
 from candlelab.domain.errors import invalid
 from candlelab.domain.strategy_types import Parameters
 from .session_components import UniformClock
+from .kernels import (
+    center_values,
+    sum_squares,
+    sum_products,
+    correlation_denominator,
+    bounded_correlation,
+)
 
 
 class ComparisonClose(Parameters):
@@ -104,17 +113,24 @@ class ReturnCorrelation:
             self.pairs.append((candle.close, close))
         elif len(self.previous) == self.lag:
             base, comparison = self.previous[0]
-            self.pairs.append(((candle.close / base - 1) * 100, (close / comparison - 1) * 100))
+            self.pairs.append(
+                (
+                    percentage_change(candle.close, base, factor_first=False),
+                    percentage_change(close, comparison, factor_first=False),
+                )
+            )
         self.previous.append((candle.close, close))
         if len(self.pairs) < self.period:
             return {"value": None}
         # Two-pass centered Decimal sums avoid cancellation in E[x²] - E[x]².
         mean_a = sum(a for a, _ in self.pairs) / self.period
         mean_b = sum(b for _, b in self.pairs) / self.period
-        variance_a = sum((a - mean_a) ** 2 for a, _ in self.pairs)
-        variance_b = sum((b - mean_b) ** 2 for _, b in self.pairs)
+        centered_a = center_values((a for a, _ in self.pairs), mean_a)
+        centered_b = center_values((b for _, b in self.pairs), mean_b)
+        variance_a = sum_squares(centered_a, power=True)
+        variance_b = sum_squares(centered_b, power=True)
         if not variance_a or not variance_b:
             return {"value": None}
-        covariance = sum((a - mean_a) * (b - mean_b) for a, b in self.pairs)
-        value = covariance / (variance_a * variance_b).sqrt()
-        return {"value": min(D(1), max(D(-1), value))}
+        covariance = sum_products(centered_a, centered_b)
+        denominator = correlation_denominator(variance_a, variance_b)
+        return {"value": bounded_correlation(covariance, denominator, outer_min=True)}

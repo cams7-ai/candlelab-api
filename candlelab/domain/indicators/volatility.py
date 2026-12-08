@@ -1,8 +1,14 @@
 """Incremental indicator primitives; historical numerical policies are preserved."""
 
-from collections import deque
 from decimal import Decimal
 from .smoothing import Wilder
+from .kernels import (
+    population_deviation,
+    true_range,
+    directional_movements,
+    directional_index,
+    RollingWindow,
+)
 
 
 class Volatility:
@@ -14,29 +20,27 @@ class Volatility:
         old, self.previous = self.previous, candle
         if old is None:
             return None, None
-        tr = max(
-            candle.high - candle.low, abs(candle.high - old.close), abs(candle.low - old.close)
-        )
-        up, down = candle.high - old.high, old.low - candle.low
+        tr = true_range(candle.high, candle.low, old.close)
+        up, down = directional_movements(candle, old, clamp_zero=True)
         atr = self.tr.update(tr)
-        plus = self.plus.update(max(up, Decimal(0)) if up > down else Decimal(0))
-        minus = self.minus.update(max(down, Decimal(0)) if down > up else Decimal(0))
+        plus = self.plus.update(up)
+        minus = self.minus.update(down)
         if atr is None:
             return None, None
         # Common TR denominator cancels in DX, including flat ranges.
-        dx = 100 * abs(plus - minus) / (plus + minus) if plus + minus else Decimal(0)
+        dx = directional_index(plus, minus, zero=Decimal(0))
         return atr, self.adx.update(dx)
 
 
 class Bands:
     def __init__(self, period, deviations):
         self.period, self.deviations = period, Decimal(deviations)
-        self.history = deque(maxlen=period)
+        self.mean = RollingWindow(period, skip_missing=False)
+        self.history = self.mean.values
 
     def update(self, close):
-        self.history.append(close)
-        if len(self.history) < self.period:
+        mean = self.mean.update(close)
+        if mean is None:
             return None, None, None
-        mean = sum(self.history) / self.period
-        sigma = (sum((x - mean) ** 2 for x in self.history) / self.period).sqrt()
+        sigma = population_deviation(self.history, mean, self.period)
         return mean, mean - self.deviations * sigma, mean + self.deviations * sigma

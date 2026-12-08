@@ -9,6 +9,7 @@ from candlelab.domain.numbers import decimal_input, wire
 from .extended import Rolling, Pivots, PositiveDecimal
 from .oscillator_components import AtLeastTwo
 from .session_components import UniformClock, DAY_MS
+from .kernels import linear_moments, linear_projection
 
 
 class CrossParameters(Parameters):
@@ -96,16 +97,6 @@ class AverageCross:
         return dict(fast=fast, slow=slow, crossing=crossing)
 
 
-class AverageRibbon:
-    def __init__(self, p):
-        self.nodes = [Rolling(n) for n in (p.short, p.medium, p.long, p.longest)]
-
-    def update(self, c):
-        return dict(
-            zip(("short", "medium", "long", "longest"), (n.update(c.close) for n in self.nodes))
-        )
-
-
 class RegressionChannel:
     def __init__(self, p):
         self.rows, self.period, self.factor = deque(maxlen=p.period), p.period, D(p.multiplier)
@@ -116,16 +107,16 @@ class RegressionChannel:
         self.rows.append(c.close)
         if len(self.rows) < self.period:
             return dict(mean=None, upper=None, lower=None)
-        mean = sum(self.rows) / self.period
-        slope = (
-            sum((D(i) - self.xmean) * (value - mean) for i, value in enumerate(self.rows))
-            / self.xvariance
-        )
+        # Unlike LinearWindow, these coordinates are rounded at update time.
+        coordinates = [D(i) - self.xmean for i in range(self.period)]
+        mean, _, numerator = linear_moments(self.rows, self.period, coordinates)
+        slope = numerator / self.xvariance
         residuals = [
-            value - (mean + slope * (D(i) - self.xmean)) for i, value in enumerate(self.rows)
+            value - linear_projection(mean, slope, coordinate)
+            for coordinate, value in zip(coordinates, self.rows)
         ]
         deviation = (sum(value * value for value in residuals) / self.period).sqrt()
-        endpoint = mean + slope * self.xmean
+        endpoint = linear_projection(mean, slope, self.xmean)
         return dict(
             mean=endpoint,
             upper=endpoint + self.factor * deviation,

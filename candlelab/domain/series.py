@@ -151,4 +151,5 @@ class IndicatorCatalogItem(BaseModel):
 
 class IndicatorCatalogResponse(BaseModel):
     items: list[IndicatorCatalogItem]
-    contract_version: Literal["INDICATORS@1"] = "INDICATORS@1"
+    aliases: dict[str, str] = {}
+    contract_version: Literal["INDICATORS@2"] = "INDICATORS@2"

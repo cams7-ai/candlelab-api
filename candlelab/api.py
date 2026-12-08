@@ -14,9 +14,9 @@ from candlelab.config import Settings
 from candlelab.domain.candles import MAX_TIME_MS, INTERVALS
 from candlelab.domain.errors import AppError, invalid
 from candlelab.domain.strategies import catalog
-from candlelab.domain.indicators.runtime import indicator_catalog
+from candlelab.domain.indicators.runtime import indicator_catalog, indicator_definition
 from candlelab.domain.analysis import AnalysisRequest
-from candlelab.domain.series import IndicatorCatalogResponse
+from candlelab.domain.series import IndicatorCatalogResponse, IndicatorCatalogItem
 from candlelab.domain.combinations import CombinationDefinition, CombinationResponse
 from candlelab.infrastructure.binance import BinanceClient
 from candlelab.infrastructure.cache import CandleCache
@@ -204,7 +204,16 @@ def create_app(settings=None, store=None, binance=None, cache=None, queue=None):
 
     @app.get(prefix + "/indicators", response_model=IndicatorCatalogResponse)
     def indicators():
-        return {"items": indicator_catalog()}
+        from candlelab.domain.indicators.aliases import ALIASES
+
+        return {
+            "items": indicator_catalog(),
+            "aliases": {key: alias.target for key, alias in ALIASES.items()},
+        }
+
+    @app.get(prefix + "/indicators/{indicator_id}", response_model=IndicatorCatalogItem)
+    def indicator(indicator_id: str):
+        return indicator_definition(indicator_id)
 
     @app.get(prefix + "/strategies", response_model=StrategiesResponse)
     def strategies():

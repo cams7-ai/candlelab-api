@@ -1,0 +1,4952 @@
+{
+  "catalog": [
+    {
+      "id": "SMA@1",
+      "name": "M\u00e9dia simples",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "period": {
+            "default": 20,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Period",
+            "type": "integer"
+          }
+        },
+        "title": "WindowParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "period": 20
+      },
+      "outputs": [
+        "value"
+      ],
+      "source": "close",
+      "initialization": "SMA_WINDOW"
+    },
+    {
+      "id": "EMA@1",
+      "name": "M\u00e9dia exponencial",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "period": {
+            "default": 20,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Period",
+            "type": "integer"
+          }
+        },
+        "title": "WindowParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "period": 20
+      },
+      "outputs": [
+        "value"
+      ],
+      "source": "close",
+      "initialization": "SMA_SEEDED_EMA"
+    },
+    {
+      "id": "RSI@1",
+      "name": "RSI Wilder",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "period": {
+            "default": 14,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Period",
+            "type": "integer"
+          }
+        },
+        "title": "RSIParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "period": 14
+      },
+      "outputs": [
+        "value"
+      ],
+      "source": "close",
+      "initialization": "WILDER_GAIN_LOSS_SMA_SEED"
+    },
+    {
+      "id": "BOLLINGER@1",
+      "name": "Bandas de Bollinger",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "period": {
+            "default": 20,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Period",
+            "type": "integer"
+          },
+          "deviations": {
+            "default": "2",
+            "maxLength": 40,
+            "pattern": "^[0-9]+(?:\\.[0-9]+)?$",
+            "title": "Deviations",
+            "type": "string"
+          }
+        },
+        "title": "BandParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "period": 20,
+        "deviations": "2"
+      },
+      "outputs": [
+        "mean",
+        "lower",
+        "upper"
+      ],
+      "source": "close",
+      "initialization": "POPULATION_VARIANCE"
+    },
+    {
+      "id": "VOLATILITY@1",
+      "name": "ATR e ADX Wilder",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "period": {
+            "default": 14,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Period",
+            "type": "integer"
+          }
+        },
+        "title": "RSIParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "period": 14
+      },
+      "outputs": [
+        "atr",
+        "adx"
+      ],
+      "source": "ohlc",
+      "initialization": "SKIP_FIRST_TR_DM_WILDER"
+    },
+    {
+      "id": "MACD@1",
+      "name": "MACD 12/26/9",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {},
+        "title": "Parameters",
+        "type": "object"
+      },
+      "defaults": {},
+      "outputs": [
+        "macd",
+        "signal"
+      ],
+      "source": "close",
+      "initialization": "SMA_SEEDED_EMAS"
+    },
+    {
+      "id": "ROC@1",
+      "name": "Retorno percentual",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "period": {
+            "default": 5,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Period",
+            "type": "integer"
+          }
+        },
+        "title": "ROCParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "period": 5
+      },
+      "outputs": [
+        "value"
+      ],
+      "source": "close",
+      "initialization": "PRIOR_CLOSE_WINDOW"
+    },
+    {
+      "id": "DONCHIAN@1",
+      "name": "Canal de extremos anteriores",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "period": {
+            "default": 20,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Period",
+            "type": "integer"
+          }
+        },
+        "title": "WindowParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "period": 20
+      },
+      "outputs": [
+        "lower",
+        "upper"
+      ],
+      "source": "high_low",
+      "initialization": "EXCLUDE_CURRENT_CANDLE"
+    },
+    {
+      "id": "VOLUME_MEAN@1",
+      "name": "M\u00e9dia de volume anterior",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "period": {
+            "default": 20,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Period",
+            "type": "integer"
+          }
+        },
+        "title": "WindowParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "period": 20
+      },
+      "outputs": [
+        "value"
+      ],
+      "source": "base_volume",
+      "initialization": "EXCLUDE_CURRENT_CANDLE"
+    },
+    {
+      "id": "VWAP@1",
+      "name": "VWAP di\u00e1rio UTC",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "anchor": {
+            "const": "utc_day",
+            "default": "utc_day",
+            "title": "Anchor",
+            "type": "string"
+          }
+        },
+        "title": "VWAPParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "anchor": "utc_day"
+      },
+      "outputs": [
+        "value"
+      ],
+      "source": "hlc3_base_volume",
+      "initialization": "RESET_UTC_DAY"
+    },
+    {
+      "id": "TRUE_RANGE_MEAN@1",
+      "name": "M\u00e9dia simples do True Range",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "period": {
+            "default": 5,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Period",
+            "type": "integer"
+          }
+        },
+        "title": "RangeMeanParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "period": 5
+      },
+      "outputs": [
+        "value"
+      ],
+      "source": "ohlc",
+      "initialization": "FIRST_TR_HIGH_LOW_SMA"
+    },
+    {
+      "id": "EMA@2",
+      "name": "EMA \u2014 semente no primeiro fechamento",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "period": {
+            "default": 20,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Period",
+            "type": "integer"
+          }
+        },
+        "title": "Period",
+        "type": "object"
+      },
+      "defaults": {
+        "period": 20
+      },
+      "outputs": [
+        "value"
+      ],
+      "source": "close",
+      "initialization": "FIRST_VALUE_EMA"
+    },
+    {
+      "id": "ATR@2",
+      "name": "ATR Wilder \u2014 primeiro TR inclu\u00eddo",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "period": {
+            "default": 14,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Period",
+            "type": "integer"
+          }
+        },
+        "title": "ATRPeriod",
+        "type": "object"
+      },
+      "defaults": {
+        "period": 14
+      },
+      "outputs": [
+        "value"
+      ],
+      "source": "ohlc",
+      "initialization": "FIRST_TR_HIGH_LOW_WILDER"
+    },
+    {
+      "id": "MACD@2",
+      "name": "MACD \u2014 EMAs com primeira observa\u00e7\u00e3o",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "fast": {
+            "default": 12,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Fast",
+            "type": "integer"
+          },
+          "slow": {
+            "default": 26,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Slow",
+            "type": "integer"
+          },
+          "signal": {
+            "default": 9,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Signal",
+            "type": "integer"
+          }
+        },
+        "title": "MACDParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "fast": 12,
+        "slow": 26,
+        "signal": 9
+      },
+      "outputs": [
+        "macd",
+        "signal",
+        "histogram"
+      ],
+      "source": "close",
+      "initialization": "FIRST_VALUE_EMAS"
+    },
+    {
+      "id": "WMA@1",
+      "name": "M\u00e9dia ponderada linear",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "period": {
+            "default": 20,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Period",
+            "type": "integer"
+          }
+        },
+        "title": "Period",
+        "type": "object"
+      },
+      "defaults": {
+        "period": 20
+      },
+      "outputs": [
+        "value"
+      ],
+      "source": "close",
+      "initialization": "FULL_WINDOW_LINEAR_WEIGHTS"
+    },
+    {
+      "id": "HMA@1",
+      "name": "M\u00e9dia de Hull",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "period": {
+            "default": 20,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Period",
+            "type": "integer"
+          }
+        },
+        "title": "Period",
+        "type": "object"
+      },
+      "defaults": {
+        "period": 20
+      },
+      "outputs": [
+        "value"
+      ],
+      "source": "close",
+      "initialization": "FLOOR_HALF_AND_INTEGER_SQRT"
+    },
+    {
+      "id": "VWMA@1",
+      "name": "M\u00e9dia ponderada por volume",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "period": {
+            "default": 20,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Period",
+            "type": "integer"
+          }
+        },
+        "title": "Period",
+        "type": "object"
+      },
+      "defaults": {
+        "period": 20
+      },
+      "outputs": [
+        "value"
+      ],
+      "source": "close_base_volume",
+      "initialization": "FULL_WINDOW_ZERO_VOLUME_NULL"
+    },
+    {
+      "id": "CCI@1",
+      "name": "Commodity Channel Index",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "period": {
+            "default": 20,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Period",
+            "type": "integer"
+          }
+        },
+        "title": "Period",
+        "type": "object"
+      },
+      "defaults": {
+        "period": 20
+      },
+      "outputs": [
+        "value"
+      ],
+      "source": "hlc3",
+      "initialization": "MEAN_ABSOLUTE_DEVIATION_ZERO_NULL"
+    },
+    {
+      "id": "DONCHIAN@2",
+      "name": "Canal de extremos \u2014 candle atual inclu\u00eddo",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "period": {
+            "default": 20,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Period",
+            "type": "integer"
+          }
+        },
+        "title": "Period",
+        "type": "object"
+      },
+      "defaults": {
+        "period": 20
+      },
+      "outputs": [
+        "upper",
+        "lower"
+      ],
+      "source": "high_low",
+      "initialization": "INCLUDE_CURRENT_CANDLE"
+    },
+    {
+      "id": "STOCHASTIC@1",
+      "name": "Estoc\u00e1stico lento",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "period": {
+            "default": 14,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Period",
+            "type": "integer"
+          },
+          "smooth_k": {
+            "default": 3,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Smooth K",
+            "type": "integer"
+          },
+          "smooth_d": {
+            "default": 3,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Smooth D",
+            "type": "integer"
+          }
+        },
+        "title": "StochasticParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "period": 14,
+        "smooth_k": 3,
+        "smooth_d": 3
+      },
+      "outputs": [
+        "raw",
+        "k",
+        "d"
+      ],
+      "source": "hlc",
+      "initialization": "FULL_WINDOWS_ZERO_RANGE_NULL"
+    },
+    {
+      "id": "KELTNER@1",
+      "name": "Canal Keltner",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "period": {
+            "default": 20,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Period",
+            "type": "integer"
+          },
+          "atr_period": {
+            "default": 10,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Atr Period",
+            "type": "integer"
+          },
+          "multiplier": {
+            "default": "1.5",
+            "maxLength": 40,
+            "pattern": "^[0-9]+(?:\\.[0-9]+)?$",
+            "title": "Multiplier",
+            "type": "string"
+          }
+        },
+        "title": "KeltnerParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "period": 20,
+        "atr_period": 10,
+        "multiplier": "1.5"
+      },
+      "outputs": [
+        "mean",
+        "upper",
+        "lower",
+        "atr"
+      ],
+      "source": "ohlc",
+      "initialization": "FIRST_VALUE_EMA_FIRST_TR_WILDER"
+    },
+    {
+      "id": "SUPERTREND@1",
+      "name": "Supertrend",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "period": {
+            "default": 10,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Period",
+            "type": "integer"
+          },
+          "multiplier": {
+            "default": "3",
+            "maxLength": 40,
+            "pattern": "^[0-9]+(?:\\.[0-9]+)?$",
+            "title": "Multiplier",
+            "type": "string"
+          }
+        },
+        "title": "SupertrendParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "period": 10,
+        "multiplier": "3"
+      },
+      "outputs": [
+        "value",
+        "state",
+        "upper",
+        "lower",
+        "atr"
+      ],
+      "source": "ohlc",
+      "initialization": "FIRST_TR_WILDER_INITIAL_BEARISH"
+    },
+    {
+      "id": "PARABOLIC_SAR@1",
+      "name": "Parabolic SAR",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "start": {
+            "default": "0.02",
+            "maxLength": 40,
+            "pattern": "^[0-9]+(?:\\.[0-9]+)?$",
+            "title": "Start",
+            "type": "string"
+          },
+          "increment": {
+            "default": "0.02",
+            "maxLength": 40,
+            "pattern": "^[0-9]+(?:\\.[0-9]+)?$",
+            "title": "Increment",
+            "type": "string"
+          },
+          "maximum": {
+            "default": "0.2",
+            "maxLength": 40,
+            "pattern": "^[0-9]+(?:\\.[0-9]+)?$",
+            "title": "Maximum",
+            "type": "string"
+          }
+        },
+        "title": "SARParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "start": "0.02",
+        "increment": "0.02",
+        "maximum": "0.2"
+      },
+      "outputs": [
+        "value",
+        "state"
+      ],
+      "source": "ohlc",
+      "initialization": "BULLISH_SEED_TWO_PRIOR_EXTREMES"
+    },
+    {
+      "id": "PIVOTS@1",
+      "name": "Piv\u00f4s confirmados",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "left": {
+            "default": 4,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Left",
+            "type": "integer"
+          },
+          "right": {
+            "default": 2,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Right",
+            "type": "integer"
+          }
+        },
+        "title": "PivotParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "left": 4,
+        "right": 2
+      },
+      "outputs": [
+        "high",
+        "low",
+        "pivot_time_ms"
+      ],
+      "source": "high_low",
+      "initialization": "CONFIRM_RIGHT_BARS_NO_BACKFILL_TIES_ALLOWED"
+    },
+    {
+      "id": "MOMENTUM@1",
+      "name": "Momentum absoluto e acelera\u00e7\u00e3o",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "period": {
+            "default": 20,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Period",
+            "type": "integer"
+          }
+        },
+        "title": "Period",
+        "type": "object"
+      },
+      "defaults": {
+        "period": 20
+      },
+      "outputs": [
+        "value",
+        "acceleration"
+      ],
+      "source": "close",
+      "initialization": "DIFFERENCE_PRIOR_CLOSE_WINDOW"
+    },
+    {
+      "id": "DMI@1",
+      "name": "DMI e ADX \u2014 primeiro TR inclu\u00eddo",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "period": {
+            "default": 14,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Period",
+            "type": "integer"
+          }
+        },
+        "title": "DMIPeriod",
+        "type": "object"
+      },
+      "defaults": {
+        "period": 14
+      },
+      "outputs": [
+        "plus_di",
+        "minus_di",
+        "adx",
+        "atr"
+      ],
+      "source": "ohlc",
+      "initialization": "FIRST_TR_DM_ZERO_WILDER_NULL_DENOMINATOR_RESEED"
+    },
+    {
+      "id": "ICHIMOKU@1",
+      "name": "Ichimoku \u2014 valores causais sem deslocamento gr\u00e1fico",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "conversion": {
+            "default": 9,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Conversion",
+            "type": "integer"
+          },
+          "base": {
+            "default": 26,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Base",
+            "type": "integer"
+          },
+          "span": {
+            "default": 52,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Span",
+            "type": "integer"
+          }
+        },
+        "title": "IchimokuParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "conversion": 9,
+        "base": 26,
+        "span": 52
+      },
+      "outputs": [
+        "conversion",
+        "base",
+        "span_a",
+        "span_b"
+      ],
+      "source": "high_low",
+      "initialization": "CURRENT_ROLLING_MIDPOINTS_NO_VISUAL_SHIFT"
+    },
+    {
+      "id": "TECHNICAL_RATINGS_MA@1",
+      "name": "Technical Ratings \u2014 grupo MAs de 15 componentes",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {},
+        "title": "Parameters",
+        "type": "object"
+      },
+      "defaults": {},
+      "outputs": [
+        "rating",
+        "sma10_vote",
+        "ema10_vote",
+        "sma20_vote",
+        "ema20_vote",
+        "sma30_vote",
+        "ema30_vote",
+        "sma50_vote",
+        "ema50_vote",
+        "sma100_vote",
+        "ema100_vote",
+        "sma200_vote",
+        "ema200_vote",
+        "hma9_vote",
+        "vwma20_vote",
+        "ichimoku_vote"
+      ],
+      "source": "ohlcv",
+      "initialization": "TWELVE_SMA_EMA_HMA9_VWMA20_ICHIMOKU_UNSHIFTED"
+    },
+    {
+      "id": "ADVANCE_DECLINE_BARS@1",
+      "name": "Advance-decline ratio \u2014 candles de alta/baixa",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "period": {
+            "default": 20,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Period",
+            "type": "integer"
+          }
+        },
+        "title": "Period",
+        "type": "object"
+      },
+      "defaults": {
+        "period": 20
+      },
+      "outputs": [
+        "value",
+        "advances",
+        "declines"
+      ],
+      "source": "open_close",
+      "initialization": "FULL_BAR_WINDOW_BODY_DIRECTION_DOJI_NO_VOTE_ZERO_DECLINES_NULL"
+    },
+    {
+      "id": "ADL@1",
+      "name": "Acumula\u00e7\u00e3o/distribui\u00e7\u00e3o",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {},
+        "title": "Parameters",
+        "type": "object"
+      },
+      "defaults": {},
+      "outputs": [
+        "value"
+      ],
+      "source": "ohlcv",
+      "initialization": "FIRST_MFV_ZERO_RANGE_ZERO"
+    },
+    {
+      "id": "CMF@1",
+      "name": "Chaikin Money Flow",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "period": {
+            "default": 20,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Period",
+            "type": "integer"
+          }
+        },
+        "title": "Period",
+        "type": "object"
+      },
+      "defaults": {
+        "period": 20
+      },
+      "outputs": [
+        "value"
+      ],
+      "source": "ohlcv",
+      "initialization": "FULL_WINDOW_ZERO_VOLUME_NULL"
+    },
+    {
+      "id": "CHAIKIN_OSCILLATOR@1",
+      "name": "Oscilador Chaikin",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "fast": {
+            "default": 3,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Fast",
+            "type": "integer"
+          },
+          "slow": {
+            "default": 10,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Slow",
+            "type": "integer"
+          }
+        },
+        "title": "ChaikinPair",
+        "type": "object"
+      },
+      "defaults": {
+        "fast": 3,
+        "slow": 10
+      },
+      "outputs": [
+        "value"
+      ],
+      "source": "ohlcv",
+      "initialization": "FIRST_ADL_FIRST_VALUE_EMAS"
+    },
+    {
+      "id": "OBV@1",
+      "name": "On-balance volume",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {},
+        "title": "Parameters",
+        "type": "object"
+      },
+      "defaults": {},
+      "outputs": [
+        "value"
+      ],
+      "source": "close_base_volume",
+      "initialization": "FIRST_ZERO_CLOSE_DIRECTION"
+    },
+    {
+      "id": "PVT@1",
+      "name": "Price-volume trend",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {},
+        "title": "Parameters",
+        "type": "object"
+      },
+      "defaults": {},
+      "outputs": [
+        "value"
+      ],
+      "source": "close_base_volume",
+      "initialization": "FIRST_ZERO_FRACTIONAL_RETURN_VOLUME"
+    },
+    {
+      "id": "NET_VOLUME@1",
+      "name": "Volume l\u00edquido por dire\u00e7\u00e3o do fechamento",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {},
+        "title": "Parameters",
+        "type": "object"
+      },
+      "defaults": {},
+      "outputs": [
+        "value"
+      ],
+      "source": "close_base_volume",
+      "initialization": "FIRST_ZERO_CLOSE_DIRECTION"
+    },
+    {
+      "id": "NVI@1",
+      "name": "\u00cdndice de volume negativo",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {},
+        "title": "Parameters",
+        "type": "object"
+      },
+      "defaults": {},
+      "outputs": [
+        "value"
+      ],
+      "source": "close_base_volume",
+      "initialization": "FIRST_1000_STRICT_VOLUME_DECREASE"
+    },
+    {
+      "id": "PVI@1",
+      "name": "\u00cdndice de volume positivo",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {},
+        "title": "Parameters",
+        "type": "object"
+      },
+      "defaults": {},
+      "outputs": [
+        "value"
+      ],
+      "source": "close_base_volume",
+      "initialization": "FIRST_1000_STRICT_VOLUME_INCREASE"
+    },
+    {
+      "id": "MFI@1",
+      "name": "Money Flow Index",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "period": {
+            "default": 14,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Period",
+            "type": "integer"
+          }
+        },
+        "title": "Period14",
+        "type": "object"
+      },
+      "defaults": {
+        "period": 14
+      },
+      "outputs": [
+        "value"
+      ],
+      "source": "hlc_base_volume",
+      "initialization": "FIRST_NEUTRAL_FLOW_ZERO_TOTAL_NULL"
+    },
+    {
+      "id": "VOLUME@1",
+      "name": "Volume e m\u00e9dia simples",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "period": {
+            "default": 20,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Period",
+            "type": "integer"
+          }
+        },
+        "title": "Period",
+        "type": "object"
+      },
+      "defaults": {
+        "period": 20
+      },
+      "outputs": [
+        "value",
+        "mean"
+      ],
+      "source": "base_volume",
+      "initialization": "CURRENT_VOLUME_FULL_SMA_WINDOW"
+    },
+    {
+      "id": "TAKER_VOLUME@1",
+      "name": "Volume agressor comprador/vendedor e delta",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {},
+        "title": "Parameters",
+        "type": "object"
+      },
+      "defaults": {},
+      "outputs": [
+        "buy",
+        "sell",
+        "delta"
+      ],
+      "source": "base_volume_taker_base_volume",
+      "initialization": "SELL_NEGATIVE_DELTA_BUY_MINUS_SELL"
+    },
+    {
+      "id": "CVD@1",
+      "name": "Delta acumulado por agressor Binance",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {},
+        "title": "Parameters",
+        "type": "object"
+      },
+      "defaults": {},
+      "outputs": [
+        "value"
+      ],
+      "source": "base_volume_taker_base_volume",
+      "initialization": "SUM_FROM_FIRST_BAR"
+    },
+    {
+      "id": "VOLUME_24H@1",
+      "name": "Volume financeiro em 24 horas",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {},
+        "title": "Parameters",
+        "type": "object"
+      },
+      "defaults": {},
+      "outputs": [
+        "value"
+      ],
+      "source": "quote_volume_time",
+      "initialization": "COMPLETE_24H_QUOTE_VOLUME_SUM"
+    },
+    {
+      "id": "AWESOME_OSCILLATOR@1",
+      "name": "Awesome Oscillator",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "fast": {
+            "default": 5,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Fast",
+            "type": "integer"
+          },
+          "slow": {
+            "default": 34,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Slow",
+            "type": "integer"
+          }
+        },
+        "title": "AwesomePair",
+        "type": "object"
+      },
+      "defaults": {
+        "fast": 5,
+        "slow": 34
+      },
+      "outputs": [
+        "value"
+      ],
+      "source": "high_low",
+      "initialization": "FULL_SMA_WINDOWS_HL2"
+    },
+    {
+      "id": "BALANCE_OF_POWER@1",
+      "name": "Balance of Power suavizado",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "period": {
+            "default": 5,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Period",
+            "type": "integer"
+          }
+        },
+        "title": "Period5",
+        "type": "object"
+      },
+      "defaults": {
+        "period": 5
+      },
+      "outputs": [
+        "value"
+      ],
+      "source": "ohlc",
+      "initialization": "FULL_SMA_WINDOW_ZERO_RANGE_NULL"
+    },
+    {
+      "id": "CMO@1",
+      "name": "Chande Momentum Oscillator",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "period": {
+            "default": 14,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Period",
+            "type": "integer"
+          }
+        },
+        "title": "Period14",
+        "type": "object"
+      },
+      "defaults": {
+        "period": 14
+      },
+      "outputs": [
+        "value"
+      ],
+      "source": "close",
+      "initialization": "FIRST_ZERO_FULL_WINDOW_ZERO_TOTAL_NULL"
+    },
+    {
+      "id": "WILLIAMS_R@1",
+      "name": "Williams %R",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "period": {
+            "default": 14,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Period",
+            "type": "integer"
+          }
+        },
+        "title": "Period14",
+        "type": "object"
+      },
+      "defaults": {
+        "period": 14
+      },
+      "outputs": [
+        "value"
+      ],
+      "source": "hlc",
+      "initialization": "CURRENT_CHANNEL_ZERO_RANGE_NULL"
+    },
+    {
+      "id": "BOLLINGER_METRICS@1",
+      "name": "Bollinger %B e largura percentual",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "period": {
+            "default": 20,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Period",
+            "type": "integer"
+          },
+          "deviations": {
+            "default": "2",
+            "maxLength": 40,
+            "pattern": "^[0-9]+(?:\\.[0-9]+)?$",
+            "title": "Deviations",
+            "type": "string",
+            "x-decimal-maximum": "10",
+            "x-decimal-minimum": "0.1"
+          }
+        },
+        "title": "BollingerParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "period": 20,
+        "deviations": "2"
+      },
+      "outputs": [
+        "percent_b",
+        "width_pct"
+      ],
+      "source": "close",
+      "initialization": "FULL_POPULATION_VARIANCE_ZERO_RANGE_NULL"
+    },
+    {
+      "id": "DEMA@1",
+      "name": "M\u00e9dia exponencial dupla",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "period": {
+            "default": 20,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Period",
+            "type": "integer"
+          }
+        },
+        "title": "Period",
+        "type": "object"
+      },
+      "defaults": {
+        "period": 20
+      },
+      "outputs": [
+        "value"
+      ],
+      "source": "close",
+      "initialization": "FIRST_VALUE_EMA_CHAIN"
+    },
+    {
+      "id": "TEMA@1",
+      "name": "M\u00e9dia exponencial tripla",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "period": {
+            "default": 20,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Period",
+            "type": "integer"
+          }
+        },
+        "title": "Period",
+        "type": "object"
+      },
+      "defaults": {
+        "period": 20
+      },
+      "outputs": [
+        "value"
+      ],
+      "source": "close",
+      "initialization": "FIRST_VALUE_EMA_CHAIN"
+    },
+    {
+      "id": "ENVELOPE@1",
+      "name": "Envelope percentual da m\u00e9dia simples",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "period": {
+            "default": 20,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Period",
+            "type": "integer"
+          },
+          "percent": {
+            "default": "2",
+            "maxLength": 40,
+            "pattern": "^[0-9]+(?:\\.[0-9]+)?$",
+            "title": "Dist\u00e2ncia da m\u00e9dia (%)",
+            "type": "string",
+            "x-decimal-maximum": "100",
+            "x-decimal-minimum": "0"
+          }
+        },
+        "title": "EnvelopeParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "period": 20,
+        "percent": "2"
+      },
+      "outputs": [
+        "mean",
+        "upper",
+        "lower"
+      ],
+      "source": "close",
+      "initialization": "FULL_SMA_WINDOW_PERCENT_BANDS"
+    },
+    {
+      "id": "ELDER_FORCE@1",
+      "name": "Elder Force Index",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "period": {
+            "default": 13,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Period",
+            "type": "integer"
+          }
+        },
+        "title": "Period13",
+        "type": "object"
+      },
+      "defaults": {
+        "period": 13
+      },
+      "outputs": [
+        "value"
+      ],
+      "source": "close_base_volume",
+      "initialization": "FIRST_CHANGE_ZERO_FIRST_VALUE_EMA"
+    },
+    {
+      "id": "PPO@1",
+      "name": "Oscilador percentual de pre\u00e7o",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "fast": {
+            "default": 12,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Fast",
+            "type": "integer"
+          },
+          "slow": {
+            "default": 26,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Slow",
+            "type": "integer"
+          },
+          "signal": {
+            "default": 9,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Signal",
+            "type": "integer"
+          }
+        },
+        "title": "OscillatorParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "fast": 12,
+        "slow": 26,
+        "signal": 9
+      },
+      "outputs": [
+        "value",
+        "signal"
+      ],
+      "source": "close",
+      "initialization": "FIRST_VALUE_EMAS_ZERO_DENOMINATOR_NULL"
+    },
+    {
+      "id": "PVO@1",
+      "name": "Oscilador percentual de volume",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "fast": {
+            "default": 12,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Fast",
+            "type": "integer"
+          },
+          "slow": {
+            "default": 26,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Slow",
+            "type": "integer"
+          },
+          "signal": {
+            "default": 9,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Signal",
+            "type": "integer"
+          }
+        },
+        "title": "OscillatorParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "fast": 12,
+        "slow": 26,
+        "signal": 9
+      },
+      "outputs": [
+        "value",
+        "signal"
+      ],
+      "source": "base_volume",
+      "initialization": "FIRST_VALUE_EMAS_ZERO_DENOMINATOR_NULL"
+    },
+    {
+      "id": "PERFORMANCE@1",
+      "name": "Retorno simples desde o primeiro fechamento",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {},
+        "title": "Parameters",
+        "type": "object"
+      },
+      "defaults": {},
+      "outputs": [
+        "value"
+      ],
+      "source": "close",
+      "initialization": "FIRST_CLOSE_ANCHOR_NO_TRADING_COSTS"
+    },
+    {
+      "id": "BULL_BEAR_POWER@1",
+      "name": "Bull/Bear Power",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "period": {
+            "default": 13,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Period",
+            "type": "integer"
+          }
+        },
+        "title": "Period13",
+        "type": "object"
+      },
+      "defaults": {
+        "period": 13
+      },
+      "outputs": [
+        "bull",
+        "bear"
+      ],
+      "source": "ohlc",
+      "initialization": "FIRST_VALUE_EMA_CLOSE_REFERENCE"
+    },
+    {
+      "id": "SMMA@1",
+      "name": "M\u00e9dia suavizada Wilder",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "period": {
+            "default": 20,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Period",
+            "type": "integer"
+          }
+        },
+        "title": "Period",
+        "type": "object"
+      },
+      "defaults": {
+        "period": 20
+      },
+      "outputs": [
+        "value"
+      ],
+      "source": "close",
+      "initialization": "FULL_SMA_SEED_WILDER"
+    },
+    {
+      "id": "AROON@1",
+      "name": "Aroon e oscilador",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "period": {
+            "default": 25,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Intervalos entre extremos (janela = per\u00edodo + 1)",
+            "type": "integer"
+          }
+        },
+        "title": "AroonParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "period": 25
+      },
+      "outputs": [
+        "up",
+        "down",
+        "oscillator"
+      ],
+      "source": "high_low",
+      "initialization": "PERIOD_PLUS_ONE_BARS_RECENT_TIE_WINS"
+    },
+    {
+      "id": "DPO@1",
+      "name": "Detrended Price Oscillator causal",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "period": {
+            "default": 20,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Period",
+            "type": "integer"
+          }
+        },
+        "title": "Period",
+        "type": "object"
+      },
+      "defaults": {
+        "period": 20
+      },
+      "outputs": [
+        "value"
+      ],
+      "source": "close",
+      "initialization": "PAST_CLOSE_MINUS_CURRENT_SMA_NO_BACKFILL"
+    },
+    {
+      "id": "TRIX@1",
+      "name": "TRIX e sinal",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "period": {
+            "default": 15,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Period",
+            "type": "integer"
+          },
+          "signal": {
+            "default": 9,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Signal",
+            "type": "integer"
+          }
+        },
+        "title": "TrixParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "period": 15,
+        "signal": 9
+      },
+      "outputs": [
+        "value",
+        "signal"
+      ],
+      "source": "close",
+      "initialization": "FIRST_VALUE_TRIPLE_EMA_FIRST_ROC_NULL"
+    },
+    {
+      "id": "ALMA@1",
+      "name": "Arnaud Legoux Moving Average",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "period": {
+            "default": 20,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Period",
+            "type": "integer"
+          },
+          "offset": {
+            "default": "0.85",
+            "maxLength": 40,
+            "pattern": "^[0-9]+(?:\\.[0-9]+)?$",
+            "title": "Deslocamento relativo dos pesos",
+            "type": "string",
+            "x-decimal-maximum": "1",
+            "x-decimal-minimum": "0"
+          },
+          "sigma": {
+            "default": "6",
+            "maxLength": 40,
+            "pattern": "^[0-9]+(?:\\.[0-9]+)?$",
+            "title": "Sigma dos pesos",
+            "type": "string",
+            "x-decimal-exclusiveMinimum": "0",
+            "x-decimal-maximum": "100"
+          }
+        },
+        "title": "AlmaParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "period": 20,
+        "offset": "0.85",
+        "sigma": "6"
+      },
+      "outputs": [
+        "value"
+      ],
+      "source": "close",
+      "initialization": "FULL_GAUSSIAN_WEIGHTS_WINDOW"
+    },
+    {
+      "id": "KAMA@1",
+      "name": "Kaufman Adaptive Moving Average",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "period": {
+            "default": 10,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Janela de efici\u00eancia",
+            "type": "integer"
+          },
+          "fast": {
+            "default": 2,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Per\u00edodo r\u00e1pido",
+            "type": "integer"
+          },
+          "slow": {
+            "default": 30,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Per\u00edodo lento",
+            "type": "integer"
+          }
+        },
+        "title": "KamaParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "period": 10,
+        "fast": 2,
+        "slow": 30
+      },
+      "outputs": [
+        "value"
+      ],
+      "source": "close",
+      "initialization": "CURRENT_CLOSE_SEED_AT_PERIOD_ZERO_NOISE_SLOW_RESPONSE"
+    },
+    {
+      "id": "FISHER@1",
+      "name": "Fisher Transform e sinal anterior",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "period": {
+            "default": 10,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Period",
+            "type": "integer"
+          }
+        },
+        "title": "FisherParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "period": 10
+      },
+      "outputs": [
+        "value",
+        "signal"
+      ],
+      "source": "hl2",
+      "initialization": "FIRST_ZERO_PARTIAL_NORMALIZATION_ZERO_CLIP_0999"
+    },
+    {
+      "id": "CONNORS_RSI@1",
+      "name": "Connors RSI",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "price_period": {
+            "default": 3,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Per\u00edodo do RSI de pre\u00e7o",
+            "type": "integer"
+          },
+          "streak_period": {
+            "default": 2,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Per\u00edodo do RSI da sequ\u00eancia",
+            "type": "integer"
+          },
+          "rank_period": {
+            "default": 100,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Retornos anteriores para o rank",
+            "type": "integer"
+          }
+        },
+        "title": "ConnorsParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "price_period": 3,
+        "streak_period": 2,
+        "rank_period": 100
+      },
+      "outputs": [
+        "value"
+      ],
+      "source": "close",
+      "initialization": "WILDER_PRICE_STREAK_RSI_STRICT_RANK_PRIOR_VALID_RETURNS"
+    },
+    {
+      "id": "ULCER_INDEX@1",
+      "name": "Ulcer Index de pre\u00e7o",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "period": {
+            "default": 14,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Period",
+            "type": "integer"
+          }
+        },
+        "title": "Period14",
+        "type": "object"
+      },
+      "defaults": {
+        "period": 14
+      },
+      "outputs": [
+        "value"
+      ],
+      "source": "close",
+      "initialization": "ROLLING_CLOSE_MAX_THEN_FULL_DRAWDOWN_SQUARE_WINDOW"
+    },
+    {
+      "id": "ULTIMATE_OSCILLATOR@1",
+      "name": "Ultimate Oscillator",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "short": {
+            "default": 7,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Janela curta",
+            "type": "integer"
+          },
+          "medium": {
+            "default": 14,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Janela intermedi\u00e1ria",
+            "type": "integer"
+          },
+          "long": {
+            "default": 28,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Janela longa",
+            "type": "integer"
+          }
+        },
+        "title": "UltimateParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "short": 7,
+        "medium": 14,
+        "long": 28
+      },
+      "outputs": [
+        "value"
+      ],
+      "source": "ohlc",
+      "initialization": "FIRST_PREVIOUS_CLOSE_CURRENT_FULL_WINDOWS_421"
+    },
+    {
+      "id": "VORTEX@1",
+      "name": "Vortex Indicator",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "period": {
+            "default": 14,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Period",
+            "type": "integer"
+          }
+        },
+        "title": "Period14",
+        "type": "object"
+      },
+      "defaults": {
+        "period": 14
+      },
+      "outputs": [
+        "plus",
+        "minus"
+      ],
+      "source": "high_low_close",
+      "initialization": "FIRST_MOVEMENT_NULL_FIRST_TR_HIGH_LOW"
+    },
+    {
+      "id": "CHOPPINESS@1",
+      "name": "Choppiness Index",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "period": {
+            "default": 14,
+            "maximum": 10000,
+            "minimum": 2,
+            "title": "Period",
+            "type": "integer"
+          }
+        },
+        "title": "ChopParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "period": 14
+      },
+      "outputs": [
+        "value"
+      ],
+      "source": "ohlc",
+      "initialization": "LOG_TR_PATH_OVER_CURRENT_RANGE_ZERO_RANGE_NULL"
+    },
+    {
+      "id": "COPPOCK@1",
+      "name": "Coppock Curve",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "long_roc": {
+            "default": 14,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Per\u00edodo do ROC longo",
+            "type": "integer"
+          },
+          "short_roc": {
+            "default": 11,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Per\u00edodo do ROC curto",
+            "type": "integer"
+          },
+          "smooth": {
+            "default": 10,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Suaviza\u00e7\u00e3o WMA",
+            "type": "integer"
+          }
+        },
+        "title": "CoppockParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "long_roc": 14,
+        "short_roc": 11,
+        "smooth": 10
+      },
+      "outputs": [
+        "value"
+      ],
+      "source": "close",
+      "initialization": "TWO_PRIOR_CLOSE_ROCS_FULL_WMA_WINDOW"
+    },
+    {
+      "id": "EASE_OF_MOVEMENT@1",
+      "name": "Ease of Movement",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "period": {
+            "default": 14,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Period",
+            "type": "integer"
+          },
+          "scale": {
+            "default": "10000",
+            "maxLength": 40,
+            "pattern": "^[0-9]+(?:\\.[0-9]+)?$",
+            "title": "Fator de escala",
+            "type": "string",
+            "x-decimal-exclusiveMinimum": "0",
+            "x-decimal-maximum": "1000000000000"
+          }
+        },
+        "title": "EOMParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "period": 14,
+        "scale": "10000"
+      },
+      "outputs": [
+        "value"
+      ],
+      "source": "high_low_base_volume",
+      "initialization": "FIRST_MIDPOINT_CHANGE_NULL_ZERO_VOLUME_NULL_FULL_SMA"
+    },
+    {
+      "id": "KST@1",
+      "name": "Know Sure Thing",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "roc1": {
+            "default": 10,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Per\u00edodo do ROC 1",
+            "type": "integer"
+          },
+          "roc2": {
+            "default": 15,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Per\u00edodo do ROC 2",
+            "type": "integer"
+          },
+          "roc3": {
+            "default": 20,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Per\u00edodo do ROC 3",
+            "type": "integer"
+          },
+          "roc4": {
+            "default": 30,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Per\u00edodo do ROC 4",
+            "type": "integer"
+          },
+          "smooth1": {
+            "default": 10,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Suaviza\u00e7\u00e3o do ROC 1 (SMA)",
+            "type": "integer"
+          },
+          "smooth2": {
+            "default": 10,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Suaviza\u00e7\u00e3o do ROC 2 (SMA)",
+            "type": "integer"
+          },
+          "smooth3": {
+            "default": 10,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Suaviza\u00e7\u00e3o do ROC 3 (SMA)",
+            "type": "integer"
+          },
+          "smooth4": {
+            "default": 15,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Suaviza\u00e7\u00e3o do ROC 4 (SMA)",
+            "type": "integer"
+          },
+          "signal": {
+            "default": 9,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Per\u00edodo do sinal (SMA)",
+            "type": "integer"
+          }
+        },
+        "title": "KSTParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "roc1": 10,
+        "roc2": 15,
+        "roc3": 20,
+        "roc4": 30,
+        "smooth1": 10,
+        "smooth2": 10,
+        "smooth3": 10,
+        "smooth4": 15,
+        "signal": 9
+      },
+      "outputs": [
+        "value",
+        "signal"
+      ],
+      "source": "close",
+      "initialization": "FOUR_ROCS_SMA_WEIGHTS_1234_FULL_SMA_SIGNAL"
+    },
+    {
+      "id": "LSMA@1",
+      "name": "Least Squares Moving Average",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "period": {
+            "default": 25,
+            "maximum": 10000,
+            "minimum": 2,
+            "title": "Period",
+            "type": "integer"
+          }
+        },
+        "title": "RegressionParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "period": 25
+      },
+      "outputs": [
+        "value"
+      ],
+      "source": "close",
+      "initialization": "FULL_LINEAR_REGRESSION_CURRENT_ENDPOINT_NO_FORECAST"
+    },
+    {
+      "id": "MASS_INDEX@1",
+      "name": "Mass Index",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "ema_period": {
+            "default": 9,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Per\u00edodo exponencial da amplitude",
+            "type": "integer"
+          },
+          "sum_period": {
+            "default": 25,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Janela da soma",
+            "type": "integer"
+          }
+        },
+        "title": "MassParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "ema_period": 9,
+        "sum_period": 25
+      },
+      "outputs": [
+        "value"
+      ],
+      "source": "high_low",
+      "initialization": "FIRST_VALUE_EMA_RANGE_DOUBLE_EMA_FULL_RATIO_SUM"
+    },
+    {
+      "id": "TRUE_STRENGTH@1",
+      "name": "True Strength Index \u2014 dupla suaviza\u00e7\u00e3o",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "long_period": {
+            "default": 25,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Suaviza\u00e7\u00e3o longa",
+            "type": "integer"
+          },
+          "short_period": {
+            "default": 13,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Suaviza\u00e7\u00e3o curta",
+            "type": "integer"
+          },
+          "signal": {
+            "default": 7,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Per\u00edodo do sinal (EMA)",
+            "type": "integer"
+          }
+        },
+        "title": "StrengthParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "long_period": 25,
+        "short_period": 13,
+        "signal": 7
+      },
+      "outputs": [
+        "value",
+        "signal"
+      ],
+      "source": "close",
+      "initialization": "FIRST_CHANGE_ZERO_DOUBLE_EMAS_ZERO_DENOMINATOR_NULL"
+    },
+    {
+      "id": "TREND_STRENGTH@1",
+      "name": "Trend Strength Index \u2014 correla\u00e7\u00e3o com o tempo",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "period": {
+            "default": 20,
+            "maximum": 10000,
+            "minimum": 2,
+            "title": "Period",
+            "type": "integer"
+          }
+        },
+        "title": "TrendParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "period": 20
+      },
+      "outputs": [
+        "value"
+      ],
+      "source": "close",
+      "initialization": "FULL_PEARSON_CLOSE_BAR_INDEX_ZERO_VARIANCE_NULL"
+    },
+    {
+      "id": "HISTORICAL_VOLATILITY@1",
+      "name": "Volatilidade hist\u00f3rica anualizada \u2014 cripto 365 dias",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "period": {
+            "default": 30,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Period",
+            "type": "integer"
+          }
+        },
+        "title": "HVParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "period": 30
+      },
+      "outputs": [
+        "value"
+      ],
+      "source": "close_time",
+      "initialization": "POPULATION_LOG_RETURNS_FULL_WINDOW_INTERVAL_ADAPTED_365_DAYS"
+    },
+    {
+      "id": "STOCH_RSI@1",
+      "name": "Stochastic RSI",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "rsi_period": {
+            "default": 14,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Per\u00edodo do RSI",
+            "type": "integer"
+          },
+          "stoch_period": {
+            "default": 14,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Faixa estoc\u00e1stica do RSI",
+            "type": "integer"
+          },
+          "k_period": {
+            "default": 3,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Suaviza\u00e7\u00e3o K (SMA)",
+            "type": "integer"
+          },
+          "d_period": {
+            "default": 3,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Suaviza\u00e7\u00e3o D (SMA)",
+            "type": "integer"
+          }
+        },
+        "title": "StochRSIParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "rsi_period": 14,
+        "stoch_period": 14,
+        "k_period": 3,
+        "d_period": 3
+      },
+      "outputs": [
+        "k",
+        "d"
+      ],
+      "source": "close",
+      "initialization": "WILDER_RSI_FLAT_50_FULL_STOCH_WINDOW_ZERO_RANGE_NULL"
+    },
+    {
+      "id": "MCGINLEY@1",
+      "name": "McGinley Dynamic \u2014 sem fator k",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "period": {
+            "default": 14,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Period",
+            "type": "integer"
+          }
+        },
+        "title": "Period14",
+        "type": "object"
+      },
+      "defaults": {
+        "period": 14
+      },
+      "outputs": [
+        "value"
+      ],
+      "source": "close",
+      "initialization": "FIRST_CLOSE_SEED_QUARTIC_RATIO_NO_K_NONZERO_MAGNITUDE_LIMIT"
+    },
+    {
+      "id": "RCI@1",
+      "name": "Rank Correlation Index",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "period": {
+            "default": 14,
+            "maximum": 10000,
+            "minimum": 2,
+            "title": "Period",
+            "type": "integer"
+          }
+        },
+        "title": "RCIParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "period": 14
+      },
+      "outputs": [
+        "value"
+      ],
+      "source": "close",
+      "initialization": "FULL_WINDOW_SPEARMAN_AVERAGE_TIES_ZERO_VARIANCE_NULL"
+    },
+    {
+      "id": "RCI_RIBBON@1",
+      "name": "RCI Ribbon",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "short": {
+            "default": 9,
+            "maximum": 10000,
+            "minimum": 2,
+            "title": "Janela curta",
+            "type": "integer"
+          },
+          "medium": {
+            "default": 26,
+            "maximum": 10000,
+            "minimum": 2,
+            "title": "Janela intermedi\u00e1ria",
+            "type": "integer"
+          },
+          "long": {
+            "default": 52,
+            "maximum": 10000,
+            "minimum": 2,
+            "title": "Janela longa",
+            "type": "integer"
+          }
+        },
+        "title": "RibbonParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "short": 9,
+        "medium": 26,
+        "long": 52
+      },
+      "outputs": [
+        "short",
+        "medium",
+        "long"
+      ],
+      "source": "close",
+      "initialization": "THREE_SPEARMAN_WINDOWS_9_26_52_AVERAGE_TIES"
+    },
+    {
+      "id": "KLINGER@1",
+      "name": "Klinger Oscillator \u2014 Volume Force por OHLCV",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "fast": {
+            "default": 34,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "EMA r\u00e1pida",
+            "type": "integer"
+          },
+          "slow": {
+            "default": 55,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "EMA lenta",
+            "type": "integer"
+          },
+          "signal": {
+            "default": 13,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "EMA do sinal",
+            "type": "integer"
+          }
+        },
+        "title": "KlingerParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "fast": 34,
+        "slow": 55,
+        "signal": 13
+      },
+      "outputs": [
+        "value",
+        "signal"
+      ],
+      "source": "ohlcv",
+      "initialization": "FIRST_TREND_NEGATIVE_CM_RANGE_TIES_NEGATIVE_FIRST_VALUE_EMAS"
+    },
+    {
+      "id": "STOCHASTIC_MOMENTUM@1",
+      "name": "Stochastic Momentum Index \u2014 amplitude",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "period": {
+            "default": 10,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Amplitude (candles)",
+            "type": "integer"
+          },
+          "smooth": {
+            "default": 3,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Dupla suaviza\u00e7\u00e3o EMA",
+            "type": "integer"
+          },
+          "signal": {
+            "default": 3,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Per\u00edodo do sinal (EMA)",
+            "type": "integer"
+          }
+        },
+        "title": "SMIParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "period": 10,
+        "smooth": 3,
+        "signal": 3
+      },
+      "outputs": [
+        "value",
+        "signal"
+      ],
+      "source": "hlc",
+      "initialization": "CURRENT_CHANNEL_DOUBLE_EMA_DISTANCE_RANGE_RATIO_200"
+    },
+    {
+      "id": "SMI_ERGODIC@1",
+      "name": "SMI Ergodic \u2014 raz\u00e3o e histograma",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "first_period": {
+            "default": 5,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Primeira suaviza\u00e7\u00e3o EMA",
+            "type": "integer"
+          },
+          "second_period": {
+            "default": 20,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Segunda suaviza\u00e7\u00e3o EMA",
+            "type": "integer"
+          },
+          "signal": {
+            "default": 5,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "EMA do sinal",
+            "type": "integer"
+          }
+        },
+        "title": "ErgodicParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "first_period": 5,
+        "second_period": 20,
+        "signal": 5
+      },
+      "outputs": [
+        "value",
+        "signal",
+        "histogram"
+      ],
+      "source": "close",
+      "initialization": "FIRST_CHANGE_ZERO_DOUBLE_EMA_RATIO_SCALE_ONE_SIGNAL_EMA"
+    },
+    {
+      "id": "RELATIVE_VIGOR@1",
+      "name": "Relative Vigor \u2014 corpo/amplitude",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "period": {
+            "default": 10,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Period",
+            "type": "integer"
+          }
+        },
+        "title": "VigorParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "period": 10
+      },
+      "outputs": [
+        "value",
+        "signal"
+      ],
+      "source": "ohlc",
+      "initialization": "SYMMETRIC_1221_THEN_SMA_RATIO_SYMMETRIC_SIGNAL"
+    },
+    {
+      "id": "RELATIVE_VOLATILITY@1",
+      "name": "Relative Volatility \u2014 desvio e dire\u00e7\u00e3o",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "std_period": {
+            "default": 10,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Janela do desvio populacional",
+            "type": "integer"
+          },
+          "smooth": {
+            "default": 14,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Suaviza\u00e7\u00e3o Wilder",
+            "type": "integer"
+          }
+        },
+        "title": "RelativeVolatilityParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "std_period": 10,
+        "smooth": 14
+      },
+      "outputs": [
+        "value"
+      ],
+      "source": "close",
+      "initialization": "POPULATION_STD_DIRECTION_MASKED_WILDER_ZERO_TOTAL_NULL"
+    },
+    {
+      "id": "MEDIAN_BANDS@1",
+      "name": "Mediana HL2 com EMA e bandas ATR",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "period": {
+            "default": 20,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Period",
+            "type": "integer"
+          },
+          "ema_period": {
+            "default": 20,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "EMA da mediana",
+            "type": "integer"
+          },
+          "atr_period": {
+            "default": 14,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Per\u00edodo do ATR",
+            "type": "integer"
+          },
+          "multiplier": {
+            "default": "2",
+            "maxLength": 40,
+            "pattern": "^[0-9]+(?:\\.[0-9]+)?$",
+            "title": "Multiplicador do ATR",
+            "type": "string",
+            "x-decimal-maximum": "100",
+            "x-decimal-minimum": "0"
+          }
+        },
+        "title": "MedianParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "period": 20,
+        "ema_period": 20,
+        "atr_period": 14,
+        "multiplier": "2"
+      },
+      "outputs": [
+        "median",
+        "ema",
+        "upper",
+        "lower"
+      ],
+      "source": "ohlc",
+      "initialization": "FULL_HL2_MEDIAN_FIRST_VALUE_EMA_FIRST_TR_WILDER"
+    },
+    {
+      "id": "BBTREND@1",
+      "name": "BBTrend \u2014 bandas 20/50",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "short": {
+            "default": 20,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Per\u00edodo curto",
+            "type": "integer"
+          },
+          "long": {
+            "default": 50,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Per\u00edodo longo",
+            "type": "integer"
+          },
+          "deviations": {
+            "default": "2",
+            "maxLength": 40,
+            "pattern": "^[0-9]+(?:\\.[0-9]+)?$",
+            "title": "Desvios-padr\u00e3o",
+            "type": "string",
+            "x-decimal-maximum": "10",
+            "x-decimal-minimum": "0.1"
+          }
+        },
+        "title": "BBTrendParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "short": 20,
+        "long": 50,
+        "deviations": "2"
+      },
+      "outputs": [
+        "value"
+      ],
+      "source": "close",
+      "initialization": "FULL_POPULATION_BANDS_SHORT_LONG_DISTANCE_OVER_SHORT_MEAN"
+    },
+    {
+      "id": "WOODIES_CCI@1",
+      "name": "CCI Woodies \u2014 componentes 14/6",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "main": {
+            "default": 14,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "CCI principal",
+            "type": "integer"
+          },
+          "turbo": {
+            "default": 6,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "CCI turbo",
+            "type": "integer"
+          }
+        },
+        "title": "WoodiesParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "main": 14,
+        "turbo": 6
+      },
+      "outputs": [
+        "main",
+        "turbo"
+      ],
+      "source": "hlc",
+      "initialization": "TWO_FULL_TYPICAL_PRICE_CCIS_NO_WOODIES_PATTERNS"
+    },
+    {
+      "id": "CHANDE_KROLL@1",
+      "name": "Chande Kroll \u2014 refer\u00eancias de stop",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "multiplier": {
+            "default": "1",
+            "maxLength": 40,
+            "pattern": "^[0-9]+(?:\\.[0-9]+)?$",
+            "title": "Multiplicador do ATR",
+            "type": "string",
+            "x-decimal-maximum": "100",
+            "x-decimal-minimum": "0"
+          },
+          "lookback": {
+            "default": 10,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Janela de extremos",
+            "type": "integer"
+          },
+          "atr_period": {
+            "default": 10,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Per\u00edodo do ATR",
+            "type": "integer"
+          },
+          "stop_window": {
+            "default": 9,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Segunda janela de stops",
+            "type": "integer"
+          }
+        },
+        "title": "KrollParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "multiplier": "1",
+        "lookback": 10,
+        "atr_period": 10,
+        "stop_window": 9
+      },
+      "outputs": [
+        "long_stop",
+        "short_stop"
+      ],
+      "source": "ohlc",
+      "initialization": "CURRENT_EXTREMES_FIRST_TR_WILDER_SECOND_WINDOW_MAX_MIN"
+    },
+    {
+      "id": "CHANDELIER_EXIT@1",
+      "name": "Chandelier Exit \u2014 refer\u00eancias brutas",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "multiplier": {
+            "default": "3",
+            "maxLength": 40,
+            "pattern": "^[0-9]+(?:\\.[0-9]+)?$",
+            "title": "Multiplicador do ATR",
+            "type": "string",
+            "x-decimal-maximum": "100",
+            "x-decimal-minimum": "0"
+          },
+          "lookback": {
+            "default": 22,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Janela de extremos",
+            "type": "integer"
+          },
+          "atr_period": {
+            "default": 22,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Per\u00edodo do ATR",
+            "type": "integer"
+          }
+        },
+        "title": "ChandelierParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "multiplier": "3",
+        "lookback": 22,
+        "atr_period": 22
+      },
+      "outputs": [
+        "long_stop",
+        "short_stop"
+      ],
+      "source": "ohlc",
+      "initialization": "CURRENT_EXTREMES_PLUS_MINUS_WILDER_ATR_NO_POSITION_STATE"
+    },
+    {
+      "id": "PMO@1",
+      "name": "Price Momentum Oscillator",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "first_period": {
+            "default": 35,
+            "maximum": 10000,
+            "minimum": 2,
+            "title": "Primeiro filtro (alfa 2/per\u00edodo)",
+            "type": "integer"
+          },
+          "second_period": {
+            "default": 20,
+            "maximum": 10000,
+            "minimum": 2,
+            "title": "Segundo filtro (alfa 2/per\u00edodo)",
+            "type": "integer"
+          },
+          "signal": {
+            "default": 10,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Sinal (EMA convencional)",
+            "type": "integer"
+          }
+        },
+        "title": "PMOParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "first_period": 35,
+        "second_period": 20,
+        "signal": 10
+      },
+      "outputs": [
+        "value",
+        "signal"
+      ],
+      "source": "close",
+      "initialization": "FIRST_ROC_NULL_ALPHA_2_OVER_PERIOD_FACTOR_10_SIGNAL_STANDARD_EMA"
+    },
+    {
+      "id": "SPECIAL_K@1",
+      "name": "Pring Special K \u2014 12 componentes",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "signal_period": {
+            "default": 100,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Per\u00edodo de cada SMA do sinal duplo",
+            "type": "integer"
+          }
+        },
+        "title": "SpecialKParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "signal_period": 100
+      },
+      "outputs": [
+        "value",
+        "signal"
+      ],
+      "source": "close",
+      "initialization": "FIXED_12_ROCS_SMA_WEIGHTS_1234_DOUBLE_SMA_SIGNAL_NO_PARTIAL_SUM"
+    },
+    {
+      "id": "WILLIAMS_ALLIGATOR@1",
+      "name": "Williams Alligator \u2014 HL2 e deslocamentos causais",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "jaw_period": {
+            "default": 13,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Per\u00edodo da mand\u00edbula",
+            "type": "integer"
+          },
+          "teeth_period": {
+            "default": 8,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Per\u00edodo dos dentes",
+            "type": "integer"
+          },
+          "lips_period": {
+            "default": 5,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Per\u00edodo dos l\u00e1bios",
+            "type": "integer"
+          },
+          "jaw_shift": {
+            "default": 8,
+            "maximum": 10000,
+            "minimum": 0,
+            "title": "Deslocamento da mand\u00edbula",
+            "type": "integer"
+          },
+          "teeth_shift": {
+            "default": 5,
+            "maximum": 10000,
+            "minimum": 0,
+            "title": "Deslocamento dos dentes",
+            "type": "integer"
+          },
+          "lips_shift": {
+            "default": 3,
+            "maximum": 10000,
+            "minimum": 0,
+            "title": "Deslocamento dos l\u00e1bios",
+            "type": "integer"
+          }
+        },
+        "title": "AlligatorParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "jaw_period": 13,
+        "teeth_period": 8,
+        "lips_period": 5,
+        "jaw_shift": 8,
+        "teeth_shift": 5,
+        "lips_shift": 3
+      },
+      "outputs": [
+        "jaw",
+        "teeth",
+        "lips"
+      ],
+      "source": "high_low",
+      "initialization": "WILDER_HL2_SMA_SEEDS_POSITIVE_BAR_DELAYS_NO_BACKFILL"
+    },
+    {
+      "id": "VOLATILITY_STOP@1",
+      "name": "Volatility Stop \u2014 refer\u00eancia causal de fechamento",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "multiplier": {
+            "default": "2",
+            "maxLength": 40,
+            "pattern": "^[0-9]+(?:\\.[0-9]+)?$",
+            "title": "Multiplicador do ATR",
+            "type": "string",
+            "x-decimal-maximum": "100",
+            "x-decimal-minimum": "0"
+          },
+          "period": {
+            "default": 20,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Per\u00edodo do ATR",
+            "type": "integer"
+          }
+        },
+        "title": "VolatilityStopParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "multiplier": "2",
+        "period": 20
+      },
+      "outputs": [
+        "value"
+      ],
+      "source": "ohlc",
+      "initialization": "FIRST_TR_WILDER_INITIAL_BULL_CLOSE_EXTREMES_STATE_RESET_ON_REVERSAL"
+    },
+    {
+      "id": "ANCHORED_VWAP@1",
+      "name": "VWAP de pre\u00e7o t\u00edpico \u2014 in\u00edcio do dataset",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {},
+        "title": "Parameters",
+        "type": "object"
+      },
+      "defaults": {},
+      "outputs": [
+        "value"
+      ],
+      "source": "hlc_base_volume",
+      "initialization": "DATASET_START_CUMULATIVE_TYPICAL_PRICE_VOLUME_ZERO_VOLUME_NULL"
+    },
+    {
+      "id": "VWAP_PERIODIC@1",
+      "name": "VWAP peri\u00f3dico \u2014 origem no dataset",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "days": {
+            "default": 3,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Dura\u00e7\u00e3o do per\u00edodo desde o in\u00edcio (dias)",
+            "type": "integer"
+          }
+        },
+        "title": "PeriodicVWAPParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "days": 3
+      },
+      "outputs": [
+        "value"
+      ],
+      "source": "hlc_base_volume_time",
+      "initialization": "DATASET_OPEN_ORIGIN_ELAPSED_DAYS_PERIOD_RESET"
+    },
+    {
+      "id": "DAILY_ADR@1",
+      "name": "Amplitude m\u00e9dia de dias UTC anteriores completos",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "days": {
+            "default": 5,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Dias UTC anteriores completos",
+            "type": "integer"
+          }
+        },
+        "title": "DaysParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "days": 5
+      },
+      "outputs": [
+        "value"
+      ],
+      "source": "high_low_time",
+      "initialization": "PRIOR_COMPLETE_UTC_DAYS_ONLY_EXCLUDE_PARTIAL_FIRST_DAY"
+    },
+    {
+      "id": "PIVOTS_STANDARD@1",
+      "name": "Piv\u00f4s tradicionais UTC \u2014 P/R1/S1",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {},
+        "title": "Parameters",
+        "type": "object"
+      },
+      "defaults": {},
+      "outputs": [
+        "pivot",
+        "r1",
+        "s1"
+      ],
+      "source": "ohlc_time",
+      "initialization": "PREVIOUS_COMPLETE_UTC_DAY_HLC_LEVELS_NO_CURRENT_DAY_LOOKAHEAD"
+    },
+    {
+      "id": "DAILY_TWAP@1",
+      "name": "TWAP di\u00e1rio UTC \u2014 m\u00e9dia de OHLC4 observado",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {},
+        "title": "Parameters",
+        "type": "object"
+      },
+      "defaults": {},
+      "outputs": [
+        "value"
+      ],
+      "source": "ohlc_time",
+      "initialization": "CURRENT_UTC_DAY_OBSERVED_BARS_OHLC4_MEAN"
+    },
+    {
+      "id": "DEVELOPING_PIVOT@1",
+      "name": "Piv\u00f4 di\u00e1rio em forma\u00e7\u00e3o \u2014 proje\u00e7\u00e3o observada",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {},
+        "title": "Parameters",
+        "type": "object"
+      },
+      "defaults": {},
+      "outputs": [
+        "value"
+      ],
+      "source": "hlc_time",
+      "initialization": "CURRENT_UTC_DAY_OBSERVED_HIGH_LOW_AND_CURRENT_CLOSE"
+    },
+    {
+      "id": "MA_CROSS@1",
+      "name": "Cruzamento de SMAs \u2014 refer\u00eancia causal",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "fast": {
+            "default": 9,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "SMA r\u00e1pida",
+            "type": "integer"
+          },
+          "slow": {
+            "default": 21,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "SMA lenta",
+            "type": "integer"
+          }
+        },
+        "title": "CrossParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "fast": 9,
+        "slow": 21
+      },
+      "outputs": [
+        "fast",
+        "slow",
+        "crossing"
+      ],
+      "source": "close",
+      "initialization": "FULL_SMA_WINDOWS_CROSS_PREVIOUS_VALID_DIFFERENCE_INCLUDES_EQUALITY"
+    },
+    {
+      "id": "MA_RIBBON@1",
+      "name": "Faixa de quatro SMAs",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "short": {
+            "default": 5,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Primeira SMA",
+            "type": "integer"
+          },
+          "medium": {
+            "default": 10,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Segunda SMA",
+            "type": "integer"
+          },
+          "long": {
+            "default": 20,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Terceira SMA",
+            "type": "integer"
+          },
+          "longest": {
+            "default": 40,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Quarta SMA",
+            "type": "integer"
+          }
+        },
+        "title": "RibbonParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "short": 5,
+        "medium": 10,
+        "long": 20,
+        "longest": 40
+      },
+      "outputs": [
+        "short",
+        "medium",
+        "long",
+        "longest"
+      ],
+      "source": "close",
+      "initialization": "FOUR_INDEPENDENT_FULL_SMA_WINDOWS"
+    },
+    {
+      "id": "ROLLING_REGRESSION_CHANNEL@1",
+      "name": "Canal OLS m\u00f3vel \u2014 ponto final causal",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "period": {
+            "default": 120,
+            "maximum": 10000,
+            "minimum": 2,
+            "title": "Janela de regress\u00e3o",
+            "type": "integer"
+          },
+          "multiplier": {
+            "default": "2",
+            "maxLength": 40,
+            "pattern": "^[0-9]+(?:\\.[0-9]+)?$",
+            "title": "Desvios dos res\u00edduos",
+            "type": "string",
+            "x-decimal-maximum": "100",
+            "x-decimal-minimum": "0"
+          }
+        },
+        "title": "RegressionParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "period": 120,
+        "multiplier": "2"
+      },
+      "outputs": [
+        "mean",
+        "upper",
+        "lower"
+      ],
+      "source": "close",
+      "initialization": "FULL_WINDOW_OLS_ENDPOINT_POPULATION_RESIDUAL_DEVIATION_NO_BACKFILL"
+    },
+    {
+      "id": "WILLIAMS_FRACTAL@1",
+      "name": "Fractais Williams \u2014 confirma\u00e7\u00e3o causal",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "wing": {
+            "default": 2,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Barras de cada lado",
+            "type": "integer"
+          }
+        },
+        "title": "FractalParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "wing": 2
+      },
+      "outputs": [
+        "high",
+        "low",
+        "pivot_time_ms"
+      ],
+      "source": "high_low",
+      "initialization": "SYMMETRIC_WINGS_TIES_ALLOWED_CONFIRMATION_TIME_NO_BACKFILL"
+    },
+    {
+      "id": "RELATIVE_VOLUME_TIME@1",
+      "name": "Volume relativo por posi\u00e7\u00e3o UTC",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "days": {
+            "default": 5,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Dias anteriores por hor\u00e1rio",
+            "type": "integer"
+          },
+          "mode": {
+            "default": "regular",
+            "enum": [
+              "regular",
+              "cumulative"
+            ],
+            "title": "Modo de volume",
+            "type": "string"
+          }
+        },
+        "title": "RelativeTimeParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "days": 5,
+        "mode": "regular"
+      },
+      "outputs": [
+        "value"
+      ],
+      "source": "base_volume_time",
+      "initialization": "PRIOR_UTC_SLOTS_UP_TO_DAYS_REGULAR_OR_OBSERVED_CUMULATIVE_ZERO_MEAN_NULL"
+    },
+    {
+      "id": "UTC_SESSIONS@1",
+      "name": "Recortes anal\u00edticos de sess\u00f5es UTC",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "start_a": {
+            "default": 7,
+            "maximum": 23,
+            "minimum": 0,
+            "title": "In\u00edcio A (hora UTC)",
+            "type": "integer"
+          },
+          "end_a": {
+            "default": 15,
+            "maximum": 24,
+            "minimum": 0,
+            "title": "Fim A exclusivo (hora UTC)",
+            "type": "integer"
+          },
+          "start_b": {
+            "default": 13,
+            "maximum": 23,
+            "minimum": 0,
+            "title": "In\u00edcio B (hora UTC)",
+            "type": "integer"
+          },
+          "end_b": {
+            "default": 21,
+            "maximum": 24,
+            "minimum": 0,
+            "title": "Fim B exclusivo (hora UTC)",
+            "type": "integer"
+          }
+        },
+        "title": "SessionParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "start_a": 7,
+        "end_a": 15,
+        "start_b": 13,
+        "end_b": 21
+      },
+      "outputs": [
+        "active_a",
+        "active_b"
+      ],
+      "source": "open_time",
+      "initialization": "UTC_OPEN_START_INCLUSIVE_END_EXCLUSIVE_OVERNIGHT_ALLOWED_NOT_EXCHANGE_CALENDAR"
+    },
+    {
+      "id": "RSI_DIVERGENCE@1",
+      "name": "Diverg\u00eancia RSI \u2014 adapta\u00e7\u00e3o confirmada",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "left": {
+            "default": 5,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Barras \u00e0 esquerda do piv\u00f4",
+            "type": "integer"
+          },
+          "right": {
+            "default": 5,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Barras \u00e0 direita para confirma\u00e7\u00e3o",
+            "type": "integer"
+          },
+          "min_distance": {
+            "default": 5,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Dist\u00e2ncia m\u00ednima entre piv\u00f4s",
+            "type": "integer"
+          },
+          "max_distance": {
+            "default": 60,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Dist\u00e2ncia m\u00e1xima entre piv\u00f4s",
+            "type": "integer"
+          },
+          "rsi_period": {
+            "default": 14,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Per\u00edodo do RSI",
+            "type": "integer"
+          }
+        },
+        "title": "RSIDivergenceParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "left": 5,
+        "right": 5,
+        "min_distance": 5,
+        "max_distance": 60,
+        "rsi_period": 14
+      },
+      "outputs": [
+        "oscillator",
+        "bullish",
+        "bearish",
+        "pivot_time_ms"
+      ],
+      "source": "high_low_close",
+      "initialization": "PRICE_PIVOTS_SAME_SIDE_DISTANCE_RSI_AT_CENTRAL_BARS_CONFIRM_RIGHT_NO_BACKFILL"
+    },
+    {
+      "id": "KNOXVILLE_DIVERGENCE@1",
+      "name": "Knoxville \u2014 diverg\u00eancia independente confirmada",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "oversold": {
+            "default": "30",
+            "maxLength": 40,
+            "pattern": "^[0-9]+(?:\\.[0-9]+)?$",
+            "title": "Limite inferior do RSI",
+            "type": "string",
+            "x-decimal-maximum": "100",
+            "x-decimal-minimum": "0"
+          },
+          "overbought": {
+            "default": "70",
+            "maxLength": 40,
+            "pattern": "^[0-9]+(?:\\.[0-9]+)?$",
+            "title": "Limite superior do RSI",
+            "type": "string",
+            "x-decimal-maximum": "100",
+            "x-decimal-minimum": "0"
+          },
+          "left": {
+            "default": 5,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Barras \u00e0 esquerda do piv\u00f4",
+            "type": "integer"
+          },
+          "right": {
+            "default": 5,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Barras \u00e0 direita para confirma\u00e7\u00e3o",
+            "type": "integer"
+          },
+          "min_distance": {
+            "default": 5,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Dist\u00e2ncia m\u00ednima entre piv\u00f4s",
+            "type": "integer"
+          },
+          "max_distance": {
+            "default": 60,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Dist\u00e2ncia m\u00e1xima entre piv\u00f4s",
+            "type": "integer"
+          },
+          "momentum_period": {
+            "default": 20,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Per\u00edodo do momentum absoluto",
+            "type": "integer"
+          },
+          "rsi_period": {
+            "default": 21,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Per\u00edodo do RSI de filtro",
+            "type": "integer"
+          }
+        },
+        "title": "KnoxvilleParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "oversold": "30",
+        "overbought": "70",
+        "left": 5,
+        "right": 5,
+        "min_distance": 5,
+        "max_distance": 60,
+        "momentum_period": 20,
+        "rsi_period": 21
+      },
+      "outputs": [
+        "oscillator",
+        "filter_rsi",
+        "bullish",
+        "bearish",
+        "pivot_time_ms"
+      ],
+      "source": "high_low_close",
+      "initialization": "MOMENTUM_PRICE_PIVOTS_RSI_EXTREME_BETWEEN_CENTRAL_PIVOTS_EXCLUDE_CONFIRMATION_BARS"
+    },
+    {
+      "id": "ROB_BOOKER_REVERSAL@1",
+      "name": "Rob Booker Reversal \u2014 conjun\u00e7\u00e3o do anexo",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "oversold": {
+            "default": "20",
+            "maxLength": 40,
+            "pattern": "^[0-9]+(?:\\.[0-9]+)?$",
+            "title": "Limite inferior de K",
+            "type": "string",
+            "x-decimal-maximum": "100",
+            "x-decimal-minimum": "0"
+          },
+          "overbought": {
+            "default": "80",
+            "maxLength": 40,
+            "pattern": "^[0-9]+(?:\\.[0-9]+)?$",
+            "title": "Limite superior de K",
+            "type": "string",
+            "x-decimal-maximum": "100",
+            "x-decimal-minimum": "0"
+          },
+          "fast": {
+            "default": 12,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "EMA r\u00e1pida do MACD",
+            "type": "integer"
+          },
+          "slow": {
+            "default": 26,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "EMA lenta do MACD",
+            "type": "integer"
+          },
+          "stoch_period": {
+            "default": 14,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Amplitude do estoc\u00e1stico",
+            "type": "integer"
+          },
+          "smooth_k": {
+            "default": 3,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Suaviza\u00e7\u00e3o SMA de K",
+            "type": "integer"
+          }
+        },
+        "title": "ReversalParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "oversold": "20",
+        "overbought": "80",
+        "fast": 12,
+        "slow": 26,
+        "stoch_period": 14,
+        "smooth_k": 3
+      },
+      "outputs": [
+        "macd",
+        "stoch_k",
+        "condition"
+      ],
+      "source": "high_low_close",
+      "initialization": "FIRST_VALUE_MACD_ZERO_CROSS_AND_CURRENT_SMOOTH_K_STRICT_LEVELS_NO_ORDERS"
+    },
+    {
+      "id": "UTC_BLOCK_PIVOT@1",
+      "name": "Piv\u00f4 do bloco UTC anterior completo",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "hours": {
+            "default": 8,
+            "maximum": 24,
+            "minimum": 1,
+            "title": "Dura\u00e7\u00e3o do bloco UTC (horas)",
+            "type": "integer"
+          }
+        },
+        "title": "BlockParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "hours": 8
+      },
+      "outputs": [
+        "value"
+      ],
+      "source": "ohlc_time",
+      "initialization": "PREVIOUS_FULL_UTC_BLOCK_HLC_PIVOT_AVAILABLE_NEXT_BLOCK_EXCLUDE_PARTIAL_FIRST"
+    },
+    {
+      "id": "MISSED_PIVOT@1",
+      "name": "Piv\u00f4 n\u00e3o tocado \u2014 confirma\u00e7\u00e3o no fechamento do bloco",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "hours": {
+            "default": 24,
+            "maximum": 24,
+            "minimum": 1,
+            "title": "Dura\u00e7\u00e3o do bloco UTC (horas)",
+            "type": "integer"
+          }
+        },
+        "title": "MissedParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "hours": 24
+      },
+      "outputs": [
+        "pivot",
+        "missed_pivot"
+      ],
+      "source": "ohlc_time",
+      "initialization": "PREVIOUS_COMPLETE_BLOCK_PIVOT_UNTOUCHED_INCLUSIVE_RANGE_CURRENT_FULL_BLOCK_CLOSE_ONLY"
+    },
+    {
+      "id": "UP_DOWN_INTRABAR@1",
+      "name": "Up/Down Volume \u2014 intrabarras de 1m",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "aggregate_minutes": {
+            "default": 60,
+            "enum": [
+              5,
+              60
+            ],
+            "title": "Dura\u00e7\u00e3o agregada (minutos)",
+            "type": "integer"
+          }
+        },
+        "title": "IntrabarParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "aggregate_minutes": 60
+      },
+      "outputs": [
+        "up",
+        "down",
+        "bar_open_time_ms"
+      ],
+      "source": "one_minute_ohlcv_base_volume",
+      "initialization": "COMPLETE_UTC_5M_OR_60M_ONLY_DIRECTION_ESTIMATE_NOT_AGGRESSOR_DOJI_EQUAL_PREVIOUS_UP_INITIAL_UP",
+      "required_interval": "1m"
+    },
+    {
+      "id": "VOLUME_DELTA_INTRABAR@1",
+      "name": "Volume Delta OHLC \u2014 intrabarras de 1m",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "aggregate_minutes": {
+            "default": 60,
+            "enum": [
+              5,
+              60
+            ],
+            "title": "Dura\u00e7\u00e3o agregada (minutos)",
+            "type": "integer"
+          }
+        },
+        "title": "IntrabarParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "aggregate_minutes": 60
+      },
+      "outputs": [
+        "open",
+        "high",
+        "low",
+        "close",
+        "bar_open_time_ms"
+      ],
+      "source": "one_minute_ohlcv_base_volume",
+      "initialization": "COMPLETE_UTC_5M_OR_60M_ONLY_DIRECTION_ESTIMATE_NOT_AGGRESSOR_DOJI_COMPARE_PREVIOUS_CARRY_POLARITY_INITIAL_POSITIVE_ZERO_OPEN",
+      "required_interval": "1m"
+    },
+    {
+      "id": "CVD_INTRABAR@1",
+      "name": "CVD di\u00e1rio OHLC \u2014 intrabarras de 1m",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "aggregate_minutes": {
+            "default": 60,
+            "enum": [
+              5,
+              60
+            ],
+            "title": "Dura\u00e7\u00e3o agregada (minutos)",
+            "type": "integer"
+          }
+        },
+        "title": "IntrabarParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "aggregate_minutes": 60
+      },
+      "outputs": [
+        "open",
+        "high",
+        "low",
+        "close",
+        "bar_open_time_ms"
+      ],
+      "source": "one_minute_ohlcv_base_volume",
+      "initialization": "COMPLETE_UTC_5M_OR_60M_ONLY_DIRECTION_ESTIMATE_NOT_AGGRESSOR_DELTA_POLARITY_CARRY_UTC_DAY_RESET_REQUIRE_OBSERVED_MIDNIGHT",
+      "required_interval": "1m"
+    },
+    {
+      "id": "ZIGZAG_CONFIRMED@1",
+      "name": "Zigzag \u2014 piv\u00f4s aceitos na confirma\u00e7\u00e3o",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "left": {
+            "default": 3,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Barras \u00e0 esquerda da \u00e2ncora",
+            "type": "integer"
+          },
+          "right": {
+            "default": 3,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Barras \u00e0 direita para confirma\u00e7\u00e3o",
+            "type": "integer"
+          },
+          "minimum_reversal_pct": {
+            "default": "2",
+            "maxLength": 40,
+            "pattern": "^[0-9]+(?:\\.[0-9]+)?$",
+            "title": "Revers\u00e3o m\u00ednima (%)",
+            "type": "string",
+            "x-decimal-maximum": "100",
+            "x-decimal-minimum": "0"
+          }
+        },
+        "title": "ZigzagParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "left": 3,
+        "right": 3,
+        "minimum_reversal_pct": "2"
+      },
+      "outputs": [
+        "value",
+        "previous",
+        "high",
+        "low",
+        "side",
+        "pivot_time_ms",
+        "previous_time_ms"
+      ],
+      "source": "high_low",
+      "initialization": "CONFIRMED_PIVOTS_HIGH_THEN_LOW_STRICT_STRONGER_SAME_SIDE_ABSOLUTE_REVERSAL_INCLUSIVE_NO_BACKFILL"
+    },
+    {
+      "id": "CHOP_ZONE@1",
+      "name": "Chop Zone \u2014 inclina\u00e7\u00e3o normalizada do anexo",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "ema_period": {
+            "default": 34,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Per\u00edodo da EMA",
+            "type": "integer"
+          },
+          "atr_period": {
+            "default": 14,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Per\u00edodo do ATR",
+            "type": "integer"
+          },
+          "threshold": {
+            "default": "0.1",
+            "maxLength": 40,
+            "pattern": "^[0-9]+(?:\\.[0-9]+)?$",
+            "title": "Limiar da inclina\u00e7\u00e3o normalizada",
+            "type": "string",
+            "x-decimal-maximum": "100",
+            "x-decimal-minimum": "0"
+          }
+        },
+        "title": "ChopZoneParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "ema_period": 34,
+        "atr_period": 14,
+        "threshold": "0.1"
+      },
+      "outputs": [
+        "value",
+        "zone"
+      ],
+      "source": "close_ohlc",
+      "initialization": "FIRST_VALUE_EMA_DIFFERENCE_OVER_WILDER_ATR_STRICT_THRESHOLD_ZERO_ATR_NULL"
+    },
+    {
+      "id": "RANGE_GAPS@1",
+      "name": "Gaps de amplitude \u2014 detec\u00e7\u00e3o causal",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {},
+        "title": "Parameters",
+        "type": "object"
+      },
+      "defaults": {},
+      "outputs": [
+        "lower",
+        "upper",
+        "direction"
+      ],
+      "source": "high_low_time",
+      "initialization": "STRICT_NON_OVERLAP_CONSECUTIVE_CONTIGUOUS_RANGES_NO_FILL_TRACKING"
+    },
+    {
+      "id": "PIVOT_FIB_EXTENSION@1",
+      "name": "Fibonacci \u2014 extens\u00e3o por \u00e2ncoras confirmadas",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "left": {
+            "default": 3,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Barras \u00e0 esquerda da \u00e2ncora",
+            "type": "integer"
+          },
+          "right": {
+            "default": 3,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Barras \u00e0 direita para confirma\u00e7\u00e3o",
+            "type": "integer"
+          }
+        },
+        "title": "AnchorParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "left": 3,
+        "right": 3
+      },
+      "outputs": [
+        "r_1000",
+        "r_1272",
+        "r_1618",
+        "a_time_ms",
+        "b_time_ms",
+        "c_time_ms"
+      ],
+      "source": "high_low",
+      "initialization": "ONLINE_CONFIRMED_PIVOTS_TIES_ALLOWED_THREE_ALTERNATING_REPLACE_STRONGER_SAME_SIDE_NO_BACKFILL"
+    },
+    {
+      "id": "PIVOT_FIB_RETRACEMENT@1",
+      "name": "Fibonacci \u2014 retra\u00e7\u00e3o por \u00e2ncoras confirmadas",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "left": {
+            "default": 3,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Barras \u00e0 esquerda da \u00e2ncora",
+            "type": "integer"
+          },
+          "right": {
+            "default": 3,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Barras \u00e0 direita para confirma\u00e7\u00e3o",
+            "type": "integer"
+          }
+        },
+        "title": "AnchorParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "left": 3,
+        "right": 3
+      },
+      "outputs": [
+        "r_0382",
+        "r_0500",
+        "r_0618",
+        "b_time_ms",
+        "c_time_ms"
+      ],
+      "source": "high_low",
+      "initialization": "ONLINE_CONFIRMED_PIVOTS_TIES_ALLOWED_THREE_ALTERNATING_REPLACE_STRONGER_SAME_SIDE_NO_BACKFILL"
+    },
+    {
+      "id": "PIVOT_PITCHFORK@1",
+      "name": "Pitchfork \u2014 proje\u00e7\u00f5es por \u00e2ncoras confirmadas",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "left": {
+            "default": 3,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Barras \u00e0 esquerda da \u00e2ncora",
+            "type": "integer"
+          },
+          "right": {
+            "default": 3,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Barras \u00e0 direita para confirma\u00e7\u00e3o",
+            "type": "integer"
+          }
+        },
+        "title": "AnchorParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "left": 3,
+        "right": 3
+      },
+      "outputs": [
+        "median",
+        "parallel_b",
+        "parallel_c",
+        "a_time_ms",
+        "b_time_ms",
+        "c_time_ms"
+      ],
+      "source": "high_low",
+      "initialization": "ONLINE_CONFIRMED_PIVOTS_TIES_ALLOWED_THREE_ALTERNATING_REPLACE_STRONGER_SAME_SIDE_NO_BACKFILL"
+    },
+    {
+      "id": "PIVOT_TRENDLINE@1",
+      "name": "Reta por dois extremos confirmados",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "left": {
+            "default": 3,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Barras \u00e0 esquerda da \u00e2ncora",
+            "type": "integer"
+          },
+          "right": {
+            "default": 3,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Barras \u00e0 direita para confirma\u00e7\u00e3o",
+            "type": "integer"
+          },
+          "side": {
+            "default": "low",
+            "enum": [
+              "low",
+              "high"
+            ],
+            "title": "Extremos da reta",
+            "type": "string",
+            "x-enum-labels": {
+              "high": "Topos",
+              "low": "Fundos"
+            }
+          }
+        },
+        "title": "TrendlineParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "left": 3,
+        "right": 3,
+        "side": "low"
+      },
+      "outputs": [
+        "value",
+        "first_time_ms",
+        "second_time_ms"
+      ],
+      "source": "high_low",
+      "initialization": "ONLINE_CONFIRMED_PIVOTS_TIES_ALLOWED_LAST_TWO_RAW_SAME_SIDE_EXTREMES_NO_BACKFILL"
+    },
+    {
+      "id": "SEASONALITY_MONTH@1",
+      "name": "Sazonalidade \u2014 estat\u00edsticas de um m\u00eas UTC",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "month": {
+            "default": 1,
+            "maximum": 12,
+            "minimum": 1,
+            "title": "M\u00eas UTC (1 a 12)",
+            "type": "integer"
+          }
+        },
+        "title": "SeasonalityParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "month": 1
+      },
+      "outputs": [
+        "mean_return_pct",
+        "stddev_sample_pct",
+        "sample_count",
+        "last_return_pct",
+        "last_month_time_ms"
+      ],
+      "source": "open_close_time",
+      "initialization": "COMPLETE_CONTIGUOUS_UTC_MONTHS_CLOSE_OVER_OPEN_RETURN_PERCENT_SELECTED_MONTH_EXPANDING_MEAN_SAMPLE_DDOF1_AT_FINAL_CLOSE_NO_BACKFILL"
+    },
+    {
+      "id": "SEASONALITY_CALENDAR@1",
+      "name": "Sazonalidade \u2014 tabela dos 12 meses UTC",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {},
+        "title": "Parameters",
+        "type": "object"
+      },
+      "defaults": {},
+      "outputs": [
+        "m01_mean_return_pct",
+        "m01_stddev_sample_pct",
+        "m01_sample_count",
+        "m02_mean_return_pct",
+        "m02_stddev_sample_pct",
+        "m02_sample_count",
+        "m03_mean_return_pct",
+        "m03_stddev_sample_pct",
+        "m03_sample_count",
+        "m04_mean_return_pct",
+        "m04_stddev_sample_pct",
+        "m04_sample_count",
+        "m05_mean_return_pct",
+        "m05_stddev_sample_pct",
+        "m05_sample_count",
+        "m06_mean_return_pct",
+        "m06_stddev_sample_pct",
+        "m06_sample_count",
+        "m07_mean_return_pct",
+        "m07_stddev_sample_pct",
+        "m07_sample_count",
+        "m08_mean_return_pct",
+        "m08_stddev_sample_pct",
+        "m08_sample_count",
+        "m09_mean_return_pct",
+        "m09_stddev_sample_pct",
+        "m09_sample_count",
+        "m10_mean_return_pct",
+        "m10_stddev_sample_pct",
+        "m10_sample_count",
+        "m11_mean_return_pct",
+        "m11_stddev_sample_pct",
+        "m11_sample_count",
+        "m12_mean_return_pct",
+        "m12_stddev_sample_pct",
+        "m12_sample_count"
+      ],
+      "source": "open_close_time",
+      "initialization": "TWELVE_COMPLETE_CONTIGUOUS_UTC_MONTH_GROUPS_EXPANDING_MEAN_SAMPLE_DDOF1_AT_FINAL_CLOSE_NO_BACKFILL"
+    },
+    {
+      "id": "PRIOR_DAY_VOLUME_PROFILE@1",
+      "name": "Perfil do dia UTC anterior \u2014 aproxima\u00e7\u00e3o HLC3/1m",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "bins": {
+            "default": 24,
+            "maximum": 200,
+            "minimum": 2,
+            "title": "Faixas de pre\u00e7o",
+            "type": "integer"
+          },
+          "value_area_fraction": {
+            "default": "0.7",
+            "maxLength": 40,
+            "pattern": "^\\d+(?:\\.\\d+)?$",
+            "title": "Fra\u00e7\u00e3o da \u00e1rea de valor",
+            "type": "string"
+          }
+        },
+        "title": "ProfileParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "bins": 24,
+        "value_area_fraction": "0.7"
+      },
+      "outputs": [
+        "poc",
+        "val",
+        "vah",
+        "previous_high",
+        "previous_low",
+        "profile_day_time_ms"
+      ],
+      "source": "one_minute_ohlcv_base_volume",
+      "initialization": "PRIOR_COMPLETE_UTC_DAY_MINUTE_HLC3_BIN_ESTIMATE_LOWEST_POC_LEFT_TIES_ZERO_VOLUME_NULL_NO_BACKFILL",
+      "required_interval": "1m"
+    },
+    {
+      "id": "RETURN_CORRELATION@1",
+      "name": "Correla\u00e7\u00e3o de retornos \u2014 Pearson entre ativos",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "period": {
+            "default": 30,
+            "maximum": 10000,
+            "minimum": 2,
+            "title": "Period",
+            "type": "integer"
+          },
+          "returns_lag": {
+            "default": 1,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Returns Lag",
+            "type": "integer"
+          },
+          "comparison_symbol": {
+            "contentMediaType": "text/plain",
+            "default": "ETHUSDT",
+            "pattern": "^[A-Z0-9]{2,30}$",
+            "title": "Ativo de compara\u00e7\u00e3o",
+            "type": "string"
+          },
+          "comparison_json": {
+            "contentMediaType": "application/json",
+            "default": "[]",
+            "description": "Lista de open_time_ms, close_time_ms e close decimal em string; uma observa\u00e7\u00e3o por candle do dataset. Snapshot expl\u00edcito, sem busca autom\u00e1tica.",
+            "maxLength": 14000000,
+            "title": "Fechamentos de compara\u00e7\u00e3o (JSON)",
+            "type": "string"
+          }
+        },
+        "title": "CorrelationParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "period": 30,
+        "returns_lag": 1,
+        "comparison_symbol": "ETHUSDT",
+        "comparison_json": "[]"
+      },
+      "outputs": [
+        "value"
+      ],
+      "source": "close_synchronized_explicit_comparison_close",
+      "initialization": "PERCENT_RETURNS_LAG_FULL_PAIRED_WINDOW_CENTERED_PEARSON_ZERO_VARIANCE_NULL_NO_FILL"
+    },
+    {
+      "id": "CORRELATION@2",
+      "name": "Correla\u00e7\u00e3o de Pearson \u2014 pre\u00e7os ou retornos",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "period": {
+            "default": 30,
+            "maximum": 10000,
+            "minimum": 2,
+            "title": "Period",
+            "type": "integer"
+          },
+          "returns_lag": {
+            "default": 1,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Returns Lag",
+            "type": "integer"
+          },
+          "comparison_symbol": {
+            "contentMediaType": "text/plain",
+            "default": "ETHUSDT",
+            "pattern": "^[A-Z0-9]{2,30}$",
+            "title": "Ativo de compara\u00e7\u00e3o",
+            "type": "string"
+          },
+          "comparison_json": {
+            "contentMediaType": "application/json",
+            "default": "[]",
+            "description": "Lista de open_time_ms, close_time_ms e close decimal em string; uma observa\u00e7\u00e3o por candle do dataset. Snapshot expl\u00edcito, sem busca autom\u00e1tica.",
+            "maxLength": 14000000,
+            "title": "Fechamentos de compara\u00e7\u00e3o (JSON)",
+            "type": "string"
+          },
+          "mode": {
+            "default": "returns",
+            "enum": [
+              "returns",
+              "prices"
+            ],
+            "title": "Mode",
+            "type": "string"
+          }
+        },
+        "title": "CorrelationVariants",
+        "type": "object"
+      },
+      "defaults": {
+        "period": 30,
+        "returns_lag": 1,
+        "comparison_symbol": "ETHUSDT",
+        "comparison_json": "[]",
+        "mode": "returns"
+      },
+      "outputs": [
+        "value"
+      ],
+      "source": "close_synchronized_explicit_comparison_close",
+      "initialization": "MODE_PRICES_OR_LAGGED_PERCENT_RETURNS_FULL_PAIRED_WINDOW_ZERO_VARIANCE_NULL_NO_FILL"
+    },
+    {
+      "id": "BREADTH_LINE@1",
+      "name": "Linha A/D multiativos",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "source": {
+            "contentMediaType": "text/plain",
+            "default": "Snapshot fornecido pelo usu\u00e1rio",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Origem declarada",
+            "type": "string"
+          },
+          "snapshot_json": {
+            "contentMediaType": "application/json",
+            "default": "[]",
+            "maxLength": 14000000,
+            "title": "Observa\u00e7\u00f5es externas (JSON)",
+            "type": "string"
+          },
+          "universe_json": {
+            "contentMediaType": "application/json",
+            "default": "[\"BTCUSDT\",\"ETHUSDT\",\"BNBUSDT\",\"SOLUSDT\",\"XRPUSDT\"]",
+            "maxLength": 4000,
+            "title": "Universo fixo (JSON)",
+            "type": "string"
+          }
+        },
+        "title": "BreadthParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "source": "Snapshot fornecido pelo usu\u00e1rio",
+        "snapshot_json": "[]",
+        "universe_json": "[\"BTCUSDT\",\"ETHUSDT\",\"BNBUSDT\",\"SOLUSDT\",\"XRPUSDT\"]"
+      },
+      "outputs": [
+        "value",
+        "advances",
+        "declines",
+        "unchanged"
+      ],
+      "source": "explicit_synchronized_multiasset_close_quote_volume",
+      "initialization": "FIRST_ZERO_CUMULATIVE_CLOSE_VS_PREVIOUS_UNCHANGED_EXCLUDED_ZERO_DECLINES_NULL"
+    },
+    {
+      "id": "BREADTH_RATIO@1",
+      "name": "Raz\u00e3o A/D multiativos",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "source": {
+            "contentMediaType": "text/plain",
+            "default": "Snapshot fornecido pelo usu\u00e1rio",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Origem declarada",
+            "type": "string"
+          },
+          "snapshot_json": {
+            "contentMediaType": "application/json",
+            "default": "[]",
+            "maxLength": 14000000,
+            "title": "Observa\u00e7\u00f5es externas (JSON)",
+            "type": "string"
+          },
+          "universe_json": {
+            "contentMediaType": "application/json",
+            "default": "[\"BTCUSDT\",\"ETHUSDT\",\"BNBUSDT\",\"SOLUSDT\",\"XRPUSDT\"]",
+            "maxLength": 4000,
+            "title": "Universo fixo (JSON)",
+            "type": "string"
+          }
+        },
+        "title": "BreadthParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "source": "Snapshot fornecido pelo usu\u00e1rio",
+        "snapshot_json": "[]",
+        "universe_json": "[\"BTCUSDT\",\"ETHUSDT\",\"BNBUSDT\",\"SOLUSDT\",\"XRPUSDT\"]"
+      },
+      "outputs": [
+        "value",
+        "advances",
+        "declines",
+        "unchanged"
+      ],
+      "source": "explicit_synchronized_multiasset_close_quote_volume",
+      "initialization": "FIRST_ZERO_CUMULATIVE_CLOSE_VS_PREVIOUS_UNCHANGED_EXCLUDED_ZERO_DECLINES_NULL"
+    },
+    {
+      "id": "BREADTH_CVI@1",
+      "name": "CVI multiativos em USDT",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "source": {
+            "contentMediaType": "text/plain",
+            "default": "Snapshot fornecido pelo usu\u00e1rio",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Origem declarada",
+            "type": "string"
+          },
+          "snapshot_json": {
+            "contentMediaType": "application/json",
+            "default": "[]",
+            "maxLength": 14000000,
+            "title": "Observa\u00e7\u00f5es externas (JSON)",
+            "type": "string"
+          },
+          "universe_json": {
+            "contentMediaType": "application/json",
+            "default": "[\"BTCUSDT\",\"ETHUSDT\",\"BNBUSDT\",\"SOLUSDT\",\"XRPUSDT\"]",
+            "maxLength": 4000,
+            "title": "Universo fixo (JSON)",
+            "type": "string"
+          }
+        },
+        "title": "BreadthParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "source": "Snapshot fornecido pelo usu\u00e1rio",
+        "snapshot_json": "[]",
+        "universe_json": "[\"BTCUSDT\",\"ETHUSDT\",\"BNBUSDT\",\"SOLUSDT\",\"XRPUSDT\"]"
+      },
+      "outputs": [
+        "value",
+        "advances",
+        "declines",
+        "unchanged"
+      ],
+      "source": "explicit_synchronized_multiasset_close_quote_volume",
+      "initialization": "FIRST_ZERO_CUMULATIVE_CLOSE_VS_PREVIOUS_UNCHANGED_EXCLUDED_ZERO_DECLINES_NULL"
+    },
+    {
+      "id": "OPEN_INTEREST@1",
+      "name": "Open Interest \u2014 observa\u00e7\u00f5es USD-M Futures",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "source": {
+            "contentMediaType": "text/plain",
+            "default": "Snapshot fornecido pelo usu\u00e1rio",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Origem declarada",
+            "type": "string"
+          },
+          "snapshot_json": {
+            "contentMediaType": "application/json",
+            "default": "[]",
+            "maxLength": 14000000,
+            "title": "Observa\u00e7\u00f5es externas (JSON)",
+            "type": "string"
+          },
+          "contract_symbol": {
+            "contentMediaType": "text/plain",
+            "default": "BTCUSDT",
+            "pattern": "^[A-Z0-9]{2,30}$",
+            "title": "Contrato perp\u00e9tuo USD-M",
+            "type": "string"
+          }
+        },
+        "title": "OpenInterestParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "source": "Snapshot fornecido pelo usu\u00e1rio",
+        "snapshot_json": "[]",
+        "contract_symbol": "BTCUSDT"
+      },
+      "outputs": [
+        "quantity",
+        "value_usdt",
+        "observed_at_ms"
+      ],
+      "source": "explicit_usdm_futures_observations",
+      "initialization": "LAST_OBSERVATION_INSIDE_CANDLE_NO_FILL_NO_SPOT_OI"
+    },
+    {
+      "id": "ANALYST_PRICE_TARGET@1",
+      "name": "Price Target \u2014 consenso publicado de analistas",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "source": {
+            "contentMediaType": "text/plain",
+            "default": "Snapshot fornecido pelo usu\u00e1rio",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Origem declarada",
+            "type": "string"
+          },
+          "snapshot_json": {
+            "contentMediaType": "application/json",
+            "default": "[]",
+            "description": "Lista vazia registra indisponibilidade. Proje\u00e7\u00f5es exigem fonte verific\u00e1vel, publica\u00e7\u00e3o e horizonte; n\u00e3o s\u00e3o estimadas dos candles.",
+            "maxLength": 14000000,
+            "title": "Consenso de analistas (JSON)",
+            "type": "string",
+            "x-allow-empty": true
+          },
+          "quote_currency": {
+            "default": "USDT",
+            "enum": [
+              "USD",
+              "USDT"
+            ],
+            "title": "Quote Currency",
+            "type": "string"
+          }
+        },
+        "title": "TargetParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "source": "Snapshot fornecido pelo usu\u00e1rio",
+        "snapshot_json": "[]",
+        "quote_currency": "USDT"
+      },
+      "outputs": [
+        "low",
+        "mean",
+        "high",
+        "analyst_count",
+        "published_at_ms",
+        "horizon_end_ms"
+      ],
+      "source": "explicit_sourced_analyst_consensus",
+      "initialization": "AS_OF_CLOSE_PUBLISHED_NOT_EXPIRED_EMPTY_UNAVAILABLE_NEVER_ESTIMATED_FROM_CANDLES"
+    },
+    {
+      "id": "MOON_PHASES@1",
+      "name": "Fases da Lua \u2014 Astronomy Engine 2.1.19",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {},
+        "title": "Parameters",
+        "type": "object"
+      },
+      "defaults": {},
+      "outputs": [
+        "angle",
+        "illuminated_pct",
+        "quarter"
+      ],
+      "source": "utc_candle_open_geocentric_ephemerides",
+      "initialization": "ASTRONOMY_ENGINE_2_1_19_NO_SYNTHETIC_CYCLE_OPEN_EPHEMERIDES_PHASE_EVENTS_INSIDE_CANDLE_AT_CLOSE"
+    },
+    {
+      "id": "TECHNICAL_RATINGS@2",
+      "name": "Technical Ratings \u2014 15 m\u00e9dias e 11 osciladores",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "group": {
+            "default": "all",
+            "enum": [
+              "all",
+              "mas",
+              "oscillators"
+            ],
+            "title": "Group",
+            "type": "string"
+          }
+        },
+        "title": "RatingsParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "group": "all"
+      },
+      "outputs": [
+        "rating",
+        "ma_rating",
+        "oscillator_rating",
+        "sma10_vote",
+        "ema10_vote",
+        "sma20_vote",
+        "ema20_vote",
+        "sma30_vote",
+        "ema30_vote",
+        "sma50_vote",
+        "ema50_vote",
+        "sma100_vote",
+        "ema100_vote",
+        "sma200_vote",
+        "ema200_vote",
+        "hma9_vote",
+        "vwma20_vote",
+        "ichimoku_vote",
+        "rsi_vote",
+        "stochastic_vote",
+        "cci_vote",
+        "adx_vote",
+        "ao_vote",
+        "momentum_vote",
+        "macd_vote",
+        "stoch_rsi_vote",
+        "williams_vote",
+        "bull_bear_vote",
+        "ultimate_vote"
+      ],
+      "source": "ohlcv",
+      "initialization": "PUBLISHED_26_VOTES_GROUP_MEANS_ALL_EQUAL_GROUP_WEIGHT_EMA50_TREND_ICHIMOKU_CLOUD_SHIFT_26_FULL_WARMUP_NO_BACKFILL"
+    },
+    {
+      "id": "PIVOTS_STANDARD@2",
+      "name": "Piv\u00f4s \u2014 seis m\u00e9todos e calend\u00e1rio UTC",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "method": {
+            "default": "traditional",
+            "enum": [
+              "traditional",
+              "fibonacci",
+              "woodie",
+              "classic",
+              "dm",
+              "camarilla"
+            ],
+            "title": "Method",
+            "type": "string"
+          },
+          "period": {
+            "default": "day",
+            "enum": [
+              "day",
+              "week",
+              "month",
+              "quarter",
+              "year"
+            ],
+            "title": "Period",
+            "type": "string"
+          }
+        },
+        "title": "StandardPivotParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "method": "traditional",
+        "period": "day"
+      },
+      "outputs": [
+        "pivot",
+        "r1",
+        "r2",
+        "r3",
+        "r4",
+        "r5",
+        "s1",
+        "s2",
+        "s3",
+        "s4",
+        "s5"
+      ],
+      "source": "previous_complete_calendar_ohlc_current_open_for_woodie",
+      "initialization": "UTC_DAY_WEEK_MONTH_QUARTER_YEAR_NO_INCOMPLETE_PREVIOUS_PERIOD"
+    },
+    {
+      "id": "ANCHORED_VWAP@2",
+      "name": "VWAP \u2014 fonte e \u00e2ncora configur\u00e1veis",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "anchor": {
+            "default": "day",
+            "enum": [
+              "dataset",
+              "day",
+              "week",
+              "month",
+              "quarter",
+              "year",
+              "new_high",
+              "new_low"
+            ],
+            "title": "Anchor",
+            "type": "string"
+          },
+          "source": {
+            "default": "hlc3",
+            "enum": [
+              "close",
+              "hl2",
+              "hlc3",
+              "ohlc4"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "anchor_time_ms": {
+            "default": 0,
+            "minimum": 0,
+            "title": "\u00c2ncora UTC ms opcional",
+            "type": "integer"
+          },
+          "deviations": {
+            "default": "2",
+            "maxLength": 30,
+            "pattern": "^\\d+(?:\\.\\d{1,12})?$",
+            "title": "Deviations",
+            "type": "string"
+          }
+        },
+        "title": "AnchoredAverageParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "anchor": "day",
+        "source": "hlc3",
+        "anchor_time_ms": 0,
+        "deviations": "2"
+      },
+      "outputs": [
+        "value",
+        "upper",
+        "lower"
+      ],
+      "source": "ohlcv_time",
+      "initialization": "EXPLICIT_UTC_OR_DATASET_OR_CAUSAL_NEW_EXTREME_WEIGHTED_POPULATION_BANDS"
+    },
+    {
+      "id": "TWAP@2",
+      "name": "TWAP \u2014 fonte e \u00e2ncora configur\u00e1veis",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "anchor": {
+            "default": "day",
+            "enum": [
+              "dataset",
+              "day",
+              "week",
+              "month",
+              "quarter",
+              "year",
+              "new_high",
+              "new_low"
+            ],
+            "title": "Anchor",
+            "type": "string"
+          },
+          "source": {
+            "default": "hlc3",
+            "enum": [
+              "close",
+              "hl2",
+              "hlc3",
+              "ohlc4"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "anchor_time_ms": {
+            "default": 0,
+            "minimum": 0,
+            "title": "\u00c2ncora UTC ms opcional",
+            "type": "integer"
+          },
+          "deviations": {
+            "default": "2",
+            "maxLength": 30,
+            "pattern": "^\\d+(?:\\.\\d{1,12})?$",
+            "title": "Deviations",
+            "type": "string"
+          }
+        },
+        "title": "AnchoredAverageParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "anchor": "day",
+        "source": "hlc3",
+        "anchor_time_ms": 0,
+        "deviations": "2"
+      },
+      "outputs": [
+        "value",
+        "upper",
+        "lower"
+      ],
+      "source": "ohlcv_time",
+      "initialization": "EXPLICIT_UTC_OR_DATASET_OR_CAUSAL_NEW_EXTREME_WEIGHTED_POPULATION_BANDS"
+    },
+    {
+      "id": "MA_RIBBON@2",
+      "name": "Ribbon \u2014 cinco tipos de m\u00e9dia",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "short": {
+            "default": 5,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Primeira SMA",
+            "type": "integer"
+          },
+          "medium": {
+            "default": 10,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Segunda SMA",
+            "type": "integer"
+          },
+          "long": {
+            "default": 20,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Terceira SMA",
+            "type": "integer"
+          },
+          "longest": {
+            "default": 40,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Quarta SMA",
+            "type": "integer"
+          },
+          "average_type": {
+            "default": "sma",
+            "enum": [
+              "sma",
+              "ema",
+              "wma",
+              "smma",
+              "vwma"
+            ],
+            "title": "Average Type",
+            "type": "string"
+          }
+        },
+        "title": "RibbonVariantParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "short": 5,
+        "medium": 10,
+        "long": 20,
+        "longest": 40,
+        "average_type": "sma"
+      },
+      "outputs": [
+        "short",
+        "medium",
+        "long",
+        "longest"
+      ],
+      "source": "ohlcv",
+      "initialization": "FOUR_ORDERED_WINDOWS_SHARED_VERSIONED_MA_KERNELS"
+    },
+    {
+      "id": "TECHNICAL_RATINGS_MTF@1",
+      "name": "Technical Ratings \u2014 tabela por timeframes UTC",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "timeframes_json": {
+            "contentMediaType": "application/json",
+            "default": "[\"1h\",\"4h\",\"1d\"]",
+            "maxLength": 100,
+            "title": "Timeframes simult\u00e2neos (JSON)",
+            "type": "string"
+          }
+        },
+        "title": "TimeframeRatingsParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "timeframes_json": "[\"1h\",\"4h\",\"1d\"]"
+      },
+      "outputs": [
+        "tf_5m_rating",
+        "tf_5m_ma_rating",
+        "tf_5m_oscillator_rating",
+        "tf_5m_closed_at_ms",
+        "tf_15m_rating",
+        "tf_15m_ma_rating",
+        "tf_15m_oscillator_rating",
+        "tf_15m_closed_at_ms",
+        "tf_1h_rating",
+        "tf_1h_ma_rating",
+        "tf_1h_oscillator_rating",
+        "tf_1h_closed_at_ms",
+        "tf_4h_rating",
+        "tf_4h_ma_rating",
+        "tf_4h_oscillator_rating",
+        "tf_4h_closed_at_ms",
+        "tf_1d_rating",
+        "tf_1d_ma_rating",
+        "tf_1d_oscillator_rating",
+        "tf_1d_closed_at_ms",
+        "tf_1w_rating",
+        "tf_1w_ma_rating",
+        "tf_1w_oscillator_rating",
+        "tf_1w_closed_at_ms",
+        "tf_1M_rating",
+        "tf_1M_ma_rating",
+        "tf_1M_oscillator_rating",
+        "tf_1M_closed_at_ms"
+      ],
+      "source": "continuous_ohlcv",
+      "initialization": "CONFIRMED_UTC_BARS_ONLY_FULL_PERIOD_NO_FUTURE_CARRY_LAST_CLOSED_RATINGS_V2"
+    }
+  ],
+  "cases": [
+    {
+      "id": "EMA@1",
+      "parameters": {},
+      "outputs": {
+        "real": "1fe709005fabf291d46a16c98cce6456a43df41cdde6903421a4e4c9160d0e6c",
+        "boundaries": "6cff4f826faba80c070e2ca498dfb6f035d877f9f9331d80ef56cb4f9379a83e"
+      }
+    },
+    {
+      "id": "EMA@2",
+      "parameters": {},
+      "outputs": {
+        "real": "3a6d610bc74bf4cbe70936a70209cddb7160fccec06cdc24b310a4dfc3e29a72",
+        "boundaries": "c0409b4b7352bfa5038168eeb4cc4e44be05f6f41f04249339a3c5ecafd94c17"
+      }
+    },
+    {
+      "id": "MACD@1",
+      "parameters": {},
+      "outputs": {
+        "real": "36ebfca41a154732854a18ae9e7047495d215107c8305eb8e21b8338fad17dc5",
+        "boundaries": "c086d4bff892d5a9ddc53b08b1e1786bfbbea435370bd52c3ed4bdea9688d28e"
+      }
+    },
+    {
+      "id": "MACD@2",
+      "parameters": {},
+      "outputs": {
+        "real": "8b8cbcfa152f1bea2ec8904f3459338e0ac2205b92d98e80ba150f164fd976a4",
+        "boundaries": "399664faf1c867de98166efe1eec4de4437dfe61c74be6053f2cb89117aa9216"
+      }
+    },
+    {
+      "id": "DONCHIAN@1",
+      "parameters": {},
+      "outputs": {
+        "real": "4d21c436648a0c5f755164940ae7166dec745b8891c14eacffa246d7bc8b698d",
+        "boundaries": "c6090d4809b3126681f936e4797ea066b301f739bdef5e677301c1a6bc9753d1"
+      }
+    },
+    {
+      "id": "DONCHIAN@2",
+      "parameters": {},
+      "outputs": {
+        "real": "9983187dbe0ebf6a756139e7786bfe7afec06c1ce8b2a0be10c59cf7b8b67ccc",
+        "boundaries": "1e4a77e8839767e42e9e6e3fab83b58bbe23b30e85d3364151bffadc1c9a1594"
+      }
+    },
+    {
+      "id": "TECHNICAL_RATINGS_MA@1",
+      "parameters": {},
+      "outputs": {
+        "real": "18de1b8a1d13f3794a1a1a97b7473856d10c3e43948e09a0eaf93de4bed967d6",
+        "boundaries": "91cfd3b12b70b2ca855778b14bf36dace04d93be9282115a5a77c6d37ce5b488"
+      }
+    },
+    {
+      "id": "TECHNICAL_RATINGS@2",
+      "parameters": {},
+      "outputs": {
+        "real": "c44c3aae0174ff6c0963fcf29b0b2e2512061beae2224680a9ddc91a24fd5414",
+        "boundaries": "bf46e625e93a69a0327fcb92d27316ef3dc138c57dcd8f6414d50975e90a1f9d"
+      }
+    },
+    {
+      "id": "ANCHORED_VWAP@1",
+      "parameters": {},
+      "outputs": {
+        "real": "5a6002272fb7467a90983b5fe8f940d06e09d07c54c87a83a2278edb4aa90a73",
+        "boundaries": "c000a23ec229ddee35f05094abb92a7bcb78c0125ee32ae8f19a13f07d516a83"
+      }
+    },
+    {
+      "id": "ANCHORED_VWAP@2",
+      "parameters": {},
+      "outputs": {
+        "real": "d731f035cbe229379db8c3b462b2180a9996e6e5b75d089c25ab361e6df313a3",
+        "boundaries": "21ae2f701bba64203088f8778da61d5db56fc31e7153f9c64738fc237d060e73"
+      }
+    },
+    {
+      "id": "VWAP@1",
+      "parameters": {},
+      "outputs": {
+        "real": "a704470e53d2f132d9eff9bda48bfdce77b061235954d67a1e5f76bd69cecdba",
+        "boundaries": "c39b916fac04864007f7c8163736f31add9a61a4a2cfa2cde674ca4bc13d247d"
+      }
+    },
+    {
+      "id": "VWAP_PERIODIC@1",
+      "parameters": {},
+      "outputs": {
+        "real": "7bc1943f70eb50d212ec4a49822b0df52dc6e89389d685f3bdf0248ec3a6b997",
+        "boundaries": "5e45b7595a9fbef4001a4666282fc719c89e359381dfc99fd20dcd77498c4bed"
+      }
+    }
+  ]
+}

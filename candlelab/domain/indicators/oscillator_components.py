@@ -1,5 +1,9 @@
 """Causal adaptive averages, momentum, regression and risk calculations."""
 
+from .kernels import percentage_change
+
+from .kernels import candle_source
+
 from collections import deque
 from decimal import Decimal as D
 from typing import Annotated
@@ -9,7 +13,16 @@ from candlelab.domain.errors import invalid
 from candlelab.domain.numbers import decimal_input, wire
 from .extended import Period, FirstEMA, Rolling, TrueRange, PositiveDecimal
 from .market_components import Period14
-from .report_components import ContiguousWilder
+from .kernels import sum_products
+from .kernels import (
+    RSIKernel,
+    RateOfChange,
+    linear_moments,
+    linear_projection,
+    sum_squares,
+    correlation_denominator,
+    bounded_correlation,
+)
 from .statistics import PopulationDeviation
 
 AtLeastTwo = Annotated[StrictInt, Field(ge=2, le=10000)]
@@ -125,13 +138,8 @@ def scalar(value):
     return {"value": value}
 
 
-class ROCSeries:
-    def __init__(self, period):
-        self.rows = deque(maxlen=period + 1)
-
-    def update(self, close):
-        self.rows.append(close)
-        return 100 * (close / self.rows[0] - 1) if len(self.rows) == self.rows.maxlen else None
+class ROCSeries(RateOfChange):
+    """Scalar ROC advancing its window before evaluating the current return."""
 
 
 class Kama:
@@ -172,7 +180,7 @@ class Fisher:
         )
 
     def update(self, c):
-        middle = (c.high + c.low) / 2
+        middle = candle_source(c, "hl2")
         high, low = self.high.update(middle), self.low.update(middle)
         previous = self.fisher if self.started else None
         if self.started:
@@ -189,23 +197,9 @@ class Fisher:
         return dict(value=self.fisher, signal=previous)
 
 
-class SeriesRSI:
+class SeriesRSI(RSIKernel):
     def __init__(self, period):
-        self.previous, self.gain, self.loss = (
-            None,
-            ContiguousWilder(period),
-            ContiguousWilder(period),
-        )
-
-    def update(self, current):
-        current = D(current)
-        delta = current - self.previous if self.previous is not None else None
-        self.previous = current
-        gain = self.gain.update(max(delta, D(0)) if delta is not None else None)
-        loss = self.loss.update(max(-delta, D(0)) if delta is not None else None)
-        if gain is None or loss is None:
-            return None
-        return D(50) if gain + loss == 0 else 100 * gain / (gain + loss)
+        super().__init__(period, contiguous=True)
 
 
 class Connors:
@@ -247,7 +241,7 @@ class Ulcer:
 
     def update(self, c):
         high = self.high.update(c.close)
-        drawdown = 100 * (c.close / high - 1) if high is not None else None
+        drawdown = percentage_change(c.close, high, factor_first=True) if high is not None else None
         square = self.mean.update(drawdown**2 if drawdown is not None else None)
         return scalar(square.sqrt() if square is not None else None)
 
@@ -270,7 +264,7 @@ class Ultimate:
                 numerator / denominator if numerator is not None and denominator else None
             )
         return scalar(
-            100 * sum(w * v for w, v in zip((4, 2, 1), ratios)) / 7
+            100 * sum_products((4, 2, 1), ratios) / 7
             if all(v is not None for v in ratios)
             else None
         )
@@ -339,7 +333,7 @@ class Ease:
         self.previous, self.smooth, self.scale = None, Rolling(p.period), D(p.scale)
 
     def update(self, c):
-        middle = (c.high + c.low) / 2
+        middle = candle_source(c, "hl2")
         raw = (
             (middle - self.previous) * (c.high - c.low) / c.base_volume * self.scale
             if self.previous is not None and c.base_volume
@@ -358,7 +352,7 @@ class KST:
     def update(self, c):
         values = [smooth.update(roc.update(c.close)) for roc, smooth in zip(self.roc, self.smooth)]
         kst = (
-            sum(w * v for w, v in enumerate(values, 1))
+            sum_products(range(1, len(values) + 1), values)
             if all(v is not None for v in values)
             else None
         )
@@ -370,19 +364,17 @@ class LinearWindow:
         self.rows, self.period, self.correlation = deque(maxlen=period), period, correlation
         self.center = D(period - 1) / 2
         self.x = [D(i) - self.center for i in range(period)]
-        self.variance = sum(x * x for x in self.x)
+        self.variance = sum_squares(self.x)
 
     def update(self, c):
         self.rows.append(c.close)
         if len(self.rows) != self.period:
             return scalar(None)
-        mean = sum(self.rows) / self.period
-        centered = [price - mean for price in self.rows]
-        numerator = sum(x * y for x, y in zip(self.x, centered))
+        mean, centered, numerator = linear_moments(self.rows, self.period, self.x)
         if not self.correlation:
-            return scalar(mean + numerator / self.variance * self.center)
-        denominator = (self.variance * sum(v * v for v in centered)).sqrt()
-        return scalar(max(D(-1), min(D(1), numerator / denominator)) if denominator else None)
+            return scalar(linear_projection(mean, numerator / self.variance, self.center))
+        denominator = correlation_denominator(self.variance, sum_squares(centered))
+        return scalar(bounded_correlation(numerator, denominator) if denominator else None)
 
 
 class Mass:

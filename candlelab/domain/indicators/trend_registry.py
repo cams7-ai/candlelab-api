@@ -12,7 +12,6 @@ from .trend_components import (
     SpecialKParameters,
     AlligatorParameters,
     DaysParameters,
-    PeriodicVWAPParameters,
     BBTrend,
     WoodiesCCI,
     Chandelier,
@@ -24,11 +23,7 @@ from .trend_components import (
 )
 from .session_components import (
     DailyADR,
-    TraditionalPivots,
-    DailyTWAP,
     DevelopingPivot,
-    WeightedPrice,
-    PeriodicVWAP,
 )
 
 
@@ -98,22 +93,6 @@ def register_trends(registry, spec):
             "ohlc",
             "FIRST_TR_WILDER_INITIAL_BULL_CLOSE_EXTREMES_STATE_RESET_ON_REVERSAL",
         ),
-        "ANCHORED_VWAP@1": (
-            "VWAP de preço típico — início do dataset",
-            Parameters,
-            lambda p: WeightedPrice(),
-            ("value",),
-            "hlc_base_volume",
-            "DATASET_START_CUMULATIVE_TYPICAL_PRICE_VOLUME_ZERO_VOLUME_NULL",
-        ),
-        "VWAP_PERIODIC@1": (
-            "VWAP periódico — origem no dataset",
-            PeriodicVWAPParameters,
-            lambda p: PeriodicVWAP(p.days),
-            ("value",),
-            "hlc_base_volume_time",
-            "DATASET_OPEN_ORIGIN_ELAPSED_DAYS_PERIOD_RESET",
-        ),
         "DAILY_ADR@1": (
             "Amplitude média de dias UTC anteriores completos",
             DaysParameters,
@@ -121,22 +100,6 @@ def register_trends(registry, spec):
             ("value",),
             "high_low_time",
             "PRIOR_COMPLETE_UTC_DAYS_ONLY_EXCLUDE_PARTIAL_FIRST_DAY",
-        ),
-        "PIVOTS_STANDARD@1": (
-            "Pivôs tradicionais UTC — P/R1/S1",
-            Parameters,
-            lambda p: TraditionalPivots(),
-            ("pivot", "r1", "s1"),
-            "ohlc_time",
-            "PREVIOUS_COMPLETE_UTC_DAY_HLC_LEVELS_NO_CURRENT_DAY_LOOKAHEAD",
-        ),
-        "DAILY_TWAP@1": (
-            "TWAP diário UTC — média de OHLC4 observado",
-            Parameters,
-            lambda p: DailyTWAP(),
-            ("value",),
-            "ohlc_time",
-            "CURRENT_UTC_DAY_OBSERVED_BARS_OHLC4_MEAN",
         ),
         "DEVELOPING_PIVOT@1": (
             "Pivô diário em formação — projeção observada",

@@ -1,6 +1,7 @@
 """Population statistics for causal Decimal windows."""
 
 from .extended import Rolling
+from .kernels import population_deviation
 
 
 class PopulationDeviation:
@@ -11,5 +12,4 @@ class PopulationDeviation:
         mean = self.mean.update(value)
         if mean is None:
             return None
-        variance = sum((v - mean) ** 2 for v in self.mean.values) / self.period
-        return variance.sqrt()
+        return population_deviation(self.mean.values, mean, self.period)

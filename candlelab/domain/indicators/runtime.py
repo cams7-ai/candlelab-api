@@ -4,7 +4,6 @@ A node is identified by a versioned ID and validated parameters. Identical reque
 in one graph update once per candle. No state is shared between runs or datasets.
 """
 
-from collections import deque
 from collections.abc import Callable
 from dataclasses import dataclass
 from decimal import Decimal, localcontext
@@ -17,7 +16,8 @@ from candlelab.domain.candles import Candle
 from candlelab.domain.errors import invalid
 from candlelab.domain.numbers import INDICATOR_CONTEXT
 from candlelab.domain.strategy_types import Parameters, Window
-from . import Bands, MACD, MovingAverage, RSI, Volatility
+from . import Bands, MovingAverage, RSI, Volatility
+from .kernels import PriceChannel, RollingWindow, RateOfChange
 
 
 class WindowParameters(Parameters):
@@ -65,38 +65,21 @@ class TupleNode:
 class PriorWindow:
     def __init__(self, period, operation):
         self.period, self.operation = period, operation
-        self.history = deque(maxlen=period)
+        if operation == "volume":
+            self.volume = RollingWindow(period, skip_missing=False)
+        elif operation == "roc":
+            self.roc = RateOfChange(period, append_before=False)
+        else:
+            self.channel = PriceChannel(period, include_current=False)
 
     def update(self, candle):
-        result = {"value": None}
-        if self.operation == "channel":
-            result = {"lower": None, "upper": None}
-        if len(self.history) == self.period:
-            if self.operation == "roc":
-                result = {"value": (candle.close / self.history[0].close - 1) * 100}
-            elif self.operation == "volume":
-                result = {"value": sum(c.base_volume for c in self.history) / self.period}
-            else:
-                result = {
-                    "lower": min(c.low for c in self.history),
-                    "upper": max(c.high for c in self.history),
-                }
-        self.history.append(candle)
-        return result
-
-
-class DailyVWAP:
-    def __init__(self):
-        self.day = None
-        self.total = self.volume = Decimal(0)
-
-    def update(self, candle):
-        day = candle.open_time_ms // 86400000
-        if day != self.day:
-            self.day, self.total, self.volume = day, Decimal(0), Decimal(0)
-        self.total += (candle.high + candle.low + candle.close) / 3 * candle.base_volume
-        self.volume += candle.base_volume
-        return {"value": self.total / self.volume if self.volume else None}
+        if self.operation == "volume":
+            return {"value": self.volume.update(candle.base_volume, include_current=False)}
+        if self.operation != "roc":
+            ready = self.channel.high.full
+            result = self.channel.update(candle)
+            return result if ready or self.operation == "channel" else {"value": None}
+        return {"value": self.roc.update(candle.close)}
 
 
 class IndicatorNode(Protocol):
@@ -124,14 +107,6 @@ REGISTRY = {
         "close",
         "SMA_WINDOW",
     ),
-    "EMA@1": IndicatorSpec(
-        "Média exponencial",
-        WindowParameters,
-        lambda p: ScalarNode(MovingAverage(p.period, True)),
-        ("value",),
-        "close",
-        "SMA_SEEDED_EMA",
-    ),
     "RSI@1": IndicatorSpec(
         "RSI Wilder",
         RSIParameters,
@@ -156,14 +131,6 @@ REGISTRY = {
         "ohlc",
         "SKIP_FIRST_TR_DM_WILDER",
     ),
-    "MACD@1": IndicatorSpec(
-        "MACD 12/26/9",
-        Parameters,
-        lambda p: TupleNode(MACD(), ("macd", "signal")),
-        ("macd", "signal"),
-        "close",
-        "SMA_SEEDED_EMAS",
-    ),
     "ROC@1": IndicatorSpec(
         "Retorno percentual",
         ROCParameters,
@@ -171,14 +138,6 @@ REGISTRY = {
         ("value",),
         "close",
         "PRIOR_CLOSE_WINDOW",
-    ),
-    "DONCHIAN@1": IndicatorSpec(
-        "Canal de extremos anteriores",
-        WindowParameters,
-        lambda p: PriorWindow(p.period, "channel"),
-        ("lower", "upper"),
-        "high_low",
-        "EXCLUDE_CURRENT_CANDLE",
     ),
     "VOLUME_MEAN@1": IndicatorSpec(
         "Média de volume anterior",
@@ -188,19 +147,17 @@ REGISTRY = {
         "base_volume",
         "EXCLUDE_CURRENT_CANDLE",
     ),
-    "VWAP@1": IndicatorSpec(
-        "VWAP diário UTC",
-        VWAPParameters,
-        lambda p: DailyVWAP(),
-        ("value",),
-        "hlc3_base_volume",
-        "RESET_UTC_DAY",
-    ),
 }
 
 
 def resolve_indicator(indicator_id, parameters=None):
     spec = REGISTRY.get(indicator_id)
+    if spec is None:
+        from .aliases import ALIASES, alias_spec
+
+        alias = ALIASES.get(indicator_id)
+        if alias is not None:
+            spec = alias_spec(alias, REGISTRY[alias.target], IndicatorSpec)
     if spec is None:
         raise invalid("indicator_id", "Indicador/versão desconhecido.")
     try:
@@ -223,6 +180,20 @@ def indicator_catalog():
         )
         for key, spec in REGISTRY.items()
     ]
+
+
+def indicator_definition(indicator_id):
+    spec, _ = resolve_indicator(indicator_id)
+    return dict(
+        id=indicator_id,
+        name=spec.name,
+        parameters_schema=spec.parameters.model_json_schema(),
+        defaults=spec.parameters().model_dump(),
+        outputs=list(spec.outputs),
+        source=spec.source,
+        initialization=spec.initialization,
+        **({"required_interval": spec.required_interval} if spec.required_interval else {}),
+    )
 
 
 class IndicatorGraph:
@@ -360,11 +331,6 @@ register_external(REGISTRY, IndicatorSpec)
 register_lunar(REGISTRY, IndicatorSpec)
 
 
-from .full_ratings import register_full_ratings  # noqa: E402
-
-register_full_ratings(REGISTRY, IndicatorSpec)
-
-
 from .calendar_variants import register_calendar_variants  # noqa: E402
 
 register_calendar_variants(REGISTRY, IndicatorSpec)
@@ -372,3 +338,8 @@ register_calendar_variants(REGISTRY, IndicatorSpec)
 from .ratings_timeframes import register_timeframe_ratings  # noqa: E402
 
 register_timeframe_ratings(REGISTRY, IndicatorSpec)
+
+
+from .configurable_variants import register_configurable_variants  # noqa: E402
+
+register_configurable_variants(REGISTRY, IndicatorSpec)

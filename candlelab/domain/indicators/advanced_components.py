@@ -1,5 +1,7 @@
 """Additional causal momentum, rank and adaptive price components."""
 
+from .kernels import candle_source
+
 from collections import deque
 from decimal import Decimal as D
 from pydantic import Field, model_validator
@@ -11,6 +13,15 @@ from .market_components import OscillatorParameters
 from .oscillator_components import AtLeastTwo, SeriesRSI, TrueStrength, StrengthParameters
 from .report_components import ContiguousWilder
 from .statistics import PopulationDeviation
+from .kernels import (
+    MACDKernel,
+    center_values,
+    sum_squares,
+    sum_products,
+    correlation_denominator,
+    bounded_correlation,
+    stochastic_percentage,
+)
 
 
 class StochRSIParameters(Parameters):
@@ -96,7 +107,11 @@ class StochRSI:
     def update(self, c):
         rsi = self.rsi.update(c.close)
         high, low = self.high.update(rsi), self.low.update(rsi)
-        raw = 100 * (rsi - low) / (high - low) if high is not None and high != low else None
+        raw = (
+            stochastic_percentage(rsi, low, high - low)
+            if high is not None and high != low
+            else None
+        )
         k = self.k.update(raw)
         return dict(k=k, d=self.d.update(k))
 
@@ -123,7 +138,7 @@ class RankCorrelation:
     def __init__(self, period):
         self.period, self.rows = period, deque(maxlen=period)
         self.time = [D(i) - D(period - 1) / 2 for i in range(period)]
-        self.time_variance = sum(t * t for t in self.time)
+        self.time_variance = sum_squares(self.time)
 
     def update(self, c):
         self.rows.append(c.close)
@@ -140,13 +155,12 @@ class RankCorrelation:
             for j in range(start, end):
                 ranks[ordered[j][0]] = rank
             start = end
-        centered = [r - D(self.period + 1) / 2 for r in ranks]
-        denominator = (sum(r * r for r in centered) * self.time_variance).sqrt()
+        centered = center_values(ranks, D(self.period + 1) / 2)
+        denominator = correlation_denominator(sum_squares(centered), self.time_variance)
         if not denominator:
             return None
-        return max(
-            D(-100),
-            min(D(100), 100 * sum(r * t for r, t in zip(centered, self.time)) / denominator),
+        return bounded_correlation(
+            sum_products(centered, self.time), denominator, scale=100, limit=100
         )
 
 
@@ -168,7 +182,7 @@ class RCIRibbon:
 
 class Klinger:
     def __init__(self, p):
-        self.fast, self.slow, self.signal = FirstEMA(p.fast), FirstEMA(p.slow), FirstEMA(p.signal)
+        self.oscillator = MACDKernel(p.fast, p.slow, p.signal, first_close=True)
         self.previous_sum, self.previous_range, self.trend, self.cumulative = None, None, -1, D(0)
 
     def update(self, c):
@@ -190,8 +204,8 @@ class Klinger:
             * 100
         )
         self.previous_sum, self.previous_range, self.trend = total, dm, trend
-        value = self.fast.update(force) - self.slow.update(force)
-        return dict(value=value, signal=self.signal.update(value))
+        value, signal = self.oscillator.update_pair(force)
+        return dict(value=value, signal=signal)
 
 
 class StochasticMomentum:
@@ -238,7 +252,7 @@ class Symmetric4:
     def update(self, value):
         self.rows.append(value)
         return (
-            sum(v * w for v, w in zip(self.rows, (1, 2, 2, 1))) / 6
+            sum_products(self.rows, (1, 2, 2, 1)) / 6
             if len(self.rows) == 4 and all(v is not None for v in self.rows)
             else None
         )
@@ -290,7 +304,7 @@ class MedianBands:
         )
 
     def update(self, c):
-        self.rows.append((c.high + c.low) / 2)
+        self.rows.append(candle_source(c, "hl2"))
         atr = self.atr.update(c)["value"]
         median = None
         if len(self.rows) == self.rows.maxlen:

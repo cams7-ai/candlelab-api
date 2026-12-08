@@ -14,6 +14,7 @@ from redis import Redis
 from candlelab.api import create_app
 from candlelab.application.service import Service
 from candlelab.config import Settings
+from candlelab.domain.indicator_normalization import normalize_request, restore_request
 from candlelab.infrastructure.binance import BinanceClient
 from candlelab.infrastructure.store import MongoStore, now
 from candlelab.worker import Worker
@@ -228,7 +229,9 @@ def test_independent_analysis_persists_without_financial_series(real_store, rows
         final = reopened.run(run["id"])
         assert final["kind"] == "analysis" and final["status"] == "completed"
         assert final["summary"] is None
-        assert final["parameters"] == {"indicators_json": request.model_dump_json()}
+        canonical, _ = normalize_request(request)
+        assert final["parameters"] == {"indicators_json": canonical.model_dump_json()}
+        assert restore_request(canonical, final["indicator_normalization"]) == request
         assert final["series_metadata"] == run["series_metadata"]
         assert set(final["series_metadata"]) == {
             "short__value",
@@ -298,7 +301,9 @@ def test_context_analysis_reopens_real_persisted_values(real_store, rows):
             and final["kind"] == "analysis"
             and final["summary"] is None
         )
-        assert final["parameters"] == dict(indicators_json=request.model_dump_json())
+        canonical, _ = normalize_request(request)
+        assert final["parameters"] == dict(indicators_json=canonical.model_dump_json())
+        assert restore_request(canonical, final["indicator_normalization"]) == request
         points = [
             doc["point"]
             for doc in reopened.db.series.find(dict(run_id=run["id"], kind="indicators")).sort(

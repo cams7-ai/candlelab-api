@@ -524,6 +524,7 @@ class MongoStore:
         combination_snapshot=None,
         series_metadata=None,
         kind="backtest",
+        indicator_normalization=None,
     ):
         session = self.session(session_id)
         dataset = self.dataset(session["dataset_id"])
@@ -563,6 +564,8 @@ class MongoStore:
             "policy": policy,
             "created_at": now().isoformat(),
         }
+        if indicator_normalization is not None:
+            doc["indicator_normalization"] = indicator_normalization
         if key is not None:
             doc["idempotency_key"] = key
         try:
@@ -590,6 +593,26 @@ class MongoStore:
     @staticmethod
     def _idempotent(existing, request_hash):
         if existing["request_hash"] != request_hash:
+            # Old completed runs retain their original hashes and snapshots.
+            # Accept an equivalent canonical request without rewriting history.
+            if (
+                existing.get("kind") == "analysis"
+                and existing.get("strategy_id") == "INDICATOR_ANALYSIS@1"
+            ):
+                from candlelab.domain.indicator_normalization import normalize_parameters
+
+                original = {
+                    "strategy_id": existing["strategy_id"],
+                    "parameters": existing["parameters"],
+                }
+                if digest(original) == existing["request_hash"]:
+                    try:
+                        parameters, _ = normalize_parameters(existing["parameters"])
+                        canonical = dict(original, parameters=parameters)
+                        if digest(canonical) == request_hash:
+                            return clean(existing)
+                    except (ValueError, KeyError, TypeError, AppError):
+                        pass
             raise AppError(
                 "IDEMPOTENCY_CONFLICT",
                 "Chave de idempotência usada com outros parâmetros.",

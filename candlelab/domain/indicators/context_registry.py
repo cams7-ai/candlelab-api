@@ -3,13 +3,11 @@
 from .factories import decimal_factory
 from .context_components import (
     CrossParameters,
-    RibbonParameters,
     RegressionParameters,
     FractalParameters,
     RelativeTimeParameters,
     SessionParameters,
     AverageCross,
-    AverageRibbon,
     RegressionChannel,
     WilliamsFractal,
     RelativeVolumeTime,
@@ -26,14 +24,6 @@ def register_context(registry, spec):
             ("fast", "slow", "crossing"),
             "close",
             "FULL_SMA_WINDOWS_CROSS_PREVIOUS_VALID_DIFFERENCE_INCLUDES_EQUALITY",
-        ),
-        "MA_RIBBON@1": (
-            "Faixa de quatro SMAs",
-            RibbonParameters,
-            AverageRibbon,
-            ("short", "medium", "long", "longest"),
-            "close",
-            "FOUR_INDEPENDENT_FULL_SMA_WINDOWS",
         ),
         "ROLLING_REGRESSION_CHANNEL@1": (
             "Canal OLS móvel — ponto final causal",

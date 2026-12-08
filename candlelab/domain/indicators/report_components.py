@@ -8,31 +8,18 @@ from pydantic import model_validator
 from candlelab.domain.strategy_types import Parameters, Window
 from .extended import Channel, FirstEMA, Hull, VolumeWeighted, TrueRange
 from .smoothing import MovingAverage, Wilder
+from .kernels import WilderKernel, directional_movements, directional_index
 
 
 class DMIPeriod(Parameters):
     period: Window = 14
 
 
-class ContiguousWilder:
+class ContiguousWilder(WilderKernel):
     """Undefined inputs reset the seed; require a full contiguous valid window."""
 
     def __init__(self, period):
-        self.period, self.value = period, None
-        self.seed = deque(maxlen=period)
-
-    def update(self, value):
-        if value is None:
-            self.value = None
-            self.seed.clear()
-            return None
-        if self.value is None:
-            self.seed.append(value)
-            if len(self.seed) == self.period:
-                self.value = sum(self.seed) / self.period
-        else:
-            self.value = (self.value * (self.period - 1) + value) / self.period
-        return self.value
+        super().__init__(period, reset_missing=True)
 
 
 class DMI:
@@ -42,15 +29,14 @@ class DMI:
         self.previous = None
 
     def update(self, c):
-        up = c.high - self.previous.high if self.previous else D(0)
-        down = self.previous.low - c.low if self.previous else D(0)
+        up, down = directional_movements(c, self.previous)
         self.previous = c
         atr = self.atr.update(c)["value"]
-        plus = self.plus.update(up if up > 0 and up > down else D(0))
-        minus = self.minus.update(down if down > 0 and down > up else D(0))
+        plus = self.plus.update(up)
+        minus = self.minus.update(down)
         pdi = 100 * plus / atr if atr else None
         mdi = 100 * minus / atr if atr else None
-        dx = 100 * abs(plus - minus) / (plus + minus) if plus is not None and plus + minus else None
+        dx = directional_index(plus, minus, require_ready=True)
         return dict(plus_di=pdi, minus_di=mdi, adx=self.adx.update(dx), atr=atr)
 
 
@@ -136,9 +122,6 @@ class TechnicalRating:
 
 
 def register_report_components(registry, spec):
-    votes = tuple(
-        f"{kind}{p}_vote" for p in (10, 20, 30, 50, 100, 200) for kind in ("sma", "ema")
-    ) + ("hma9_vote", "vwma20_vote", "ichimoku_vote")
     registry.update(
         {
             "DMI@1": spec(
@@ -156,14 +139,6 @@ def register_report_components(registry, spec):
                 ("conversion", "base", "span_a", "span_b"),
                 "high_low",
                 "CURRENT_ROLLING_MIDPOINTS_NO_VISUAL_SHIFT",
-            ),
-            "TECHNICAL_RATINGS_MA@1": spec(
-                "Technical Ratings — grupo MAs de 15 componentes",
-                Parameters,
-                lambda p: TechnicalRating(),
-                ("rating", *votes),
-                "ohlcv",
-                "TWELVE_SMA_EMA_HMA9_VWMA20_ICHIMOKU_UNSHIFTED",
             ),
         }
     )

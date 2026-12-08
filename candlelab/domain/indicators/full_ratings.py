@@ -42,11 +42,18 @@ def vote(buy, sell):
 
 
 class FullRatings:
-    def __init__(self, p):
+    def __init__(self, p, *, ma_only=False):
         from .runtime import IndicatorGraph
 
+        self.ma_only = ma_only
         self.group = p.group
-        self.mas = TechnicalRating(cloud_displacement=26)
+        self.mas = TechnicalRating(
+            cloud_displacement=0
+            if getattr(p, "ma_rules", "confirmed_cloud") == "unshifted_cloud"
+            else 26
+        )
+        if ma_only:
+            return
         self.graph = IndicatorGraph()
         self.ema = FirstEMA(50)
         definitions = {
@@ -56,7 +63,7 @@ class FullRatings:
             "adx": ("DMI@1", {}),
             "ao": ("AWESOME_OSCILLATOR@1", {}),
             "momentum": ("MOMENTUM@1", {"period": 10}),
-            "macd": ("MACD@2", {}),
+            "macd": ("MACD@3", {"initialization": "first_close"}),
             "stoch_rsi": ("STOCH_RSI@1", {}),
             "williams": ("WILLIAMS_R@1", {}),
             "bull_bear": ("BULL_BEAR_POWER@1", {}),
@@ -66,6 +73,8 @@ class FullRatings:
         self.history = deque(maxlen=2)
 
     def update(self, c):
+        if self.ma_only:
+            return self.mas.update(c)
         ma = self.mas.update(c)
         current = {name: read(c) for name, read in self.readers.items()}
         trend = self.ema.update(c.close)
@@ -159,21 +168,8 @@ class FullRatings:
         )
 
 
-def register_full_ratings(registry, spec):
-    from .factories import decimal_factory
-
-    registry["TECHNICAL_RATINGS@2"] = spec(
-        "Technical Ratings — 15 médias e 11 osciladores",
-        RatingsParameters,
-        decimal_factory(FullRatings),
-        OUTPUTS,
-        "ohlcv",
-        "PUBLISHED_26_VOTES_GROUP_MEANS_ALL_EQUAL_GROUP_WEIGHT_EMA50_TREND_ICHIMOKU_CLOUD_SHIFT_26_FULL_WARMUP_NO_BACKFILL",
-    )
-
-
 def full_ratings_presentation(indicator_id, output, key):
-    if indicator_id != "TECHNICAL_RATINGS@2":
+    if indicator_id not in {"TECHNICAL_RATINGS@2", "TECHNICAL_RATINGS@3"}:
         return None
     from candlelab.domain.series import SeriesDescriptor
 

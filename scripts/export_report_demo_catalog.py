@@ -7,7 +7,8 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from candlelab.domain.indicators.runtime import indicator_catalog  # noqa: E402
+from candlelab.domain.indicators.runtime import indicator_catalog, indicator_definition  # noqa: E402
+from candlelab.domain.indicators.aliases import ALIASES  # noqa: E402
 from candlelab.domain.report_strategies import SPECS, report_series  # noqa: E402
 from candlelab.domain.report_stop_strategies import SPECS as STOP_SPECS, stop_series  # noqa: E402
 from candlelab.domain.report_final_strategies import SPECS as FINAL_SPECS, final_series  # noqa: E402
@@ -44,6 +45,10 @@ def snapshot():
         )
         + ";\n\nexport const indicatorCatalog = "
         + render(indicator_catalog())
+        + ";\n\nexport const indicatorCompatibilityDefinitions = "
+        + render([indicator_definition(key) for key in ALIASES])
+        + ";\n\nexport const indicatorAliases = "
+        + render({key: value.target for key, value in ALIASES.items()})
         + ";\n"
     )
 

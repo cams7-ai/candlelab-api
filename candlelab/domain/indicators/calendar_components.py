@@ -1,5 +1,7 @@
 """Calendar statistics available only after the final candle of a complete UTC month."""
 
+from .kernels import percentage_change
+
 from calendar import monthrange
 from datetime import datetime, timezone
 from decimal import Decimal as D
@@ -44,7 +46,7 @@ class UTCMonthReturn:
             self.complete = False
         self.previous, self.step = c.open_time_ms, step
         if self.complete and c.close_time_ms + 1 == end:
-            return dt.month, start, (c.close / self.open - 1) * 100
+            return dt.month, start, percentage_change(c.close, self.open, factor_first=False)
         return None
 
 

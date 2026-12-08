@@ -1,5 +1,7 @@
 """Causal Decimal indicators for the report expansion; no transport or portfolio state."""
 
+from .kernels import candle_source
+
 from collections import deque
 from decimal import Decimal as D
 from math import isqrt
@@ -9,7 +11,9 @@ from pydantic import Field, model_validator
 
 from candlelab.domain.strategy_types import Parameters, Window
 from candlelab.domain.numbers import wire
+from .kernels import stochastic_percentage, sum_products
 from .smoothing import Wilder
+from .kernels import SmoothingKernel, RollingWindow, MACDKernel, PriceChannel, true_range
 
 PositiveDecimal = Annotated[str, Field(pattern=r"^[0-9]+(?:\.[0-9]+)?$", max_length=40)]
 
@@ -22,39 +26,13 @@ class ATRPeriod(Period):
     period: Window = 14
 
 
-class FirstEMA:
+class FirstEMA(SmoothingKernel):
     def __init__(self, period):
-        self.alpha, self.value = D(2) / (period + 1), None
-
-    def update(self, value):
-        if value is None:
-            return None
-        self.value = (
-            value if self.value is None else self.alpha * value + (1 - self.alpha) * self.value
-        )
-        return self.value
+        super().__init__(period, True, first_close=True)
 
 
-class Rolling:
-    def __init__(self, period, operation="mean"):
-        self.period, self.operation = period, operation
-        self.values = deque(maxlen=period)
-
-    def update(self, value):
-        self.values.append(value)
-        if len(self.values) < self.period or any(v is None for v in self.values):
-            return None
-        if self.operation == "max":
-            return max(self.values)
-        if self.operation == "min":
-            return min(self.values)
-        if self.operation == "sum":
-            return sum(self.values)
-        if self.operation == "wma":
-            return sum((i + 1) * v for i, v in enumerate(self.values)) / (
-                self.period * (self.period + 1) // 2
-            )
-        return sum(self.values) / self.period
+class Rolling(RollingWindow):
+    """Window reductions retaining the historical public constructor."""
 
 
 class CloseAverage:
@@ -87,7 +65,7 @@ class VolumeWeighted:
         self.rows.append((c.close, c.base_volume))
         volume = sum(v for _, v in self.rows)
         return {
-            "value": sum(p * v for p, v in self.rows) / volume
+            "value": sum_products((p for p, _ in self.rows), (v for _, v in self.rows)) / volume
             if len(self.rows) == self.period and volume
             else None
         }
@@ -99,11 +77,7 @@ class TrueRange:
         self.average = Wilder(period)
 
     def update(self, c):
-        tr = (
-            c.high - c.low
-            if self.previous is None
-            else max(c.high - c.low, abs(c.high - self.previous), abs(c.low - self.previous))
-        )
+        tr = c.high - c.low if self.previous is None else true_range(c.high, c.low, self.previous)
         self.previous = c.close
         return {"value": self.average.update(tr)}
 
@@ -120,14 +94,12 @@ class MACDParameters(Parameters):
         return self
 
 
-class FirstMACD:
+class FirstMACD(MACDKernel):
     def __init__(self, p):
-        self.fast, self.slow, self.signal = FirstEMA(p.fast), FirstEMA(p.slow), FirstEMA(p.signal)
+        super().__init__(p.fast, p.slow, p.signal, first_close=True)
 
     def update(self, c):
-        macd = self.fast.update(c.close) - self.slow.update(c.close)
-        signal = self.signal.update(macd)
-        return {"macd": macd, "signal": signal, "histogram": macd - signal}
+        return self.update_values(c.close)
 
 
 class CCI:
@@ -135,7 +107,7 @@ class CCI:
         self.rows, self.period = deque(maxlen=period), period
 
     def update(self, c):
-        value = (c.high + c.low + c.close) / 3
+        value = candle_source(c, "hlc3")
         self.rows.append(value)
         if len(self.rows) < self.period:
             return {"value": None}
@@ -144,12 +116,8 @@ class CCI:
         return {"value": (value - mean) / (D("0.015") * deviation) if deviation else None}
 
 
-class Channel:
-    def __init__(self, period):
-        self.high, self.low = Rolling(period, "max"), Rolling(period, "min")
-
-    def update(self, c):
-        return {"upper": self.high.update(c.high), "lower": self.low.update(c.low)}
+class Channel(PriceChannel):
+    """Channel including the current candle."""
 
 
 class StochasticParameters(Parameters):
@@ -165,7 +133,7 @@ class Stochastic:
     def update(self, c):
         ch = self.channel.update(c)
         span = None if ch["upper"] is None else ch["upper"] - ch["lower"]
-        raw = 100 * (c.close - ch["lower"]) / span if span else None
+        raw = stochastic_percentage(c.close, ch["lower"], span) if span else None
         k = self.k.update(raw)
         return {"raw": raw, "k": k, "d": self.d.update(k)}
 
@@ -224,8 +192,8 @@ class Supertrend:
             self.previous = c.close
             return dict(value=None, state=None, upper=None, lower=None, atr=None)
         upper, lower = (
-            (c.high + c.low) / 2 + self.factor * atr,
-            (c.high + c.low) / 2 - self.factor * atr,
+            candle_source(c, "hl2") + self.factor * atr,
+            candle_source(c, "hl2") - self.factor * atr,
         )
         if self.state is None:
             self.state = -1
@@ -365,14 +333,6 @@ def register_extended(registry, spec):
             "ohlc",
             "FIRST_TR_HIGH_LOW_SMA",
         ),
-        "EMA@2": (
-            "EMA — semente no primeiro fechamento",
-            Period,
-            lambda p: CloseAverage(FirstEMA(p.period)),
-            ("value",),
-            "close",
-            "FIRST_VALUE_EMA",
-        ),
         "ATR@2": (
             "ATR Wilder — primeiro TR incluído",
             ATRPeriod,
@@ -380,14 +340,6 @@ def register_extended(registry, spec):
             ("value",),
             "ohlc",
             "FIRST_TR_HIGH_LOW_WILDER",
-        ),
-        "MACD@2": (
-            "MACD — EMAs com primeira observação",
-            MACDParameters,
-            FirstMACD,
-            ("macd", "signal", "histogram"),
-            "close",
-            "FIRST_VALUE_EMAS",
         ),
         "WMA@1": (
             "Média ponderada linear",
@@ -420,14 +372,6 @@ def register_extended(registry, spec):
             ("value",),
             "hlc3",
             "MEAN_ABSOLUTE_DEVIATION_ZERO_NULL",
-        ),
-        "DONCHIAN@2": (
-            "Canal de extremos — candle atual incluído",
-            Period,
-            lambda p: Channel(p.period),
-            ("upper", "lower"),
-            "high_low",
-            "INCLUDE_CURRENT_CANDLE",
         ),
         "STOCHASTIC@1": (
             "Estocástico lento",

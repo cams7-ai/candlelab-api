@@ -1,5 +1,9 @@
 """Report volume, momentum and moving-average nodes, reusable without trading rules."""
 
+from .kernels import percentage_change
+
+from .kernels import candle_source
+
 from collections import deque
 from decimal import Decimal as D
 from pydantic import Field, model_validator
@@ -9,6 +13,7 @@ from candlelab.domain.numbers import decimal_input, wire
 from . import Bands
 from .extended import Period, PositiveDecimal, FirstEMA, Rolling, Channel
 from .smoothing import Wilder
+from .kernels import EMADifference, sum_products
 
 
 class Period14(Period):
@@ -136,7 +141,7 @@ class Accumulation:
         elif self.kind == "PERFORMANCE":
             if previous is None:
                 self.total = c.close
-            return value(100 * (c.close / self.total - 1))
+            return value(percentage_change(c.close, self.total, factor_first=True))
         else:
             return value(signed)
         return value(self.total)
@@ -162,11 +167,12 @@ class VolumeIndex:
 
 class Chaikin:
     def __init__(self, p):
-        self.adl, self.fast, self.slow = Accumulation("ADL"), FirstEMA(p.fast), FirstEMA(p.slow)
+        self.adl = Accumulation("ADL")
+        self.oscillator = EMADifference(p.fast, p.slow, first_close=True)
 
     def update(self, c):
         total = self.adl.update(c)["value"]
-        return value(self.fast.update(total) - self.slow.update(total))
+        return value(self.oscillator.update(total))
 
 
 class MoneyFlow:
@@ -176,7 +182,7 @@ class MoneyFlow:
 
     def update(self, c):
         if self.mfi:
-            typical = (c.high + c.low + c.close) / 3
+            typical = candle_source(c, "hlc3")
             up = (
                 typical * c.base_volume
                 if self.previous is not None and typical > self.previous
@@ -254,7 +260,10 @@ class Awesome:
         self.fast, self.slow = Rolling(p.fast), Rolling(p.slow)
 
     def update(self, c):
-        short, long = self.fast.update((c.high + c.low) / 2), self.slow.update((c.high + c.low) / 2)
+        short, long = (
+            self.fast.update(candle_source(c, "hl2")),
+            self.slow.update(candle_source(c, "hl2")),
+        )
         return value(short - long if long is not None else None)
 
 
@@ -412,7 +421,11 @@ class Trix:
         current = c.close
         for node in self.nodes:
             current = node.update(current)
-        trix = 100 * (current / self.previous - 1) if self.previous is not None else None
+        trix = (
+            percentage_change(current, self.previous, factor_first=True)
+            if self.previous is not None
+            else None
+        )
         self.previous = current
         return dict(value=trix, signal=self.signal.update(trix))
 
@@ -429,9 +442,7 @@ class Alma:
     def update(self, c):
         self.rows.append(c.close)
         return value(
-            sum(p * w for p, w in zip(self.rows, self.weights))
-            if len(self.rows) == self.rows.maxlen
-            else None
+            sum_products(self.rows, self.weights) if len(self.rows) == self.rows.maxlen else None
         )
 
 

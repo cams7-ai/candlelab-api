@@ -140,7 +140,9 @@ def bands(p):
 
 def channel(p):
     return one(
-        "DONCHIAN@2", {"period": p.lookback}, {"channel_upper": "upper", "channel_lower": "lower"}
+        "DONCHIAN@3",
+        {"period": p.lookback, "window": "including_current"},
+        {"channel_upper": "upper", "channel_lower": "lower"},
     )
 
 

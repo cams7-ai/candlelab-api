@@ -1,5 +1,7 @@
 """Close-confirmed divergence, reversal and prior UTC-block pivot references."""
 
+from .kernels import candle_source
+
 from collections import deque
 from decimal import Decimal as D
 from typing import Annotated
@@ -217,7 +219,7 @@ class PriorBlock:
         block = c.open_time_ms // self.span
         changed = block != self.block
         if changed:
-            self.pivot = (self.high + self.low + self.close) / 3 if self.complete() else None
+            self.pivot = candle_source(self, "hlc3") if self.complete() else None
             self.block, self.first, self.count = block, c.open_time_ms, 0
             self.high, self.low = c.high, c.low
         self.high, self.low, self.close = max(self.high, c.high), min(self.low, c.low), c.close

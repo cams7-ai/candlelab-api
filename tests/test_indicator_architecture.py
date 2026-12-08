@@ -91,8 +91,11 @@ def test_every_published_value_has_explicit_metadata(strategy_id):
 
 def test_catalog_and_unknown_indicator_validation():
     items = indicator_catalog()
-    assert len(items) == 137
-    assert {i["initialization"] for i in items} >= {"SMA_SEEDED_EMA", "RESET_UTC_DAY"}
+    assert len(items) == 126
+    assert {i["initialization"] for i in items} >= {
+        "EXPLICIT_FIRST_CLOSE_OR_SMA_SEED",
+        "EXPLICIT_INCLUDE_OR_EXCLUDE_CURRENT_CANDLE",
+    }
     graph = IndicatorGraph()
     c = candles([10])[0]
     with pytest.raises(AppError):
@@ -122,7 +125,7 @@ def test_indicator_catalog_http_and_run_snapshot(client, rows):
 
     response = client.get("/api/v1/indicators")
     assert response.status_code == 200
-    assert response.json()["contract_version"] == "INDICATORS@1"
+    assert response.json()["contract_version"] == "INDICATORS@2"
     dataset = upload(client, rows).json()
     sess = session(client, dataset["id"]).json()
     created = client.post(

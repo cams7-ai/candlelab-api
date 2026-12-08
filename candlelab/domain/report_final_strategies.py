@@ -227,8 +227,8 @@ SPECS = {
                 {"adx": "adx", "plus_di": "plus_di", "minus_di": "minus_di"},
             ),
             Feature(
-                "DONCHIAN@2",
-                {"period": p.lookback},
+                "DONCHIAN@3",
+                {"period": p.lookback, "window": "including_current"},
                 {"range_upper": "upper", "range_lower": "lower"},
             ),
         ),
@@ -260,7 +260,11 @@ SPECS["TV_TECHNICAL_RATINGS@2"] = replace(
     name="Technical Ratings — grupo completo de 26 componentes",
     parameters=FullRatingParameters,
     features=lambda p: (
-        Feature("TECHNICAL_RATINGS@2", {"group": p.group}, {"rating": "rating"}),
+        Feature(
+            "TECHNICAL_RATINGS@3",
+            {"group": p.group, "ma_rules": "confirmed_cloud"},
+            {"rating": "rating"},
+        ),
         Feature("ATR@2", {"period": p.atr_period}, {"atr": "value"}),
     ),
     rules="Rating de 15 médias e 11 osciladores, com seleção de grupo; mantém custos e proteções explícitas. Versão histórica @1 preservada.",

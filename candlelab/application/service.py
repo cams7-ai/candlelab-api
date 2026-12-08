@@ -47,6 +47,11 @@ class Service:
 
         window = resolve_analysis_window(self.store, session_id, dataset, request)
         request, source_snapshots = prepare_analysis(self.store, dataset, request, window)
+        from candlelab.domain.indicator_normalization import normalize_request
+
+        request, normalization = normalize_request(request)
+        if normalization is not None:
+            normalization["scope"] = "canonical_write"
         policy = analysis_policy(
             request,
             self.settings.instrument(dataset["symbol"], dataset["interval"]),
@@ -64,6 +69,7 @@ class Service:
             policy,
             series_metadata=analysis_metadata(request),
             kind="analysis",
+            indicator_normalization=normalization,
         )
 
     def run(self, session_id, request, key, *, liquidate=False):
