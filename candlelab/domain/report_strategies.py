@@ -4,6 +4,13 @@ Versioned separately from historical tutorial recipes. Their signals use causal
 report calculations; the existing next-open engine keeps its financial policy.
 """
 
+from candlelab.domain.strategy_rules import (
+    over as over,
+    under as under,
+    feature_values,
+    rsi_signals,
+    consecutive_signals,
+)
 from dataclasses import dataclass
 from decimal import Decimal as D, localcontext
 
@@ -103,14 +110,6 @@ class Feature:
     fields: dict[str, str]
 
 
-def over(a, b, old_a, old_b):
-    return all(v is not None for v in (a, b, old_a, old_b)) and old_a <= old_b and a > b
-
-
-def under(a, b, old_a, old_b):
-    return all(v is not None for v in (a, b, old_a, old_b)) and old_a >= old_b and a < b
-
-
 def cross_rule(a, b):
     def evaluate(s, c, values, previous):
         left = c.close if a == "close" else values[a]
@@ -152,18 +151,15 @@ def outside(s, c, v, old):
 
 def consecutive(s, c, v, old):
     p = s.previous_candle
-    s.up_count = s.up_count + 1 if p and c.close > p.close else 0
-    s.down_count = s.down_count + 1 if p and c.close < p.close else 0
+    signals = consecutive_signals(s, c.close, p.close if p is not None else None, s.p.count)
     v.update(up_count=D(s.up_count), down_count=D(s.down_count))
-    return s.up_count >= s.p.count, s.down_count >= s.p.count
+    return signals
 
 
 def confirmed_ma(s, c, v, old):
-    ma = v["sma"]
-    s.up_count = s.up_count + 1 if ma is not None and c.close > ma else 0
-    s.down_count = s.down_count + 1 if ma is not None and c.close < ma else 0
+    signals = consecutive_signals(s, c.close, v["sma"], s.p.confirmations)
     v.update(above_count=D(s.up_count), below_count=D(s.down_count))
-    return s.up_count >= s.p.confirmations, s.down_count >= s.p.confirmations
+    return signals
 
 
 def pivots(s, c, v, old):
@@ -174,9 +170,7 @@ def pivots(s, c, v, old):
 
 
 def rsi(s, c, v, old):
-    return over(v["rsi"], D(s.p.oversold), old.get("rsi"), D(s.p.oversold)), under(
-        v["rsi"], D(s.p.overbought), old.get("rsi"), D(s.p.overbought)
-    )
+    return rsi_signals(v["rsi"], old.get("rsi"), s.p.oversold, s.p.overbought)
 
 
 def stochastic(s, c, v, old):
@@ -255,7 +249,11 @@ SPECS = {
         KeltnerTrading,
         lambda p: one(
             "KELTNER@1",
-            {"period": p.period, "atr_period": p.atr_period, "multiplier": p.multiplier},
+            {
+                "period": p.period,
+                "atr_period": p.atr_period,
+                "multiplier": p.multiplier,
+            },
             {
                 "keltner_mean": "mean",
                 "keltner_upper": "upper",
@@ -274,7 +272,12 @@ SPECS = {
         MACDTrading,
         lambda p: one(
             "MACD@3",
-            {"fast": p.fast, "slow": p.slow, "signal": p.signal, "initialization": "first_close"},
+            {
+                "fast": p.fast,
+                "slow": p.slow,
+                "signal": p.signal,
+                "initialization": "first_close",
+            },
             {"macd": "macd", "macd_signal": "signal", "macd_histogram": "histogram"},
         ),
         zero_macd,
@@ -379,10 +382,7 @@ class ReportStrategy:
     def on_close(self, c):
         with localcontext(INDICATOR_CONTEXT):
             self.count += 1
-            values = {}
-            for feature in self.features:
-                result = self.indicator_graph.read(feature.indicator, feature.parameters, c)
-                values.update({key: result[source] for key, source in feature.fields.items()})
+            values = feature_values(self.features, self.indicator_graph, c)
             buy, sell = self.spec.rule(self, c, values, self.previous_values)
             # Indicators and rule state are warmed from the very first candle.
             ready = (
@@ -411,7 +411,7 @@ class ReportStrategy:
 def register_report_strategies(registry):
     for key, spec in SPECS.items():
         registry[key] = StrategySpec(
-            name=f"{spec.name} · relatório {spec.number:02d}",
+            name=spec.name,
             parameters=spec.parameters,
             factory=lambda p, s=spec: ReportStrategy(p, s),
             category="individual",

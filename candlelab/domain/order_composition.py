@@ -3,6 +3,7 @@
 import json
 from typing import Literal
 from pydantic import Field, field_validator
+from candlelab.domain.strategy_rules import votes_match
 from candlelab.domain.strategy_types import Parameters, Evaluation, StrategySpec
 
 
@@ -70,7 +71,7 @@ class OrderComposition:
         side = None
         for candidate, rule in [("SELL", self.p.sell_rule), ("BUY", self.p.buy_rule)]:
             votes = [e.side == candidate for e in evaluations]
-            if all(votes) if rule == "all" else any(votes):
+            if votes_match(votes, rule):
                 side = candidate
                 break
         if side is None:

@@ -7,6 +7,7 @@ Filters grant entry permission; they are not independent buy/sell votes.
 from dataclasses import dataclass, field
 from decimal import Decimal as D
 from candlelab.domain.risk import trailing_atr
+from candlelab.domain.strategy_rules import over
 
 
 @dataclass
@@ -58,7 +59,7 @@ def bollinger_recovery(f):
 def rsi_recovery(f):
     f.values["rsi"] = f.rsi
     f.ready = f.ready and f.rsi is not None and f.old.get("rsi") is not None
-    f.buy = f.buy and f.ready and f.old["rsi"] <= D(f.p.recovery) < f.rsi
+    f.buy = f.buy and f.ready and over(f.rsi, D(f.p.recovery), f.old["rsi"], D(f.p.recovery))
 
 
 def breakout(f):
@@ -80,7 +81,7 @@ def volume_confirmation(f):
 def macd_signal(f):
     f.values = {"macd": f.macd, "macd_signal": f.signal}
     f.ready = all(x is not None for x in (f.macd, f.signal, f.old.get("macd"), f.old.get("signal")))
-    f.buy = f.ready and f.old["macd"] <= f.old["signal"] and f.macd > f.signal
+    f.buy = f.ready and over(f.macd, f.signal, f.old["macd"], f.old["signal"])
     f.sell = f.ready and (f.macd < f.signal or f.macd < f.old["macd"])
 
 
@@ -182,8 +183,6 @@ def grid_orders(f):
     f.values = {"grid_center": s.center, "grid_lower": s.grid_low, "grid_upper": s.grid_high}
     if f.kind == "GRID_ADX_ATR":
         f.values.update(adx=f.adx, atr=f.atr)
-    elif getattr(f.p, "spacing_mode", "range") == "atr":
-        f.values["atr"] = f.atr
     elif getattr(f.p, "spacing_mode", "range") == "atr":
         f.values["atr"] = f.atr
     if s.disabled:

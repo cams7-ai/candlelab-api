@@ -4,7 +4,7 @@
 
 Estado atual: [fechamento das pendências 0.4.0](docs/fechamento_pendencias_v0.4.0.md).
 
-Entrega atual: [cobertura consolidada 0.4.0](docs/entrega_consolidada_v0.4.0.md) — **137 cálculos, 64 estratégias/componentes**, suporte às 127 fichas e executores das 23 estratégias; consenso real de analistas depende de fonte externa.
+Entrega atual: [cobertura consolidada 0.4.0](docs/entrega_consolidada_v0.4.0.md) — **126 cálculos canônicos, 16 aliases de indicadores, 56 estratégias/componentes canônicos e oito aliases de estratégias**, suporte às 127 fichas e executores das 23 estratégias; consenso real de analistas depende de fonte externa.
 
 Versão atual: **0.4.0**. [histórico de análise independente e validação da expansão](docs/geometria_causal_v0.4.0.md).
 
@@ -534,7 +534,7 @@ combinações salvas/aninhadas. Veja o [fechamento atual](docs/fechamento_penden
 
 O domínio não importa HTTP, MongoDB ou Redis. `simulate` recebe candles, estratégia,
 parâmetros, caixa, taxa e passo. O registro em `candlelab/domain/strategies.py`
-publica **64 estratégias/componentes na 0.4.0**. O catálogo independente de
+publica **56 estratégias/componentes canônicos e oito aliases na 0.4.0**. O catálogo independente de
 cálculos publica **137 itens** em `GET /api/v1/indicators`. O executor interno de
 composição não é uma opção pública adicional. As quatro opções originais são:
 
@@ -721,7 +721,7 @@ Veja os [resultados de validação 0.2.0](docs/validacao_v0.2.0.md).
 ## Histórico — cadastro e execução de combinações na 0.3.0
 
 Esta seção registra a evolução das combinações. As contagens descrevem as etapas
-originais; o catálogo atual contém 64 estratégias/componentes. O suporte a grupos
+originais; o catálogo atual contém 56 estratégias/componentes canônicos e oito aliases. O suporte a grupos
 aninhados e grades descrito nas subseções posteriores amplia a primeira entrega.
 
 [Prompt executado](docs/prompt_261119_v0.3.0.md) · [Validação](docs/validacao_v0.3.0.md).
@@ -966,3 +966,17 @@ Continuam locais as regras próprias de calendário, confirmação de pivôs, ra
 `POST /api/v1/external-sources/analyst-mock` aceita `dataset_id` e `currency`. Configure `CANDLELAB_ANALYST_MOCK_URL` com a rota do Mockoon de exemplo. O adaptador marca toda resposta como `MOCK_PRICE_TARGET@1`, valida e cadastra a fonte fictícia. Sem configuração, retorna erro 503 explícito. Veja [o ambiente Mockoon e o contrato do indicador](../candlelab-web/docs/analyst_price_target_v0.4.0.md).
 
 `POST /api/v1/external-sources/open-interest/mockoon` aceita `dataset_id` e consulta o exemplo Mockoon configurado por `CANDLELAB_OPEN_INTEREST_MOCK_URL`. As observações ficam identificadas como `MOCK_OPEN_INTEREST@1`, com diagnóstico explícito no processamento, e não usam a limitação histórica da Binance real. Veja [o ambiente e o contrato do indicador](../candlelab-web/docs/open_interest_v0.4.0.md).
+
+
+## Estratégias canônicas e compatibilidade — 09/12/2026
+
+O catálogo contém **56 estratégias/componentes canônicos** e **oito aliases de compatibilidade**, que preservam os 64 contratos anteriores. `TV_BOLLINGER_DIRECTED_STOP@1` aponta para `TV_BOLLINGER_STOP@1`; o schema antigo continua exigindo `direction=1`. `TV_PRICE_CHANNEL@1` aponta para `TV_CHANNEL_BREAKOUT@1`, preservando os defaults antigos de janela 20 e tick zero. Os defaults canônicos de Channel Breakout continuam sendo 5 e 0,01. As cinco famílias de regras corrigidas e Technical Ratings agora publicam somente @2. Os seis IDs @1 adicionais são aliases que fixam suas regras históricas; não são substituições automáticas das regras antigas pelas corrigidas.
+
+`GET /api/v1/strategies` publica `STRATEGIES@2`, com `items` canônicos e `aliases` separados. `GET /api/v1/strategies/{strategy_id}` descreve cada contrato, inclusive antigo. Novos seletores mostram somente os canônicos; configurações, processamentos, detalhes e exportações resolvem descrições antigas sob demanda. A compatibilidade com APIs anteriores permanece disponível.
+
+Os aliases compartilham os cálculos e planejadores canônicos, mantendo seus schemas e os rótulos históricos dos eventos. Os IDs de processamentos e configurações salvos não são reescritos; a idempotência das solicitações antigas permanece preservada. As cinco famílias de regras corrigidas e Technical Ratings têm somente o registro @2; os contratos @1 são aliases com políticas históricas fixas. Estratégias legadas e do relatório com diferenças de aquecimento e validação mantêm suas identidades.
+
+Predicados de cruzamento, sinais de recuperação RSI, contadores de confirmações e leitura de features são compartilhados em `strategy_rules.py`; o ramo repetido de `grid_orders` foi removido. A referência anterior à unificação congela 64 descrições e 146 execuções completas, incluindo sinais, ordens, preços, custos, patrimônio, ledger, motivos, políticas e metadados. `scripts/audit_strategy_reuse.py` da API verifica os registros canônicos e os aliases. O modo demo continua ilustrativo, sem motor financeiro no navegador.
+
+
+A revisão dos cálculos de risco e execução compartilha trailing ATR, níveis percentuais, pico/drawdown, arredondamento de quantidades, slippage, orçamento, cobertura da perna vendida, votação e o envelope dos eventos. Contextos numéricos, relógios e prioridades continuam nos chamadores. `scripts/audit_strategy_logic.py` procura expressões e pares de instruções repetidos em 26 módulos, por critérios AST explícitos; `scripts/audit_strategy_reuse.py` verifica o catálogo. As 240 execuções congeladas adicionais em `tests/fixtures/execution_rule_reuse_reference.json` preservam resultados completos antes da extração. Esse teste se soma às 146 referências anteriores, que não foram regeneradas.

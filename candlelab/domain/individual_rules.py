@@ -1,6 +1,8 @@
 """Individual signal rules. They consume an explicit frame and never execute orders."""
 
 from decimal import Decimal as D
+from candlelab.domain.indicators.kernels import population_deviation
+from candlelab.domain.risk import percentage_target_price
 
 
 def trend(f):
@@ -52,7 +54,7 @@ def scalping(f):
         and D(f.row["flow"]) > 0
     )
     f.sell = f.state.position and (
-        f.c.close >= f.state.entry * (1 + D(f.p.target_pct) / 100) or f.state.held >= f.p.max_hold
+        f.c.close >= percentage_target_price(f.state.entry, f.p.target_pct) or f.state.held >= f.p.max_hold
     )
 
 
@@ -90,7 +92,7 @@ def pairs(f):
     z = None
     if len(f.state.ratios) == f.p.period:
         avg = sum(f.state.ratios) / f.p.period
-        std = (sum((x - avg) ** 2 for x in f.state.ratios) / f.p.period).sqrt()
+        std = population_deviation(f.state.ratios, avg, f.p.period)
         z = (ratio - avg) / std if std else D(0)
     f.values = {"zscore": z, "eth_price": D(f.row["eth_close"])}
     f.ready = z is not None

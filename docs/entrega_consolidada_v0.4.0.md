@@ -2,9 +2,9 @@
 
 Estado atual: [fechamento das pendências 0.4.0](fechamento_pendencias_v0.4.0.md).
 
-Atualização: 26/11/2026. O [relatório consolidado com 127 fichas, 23 estratégias, divergências e evidências](../../candlelab-docs/docs/) substitui contagens e listas de pendências históricas desta versão.
+Entrega inicial: 26/11/2026. Catálogo e reuso atualizados em 09/12/2026. O [relatório consolidado com 127 fichas, 23 estratégias, divergências e evidências](../../candlelab-docs/docs/) substitui contagens e listas de pendências históricas desta versão.
 
-Catálogo atual: **137 cálculos e 64 estratégias/componentes**. As 127 fichas têm suporte específico; **Price Target tem contrato de importação, mas o pacote ainda não contém consenso real de analistas**. Não há certificação de equivalência integral com algoritmos proprietários.
+Catálogo atual: **126 cálculos canônicos e 16 aliases de indicadores; 56 estratégias/componentes canônicos e oito aliases de estratégias**. As 127 fichas têm suporte específico; **Price Target tem contrato de importação, mas o pacote ainda não contém consenso real de analistas**. Não há certificação de equivalência integral com algoritmos proprietários.
 
 ## API e dados
 
@@ -29,3 +29,19 @@ Em Nova execução, use a seleção de fontes na análise ou habilite o contrato
 ## Dependências e validação
 
 Astronomy Engine 2.1.19 fixado em pyproject e locks; sincronize o ambiente Python e reconstrua os serviços em outras instalações. Sem dependência JS nova, migração destrutiva ou deploy automático. Testes, compatibilidade e capturas estão no relatório consolidado. Os 124 contratos antigos de indicadores, 62 de estratégias e 31.000 pontos históricos permaneceram idênticos.
+
+
+## Estratégias canônicas e compatibilidade — 09/12/2026
+
+O catálogo contém **56 estratégias/componentes canônicos** e **oito aliases de compatibilidade**, que preservam os 64 contratos anteriores. `TV_BOLLINGER_DIRECTED_STOP@1` aponta para `TV_BOLLINGER_STOP@1`; o schema antigo continua exigindo `direction=1`. `TV_PRICE_CHANNEL@1` aponta para `TV_CHANNEL_BREAKOUT@1`, preservando os defaults antigos de janela 20 e tick zero. Os defaults canônicos de Channel Breakout continuam sendo 5 e 0,01.
+
+`GET /api/v1/strategies` publica `STRATEGIES@2`, com `items` canônicos e `aliases` separados. `GET /api/v1/strategies/{strategy_id}` descreve cada contrato, inclusive antigo. Novos seletores mostram somente os canônicos; configurações, processamentos, detalhes e exportações resolvem descrições antigas sob demanda. A compatibilidade com APIs anteriores permanece disponível.
+
+Os aliases compartilham os cálculos e planejadores canônicos, mantendo seus schemas e os rótulos históricos dos eventos. Os IDs de processamentos e configurações salvos não são reescritos; a idempotência das solicitações antigas permanece preservada. As cinco famílias de regras corrigidas e Technical Ratings têm somente o registro @2; os contratos @1 são aliases com políticas históricas fixas. Estratégias legadas e do relatório com diferenças de aquecimento e validação mantêm suas identidades.
+
+Predicados de cruzamento e leitura de features passaram a ser compartilhados em `strategy_rules.py`; o ramo repetido de `grid_orders` foi removido. A referência anterior à unificação congela 64 descrições e 146 execuções completas, incluindo sinais, ordens, preços, custos, patrimônio, ledger, motivos, políticas e metadados. `scripts/audit_strategy_reuse.py` da API verifica os registros canônicos e os aliases. O modo demo continua ilustrativo, sem motor financeiro no navegador.
+
+As cinco famílias de regras corrigidas e Technical Ratings publicam somente @2; os seis IDs @1 são aliases com políticas históricas fixadas, preservando schemas, componentes, sinais e idempotência. As oito compatibilidades não são registros adicionais no catálogo.
+
+
+A consolidação dos cálculos de risco e execução passou na suíte completa com **4.826 testes aprovados e 19 ignorados**, além de **17 integrações reais MongoDB/Redis** em bancos temporários isolados. Foram preservadas exatamente 240 execuções adicionais congeladas antes da extração e as 146 referências financeiras anteriores. A auditoria estrutural revisou 26 módulos sem blocos repetidos pelos critérios publicados; eventos, ordens, custos, relógios e políticas históricas permanecem preservados.

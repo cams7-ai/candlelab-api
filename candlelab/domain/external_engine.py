@@ -5,13 +5,10 @@ from fractions import Fraction
 
 from candlelab.domain.observation import observe, observe_candle
 from candlelab.domain.errors import invalid
-from candlelab.domain.orders import OrderIntent
+from candlelab.domain.risk import update_drawdown, drawdown_percent, close_short_pnl
+from candlelab.domain.execution_events import append_event
+from candlelab.domain.orders import OrderIntent, floor_qty as floor_qty
 from candlelab.domain.numbers import MONEY_CONTEXT, NUMERIC_POLICY, wire
-
-
-def floor_qty(budget, price, step):
-    units = Fraction(budget) / Fraction(price) / Fraction(step)
-    return (units.numerator // units.denominator) * step
 
 
 def simulate_external(
@@ -38,17 +35,7 @@ def simulate_external(
     last = None
 
     def event(kind, side, c, at=None, **extra):
-        item = dict(
-            id=f"event-{len(events) + 1}",
-            seq=len(events) + 1,
-            kind=kind,
-            side=side,
-            open_time_ms=c.open_time_ms,
-            occurred_at_ms=at if at is not None else c.open_time_ms,
-            **extra,
-        )
-        events.append(item)
-        return item
+        return append_event(events, kind, side, c.open_time_ms, at if at is not None else c.open_time_ms, **extra)
 
     def fill(
         side, price, quantity, c, signal_id, asset="BTC", extra_fee=D(0), at=None, reason=None
@@ -148,7 +135,7 @@ def simulate_external(
                     gross, fee = fill("SELL", c.open, btc, c, signal_id)
                     pnl = gross - fee - cost
                     gross, fee = fill("BUY", eth_price, eth, c, signal_id, "ETH")
-                    pnl += short_credit - gross - fee
+                    pnl = close_short_pnl(pnl, short_credit, gross, fee)
                     realized += pnl
                     trades += 1
                     wins += pnl - trade_borrow > 0
@@ -207,8 +194,7 @@ def simulate_external(
                 evaluations[-1]["signal_id"] = signal["id"]
                 pending = {**signal, "order": evaluation.order}
             equity.append(dict(open_time_ms=c.open_time_ms, equity=wire(value)))
-            peak = max(peak, value)
-            drawdown = max(drawdown, Fraction(peak - value) / Fraction(peak))
+            peak, drawdown = update_drawdown(peak, drawdown, value)
             if cash < 0 or value < 0 or value > D("1e48"):
                 raise invalid(
                     "financial",
@@ -247,14 +233,13 @@ def simulate_external(
                 at=last.close_time_ms,
                 reason="END_LIQUIDATION",
             )
-            pnl += short_credit - gross - fee
+            pnl = close_short_pnl(pnl, short_credit, gross, fee)
             realized += pnl
             trades += 1
             wins += pnl - trade_borrow > 0
             btc = eth = cost = short_credit = D(0)
             equity[-1]["equity"] = wire(cash)
-            peak = max(peak, cash)
-            drawdown = max(drawdown, Fraction(peak - cash) / Fraction(peak))
+            peak, drawdown = update_drawdown(peak, drawdown, cash)
         position_value = btc * last.close - eth * D(strategy.row(last).get("eth_close", "1"))
         final = cash + position_value
         unrealized = position_value - cost + short_credit
@@ -275,7 +260,7 @@ def simulate_external(
             sell_fills=sells,
             closed_trades=trades,
             win_rate_pct=wire(D(wins) / trades * 100) if trades else None,
-            max_drawdown_pct=wire(D(drawdown.numerator) / D(drawdown.denominator) * 100),
+            max_drawdown_pct=wire(drawdown_percent(drawdown)),
         )
     return dict(
         summary=summary,

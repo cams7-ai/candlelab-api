@@ -9,7 +9,7 @@ import pytest
 from pydantic import ValidationError
 
 from candlelab.domain.combinations import CombinationDefinition
-from candlelab.domain.strategies import REGISTRY, catalog
+from candlelab.domain.strategies import strategy_spec, strategy_definition
 from test_composition_regression import scenarios
 from test_tutorial import auxiliary, candles, run
 
@@ -18,9 +18,9 @@ RECIPES = ["EMA_ADX_ATR", "RSI_BOLLINGER", "BREAKOUT_VOLUME_ATR", "MACD_EMA_RSI"
 
 def composed_definition(kind, parameters):
     members = []
-    for component in REGISTRY[kind + "@1"].components:
+    for component in strategy_spec(kind + "@1").components:
         strategy_id = component["strategy_id"]
-        fields = REGISTRY[strategy_id].parameters.model_fields
+        fields = strategy_spec(strategy_id).parameters.model_fields
         values = {key: value for key, value in parameters.items() if key in fields}
         values.update(component.get("parameter_overrides", {}))
         members.append({"strategy_id": strategy_id, "parameters": values})
@@ -28,7 +28,7 @@ def composed_definition(kind, parameters):
 
 
 def assert_parity(kind, data, overrides):
-    spec = REGISTRY[kind + "@1"]
+    spec = strategy_spec(kind + "@1")
     parameters = spec.parameters.model_validate(
         {key: value for key, value in overrides.items() if key in spec.parameters.model_fields}
     ).model_dump()
@@ -93,17 +93,17 @@ def test_recipe_parity_with_nondefault_parameters_and_market_paths(kind, seed):
 
 @pytest.mark.parametrize("kind", [*RECIPES, "MOMENTUM_RANKING", "SMA_RSI_FILTER"])
 def test_every_published_parameter_exists_in_its_individual_components(kind):
-    spec = REGISTRY[kind + "@1"]
+    spec = strategy_spec(kind + "@1")
     fields = {
         key
         for member in spec.components
-        for key in REGISTRY[member["strategy_id"]].parameters.model_fields
+        for key in strategy_spec(member["strategy_id"]).parameters.model_fields
     }
     assert set(spec.parameters.model_fields) <= fields
 
 
 def test_ranking_filter_is_combinable_but_published_recipe_is_not():
-    items = {item["id"]: item for item in catalog()}
+    items = {key: strategy_definition(key) for key in ("RANKING_CONFIRMATION@1", "MOMENTUM_RANKING@1")}
     assert items["RANKING_CONFIRMATION@1"]["required_data"] == ["universe"]
     assert items["RANKING_CONFIRMATION@1"]["combinable"]
     assert not items["MOMENTUM_RANKING@1"]["combinable"]
@@ -130,7 +130,7 @@ def test_adx_disables_grid_permanently_and_exits_at_market():
     from candlelab.domain.strategy_types import Evaluation
 
     parameters = (
-        REGISTRY["GRID_ADX_ATR@1"]
+        strategy_spec("GRID_ADX_ATR@1")
         .parameters(lookback=5, atr_period=3, atr_multiple="0.1")
         .model_dump()
     )
@@ -160,13 +160,13 @@ def test_adx_disables_grid_permanently_and_exits_at_market():
 
 
 def test_grid_legacy_defaults_and_invalid_modes():
-    spec = REGISTRY["GRID_TRADING@1"]
+    spec = strategy_spec("GRID_TRADING@1")
     assert spec.parameters().spacing_mode == "range"
-    assert REGISTRY["GRID_REGIME@1"].parameters().regime_action == "filter"
+    assert strategy_spec("GRID_REGIME@1").parameters().regime_action == "filter"
     with pytest.raises(ValidationError):
         spec.parameters(spacing_mode="unsupported")
     with pytest.raises(ValidationError):
-        REGISTRY["GRID_REGIME@1"].parameters(regime_action="unsupported")
+        strategy_spec("GRID_REGIME@1").parameters(regime_action="unsupported")
     value = composed_definition("GRID_ADX_ATR", {})
     value["members"][0] = {"strategy_id": "SMA_CROSS@1"}
     with pytest.raises(ValidationError, match="exige uma grade"):
@@ -203,7 +203,7 @@ def test_disabling_filter_can_control_a_grid_inside_a_saved_group():
     from candlelab.domain.combinations import CombinedStrategy, CustomParameters
 
     parameters = (
-        REGISTRY["GRID_ADX_ATR@1"]
+        strategy_spec("GRID_ADX_ATR@1")
         .parameters(atr_period=3, lookback=5, adx_limit="100", atr_multiple="0.1")
         .model_dump()
     )

@@ -11,6 +11,7 @@ from candlelab.domain.indicators import MovingAverage as MovingAverage
 from candlelab.domain.indicators.runtime import IndicatorGraph
 from candlelab.domain.strategy_types import Parameters, Window, Evaluation, StrategySpec
 from candlelab.domain.numbers import INDICATOR_CONTEXT, decimal_input, wire
+from candlelab.domain.strategy_rules import over, under, rsi_signals
 
 
 class CrossParameters(Parameters):
@@ -31,14 +32,20 @@ class RSIParameters(Parameters):
         pattern=r"^[0-9]+(?:\.[0-9]+)?$",
         max_length=40,
         description="Decimal: 0 < oversold < overbought < 100.",
-        json_schema_extra={"x-decimal-exclusiveMinimum": "0", "x-decimal-exclusiveMaximum": "100"},
+        json_schema_extra={
+            "x-decimal-exclusiveMinimum": "0",
+            "x-decimal-exclusiveMaximum": "100",
+        },
     )
     overbought: str = Field(
         default="70",
         pattern=r"^[0-9]+(?:\.[0-9]+)?$",
         max_length=40,
         description="Decimal: oversold < overbought < 100.",
-        json_schema_extra={"x-decimal-exclusiveMinimum": "0", "x-decimal-exclusiveMaximum": "100"},
+        json_schema_extra={
+            "x-decimal-exclusiveMinimum": "0",
+            "x-decimal-exclusiveMaximum": "100",
+        },
     )
 
     @field_validator("oversold", "overbought")
@@ -112,11 +119,11 @@ class CrossStrategy:
             ready = comparison is not None and previous is not None
             if not ready:
                 reason = "WARMUP"
-            elif previous <= 0 < comparison:
+            elif over(comparison, 0, previous, 0):
                 side, reason = "BUY", "CROSS_UP"
                 if self.filtered and not allows_rsi(rsi, self.parameters.rsi_confirmation_min):
                     side, reason = None, "RSI_FILTER_BLOCKED"
-            elif previous >= 0 > comparison:
+            elif under(comparison, 0, previous, 0):
                 side, reason = "SELL", "CROSS_DOWN"
             return Evaluation(values, ready, side, reason)
 
@@ -135,9 +142,12 @@ class RSIStrategy:
             previous, self.previous = self.previous, current
             ready = previous is not None and current is not None
             side, reason = None, "NO_CROSS" if ready else "WARMUP"
-            if ready and previous <= Decimal(self.parameters.oversold) < current:
+            buy, sell = rsi_signals(
+                current, previous, self.parameters.oversold, self.parameters.overbought
+            )
+            if buy:
                 side, reason = "BUY", "EXIT_OVERSOLD"
-            elif ready and previous >= Decimal(self.parameters.overbought) > current:
+            elif sell:
                 side, reason = "SELL", "EXIT_OVERBOUGHT"
             return Evaluation({"rsi": current}, ready, side, reason)
 
@@ -161,11 +171,11 @@ REGISTRY = {
 
 
 def resolve(strategy_id, parameters):
-    if strategy_id not in REGISTRY:
+    spec = strategy_spec(strategy_id)
+    if spec is None:
         raise invalid("strategy_id", "Estratégia/versão desconhecida.")
     from pydantic import ValidationError
 
-    spec = REGISTRY[strategy_id]
     try:
         parsed = spec.parameters.model_validate(parameters)
         if spec.required_data:
@@ -183,26 +193,40 @@ def resolve(strategy_id, parameters):
         raise invalid("parameters", str(exc)) from None
 
 
-def catalog():
+def strategy_spec(identifier):
+    spec = REGISTRY.get(identifier)
+    if spec is not None:
+        return spec
+    from candlelab.domain.strategy_aliases import ALIASES, alias_spec
+
+    return alias_spec(identifier, REGISTRY) if identifier in ALIASES else None
+
+
+def strategy_definition(identifier):
     from candlelab.domain.combinations import CUSTOM_ID, combinable
 
-    return [
-        {
-            "id": key,
-            "name": spec.name,
-            "parameters_schema": spec.parameters.model_json_schema(),
-            "defaults": spec.parameters().model_dump(),
-            "category": spec.category,
-            "rules": spec.rules,
-            "limitations": spec.limitations,
-            "required_data": spec.required_data,
-            "combinable": combinable(key, spec),
-            "composition_role": spec.composition_role,
-            "components": spec.components,
-        }
-        for key, spec in REGISTRY.items()
-        if key != CUSTOM_ID
-    ]
+    spec = strategy_spec(identifier)
+    if spec is None or identifier == CUSTOM_ID:
+        raise invalid("strategy_id", "Estratégia/versão desconhecida.")
+    return {
+        "id": identifier,
+        "name": spec.name,
+        "parameters_schema": spec.parameters.model_json_schema(),
+        "defaults": spec.parameters().model_dump(),
+        "category": spec.category,
+        "rules": spec.rules,
+        "limitations": spec.limitations,
+        "required_data": spec.required_data,
+        "combinable": combinable(identifier, spec),
+        "composition_role": spec.composition_role,
+        "components": spec.components,
+    }
+
+
+def catalog():
+    from candlelab.domain.combinations import CUSTOM_ID
+
+    return [strategy_definition(key) for key in REGISTRY if key != CUSTOM_ID]
 
 
 from candlelab.domain.tutorial import register  # noqa: E402

@@ -327,4 +327,6 @@ class InstrumentsResponse(BaseModel):
 
 
 class StrategiesResponse(BaseModel):
+    contract_version: Literal["STRATEGIES@2"] = "STRATEGIES@2"
     items: list[StrategyResponse]
+    aliases: dict[str, str] = Field(default_factory=dict)

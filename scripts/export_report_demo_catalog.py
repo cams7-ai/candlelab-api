@@ -12,7 +12,8 @@ from candlelab.domain.indicators.aliases import ALIASES  # noqa: E402
 from candlelab.domain.report_strategies import SPECS, report_series  # noqa: E402
 from candlelab.domain.report_stop_strategies import SPECS as STOP_SPECS, stop_series  # noqa: E402
 from candlelab.domain.report_final_strategies import SPECS as FINAL_SPECS, final_series  # noqa: E402
-from candlelab.domain.strategies import catalog
+from candlelab.domain.strategies import catalog, strategy_definition
+from candlelab.domain.strategy_aliases import ALIASES as STRATEGY_ALIASES
 from candlelab.domain.series import strategy_series  # noqa: E402
 
 
@@ -41,8 +42,13 @@ def snapshot():
                 **{key: stop_series(key) for key in STOP_SPECS},
                 **{key: final_series(key) for key in FINAL_SPECS},
                 "ORDER_COMBINATION@1": strategy_series("ORDER_COMBINATION@1", {}),
+                **{key: strategy_series(key, strategy_definition(key)["defaults"]) for key in STRATEGY_ALIASES},
             }
         )
+        + ";\n\nexport const strategyCompatibilityDefinitions: Strategy[] = "
+        + render([strategy_definition(key) for key in STRATEGY_ALIASES])
+        + ";\n\nexport const strategyAliases: Record<string, string> = "
+        + render({key: alias.target for key, alias in STRATEGY_ALIASES.items()})
         + ";\n\nexport const indicatorCatalog = "
         + render(indicator_catalog())
         + ";\n\nexport const indicatorCompatibilityDefinitions = "

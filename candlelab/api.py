@@ -16,7 +16,7 @@ from candlelab.infrastructure.external_sources import ExternalProviders
 from candlelab.config import Settings
 from candlelab.domain.candles import MAX_TIME_MS, INTERVALS
 from candlelab.domain.errors import AppError, invalid
-from candlelab.domain.strategies import catalog
+from candlelab.domain.strategies import catalog, strategy_definition
 from candlelab.domain.indicators.runtime import indicator_catalog, indicator_definition
 from candlelab.domain.analysis import AnalysisRequest
 from candlelab.domain.series import IndicatorCatalogResponse, IndicatorCatalogItem
@@ -27,6 +27,7 @@ from candlelab.infrastructure.store import MongoStore, digest
 from candlelab.schemas import (
     InstrumentsResponse,
     StrategiesResponse,
+    StrategyResponse,
     BinanceRequest,
     CandleResponse,
     Dataset,
@@ -224,7 +225,13 @@ def create_app(settings=None, store=None, binance=None, cache=None, queue=None, 
 
     @app.get(prefix + "/strategies", response_model=StrategiesResponse)
     def strategies():
-        return {"items": catalog()}
+        from candlelab.domain.strategy_aliases import ALIASES
+
+        return {"items": catalog(), "aliases": {key: alias.target for key, alias in ALIASES.items()}}
+
+    @app.get(prefix + "/strategies/{strategy_id}", response_model=StrategyResponse)
+    def strategy(strategy_id: str):
+        return strategy_definition(strategy_id)
 
     @app.get(prefix + "/strategy-combinations", response_model=Page[CombinationResponse])
     def combinations():

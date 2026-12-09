@@ -25,26 +25,26 @@ def strategy_policy(
     if strategy_id in REPORT_STRATEGIES:
         policy["engine_version"] = ENGINE_VERSION
         policy["execution_policy"] = EXECUTION_POLICY
-    from candlelab.domain.report_stop_strategies import SPECS as STOP_STRATEGIES
+    from candlelab.domain.report_stop_strategies import is_stop_strategy
     from candlelab.domain.stop_orders import (
         STOP_ENGINE_VERSION,
         STOP_EXECUTION_POLICY,
         STOP_ORDER_CONTRACT,
     )
 
-    if strategy_id in STOP_STRATEGIES:
+    if is_stop_strategy(strategy_id):
         policy["engine_version"] = STOP_ENGINE_VERSION
         policy["execution_policy"] = STOP_EXECUTION_POLICY
         policy["order_contract"] = STOP_ORDER_CONTRACT
     from candlelab.domain.report_final_strategies import (
         PROTECTED_IDS,
-        SPECS as FINAL_STRATEGIES,
+        is_final_strategy,
         RISK_ENGINE_VERSION,
         RISK_EXECUTION_POLICY,
         slippage_rate,
     )
 
-    if strategy_id in FINAL_STRATEGIES:
+    if is_final_strategy(strategy_id):
         policy["engine_version"] = ENGINE_VERSION
         policy["execution_policy"] = EXECUTION_POLICY
     if strategy_id in PROTECTED_IDS:

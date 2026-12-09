@@ -889,3 +889,69 @@ def test_worker_metrics_cancel_and_queue_stats_with_real_mongodb(real_store, row
     assert stats["counts"]["completed"] == 1
     assert stats["counts"]["cancelled"] == 1
     assert stats["average_completed_metrics"]["compute_seconds"] > 0
+
+
+@pytest.mark.parametrize("identifier", ["TV_BOLLINGER_DIRECTED_STOP@1", "TV_PRICE_CHANNEL@1"])
+def test_strategy_alias_configuration_reopens_exact_results(real_store, rows, identifier):
+    from candlelab.domain.engine import simulate
+    from decimal import Decimal as D
+
+    service = Service(real_store.settings, real_store, None)
+    dataset = service.upload(json.dumps(rows).encode(), "strategy-alias.json", "BTCUSDT", "5m")
+    app = create_app(real_store.settings, real_store, None)
+    with TestClient(app) as client:
+        sess = session(client, dataset["id"]).json()
+        values = {"warmup_bars": 0}
+        values.update(
+            {"period": 2, "direction": 1}
+            if "BOLLINGER" in identifier
+            else {"lookback": 1, "tick": "0"}
+        )
+        created = client.post(
+            "/api/v1/strategy-combinations",
+            json={
+                "name": "Historical alias",
+                "kind": "strategy",
+                "strategy_id": identifier,
+                "parameters": values,
+            },
+        )
+        assert created.status_code == 201, created.text
+        configuration = created.json()
+        path = f"/api/v1/sessions/{sess['id']}/runs"
+        response = client.post(
+            path,
+            json={"combination_id": configuration["id"]},
+            headers={"Idempotency-Key": "alias-integration"},
+        )
+        assert response.status_code == 202, response.text
+        run = response.json()
+        assert Worker(real_store).once()
+        assert (
+            client.post(
+                path,
+                json={"combination_id": configuration["id"]},
+                headers={"Idempotency-Key": "alias-integration"},
+            ).json()["id"]
+            == run["id"]
+        )
+        final = real_store.run(run["id"])
+        assert final["status"] == "completed"
+        assert final["strategy_id"] == identifier
+        assert final["combination_snapshot"]["strategy_id"] == identifier
+        expected = simulate(
+            real_store.candles(dataset["id"]),
+            identifier,
+            final["parameters"],
+            D(sess["initial_cash"]),
+            D(sess["fee_rate"]),
+            D(final["policy"]["quantity_step"]),
+        )
+        assert final["summary"] == expected["summary"]
+        points = [
+            row["point"]
+            for row in real_store.db.series.find({"run_id": run["id"], "kind": "indicators"}).sort(
+                "seq", 1
+            )
+        ]
+        assert points == expected["indicators"]

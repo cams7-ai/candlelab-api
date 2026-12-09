@@ -55,4 +55,22 @@ def purchase_quantity(cash, initial_cash, price, fee_rate, step, installments=No
         else Fraction(cash)
     )
     units = budget / (Fraction(price) * (1 + Fraction(fee_rate)) * Fraction(step))
+    return stepped_quantity(units, step)
+
+
+
+def stepped_quantity(units, step):
     return (units.numerator // units.denominator) * step
+
+
+def floor_qty(budget, price, step):
+    units = Fraction(budget) / Fraction(price) / Fraction(step)
+    return stepped_quantity(units, step)
+
+
+def slippage_price(price, slip, side):
+    return price * (1 + slip if side == "BUY" else 1 - slip)
+
+
+def allocation_budget(reference, percent):
+    return reference * Decimal(percent) / 100

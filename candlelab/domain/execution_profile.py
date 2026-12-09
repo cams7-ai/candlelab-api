@@ -6,9 +6,11 @@ from pydantic import Field, model_validator
 from candlelab.domain.strategy_types import Parameters
 from candlelab.domain.observation import observe, observe_candle
 from candlelab.domain.errors import invalid
+from candlelab.domain.execution_events import append_event
 from candlelab.domain.numbers import MONEY_CONTEXT, NUMERIC_POLICY, wire
 from candlelab.domain.portfolio import Portfolio
-from candlelab.domain.orders import OrderIntent
+from candlelab.domain.orders import OrderIntent, slippage_price, allocation_budget
+from candlelab.domain.risk import percentage_stop_price, percentage_target_price
 from candlelab.domain.stop_orders import StopOrderIntent
 
 
@@ -43,6 +45,10 @@ class ExecutionProfile(Parameters):
         return self
 
 
+def _take_minutes(minutes, index, count):
+    return minutes[index : index + count], index + count
+
+
 def validate_intrabar(primary, minutes):
     """Exact primary OHLC reconstruction; no missing/extra minutes or symbol inference."""
     primary = list(primary)
@@ -56,8 +62,7 @@ def validate_intrabar(primary, minutes):
                 "O dataset principal deve ter barras maiores que 1m e múltiplas de 1m.",
             )
         count = duration // 60000
-        part = minutes[index : index + count]
-        index += count
+        part, index = _take_minutes(minutes, index, count)
         if len(part) != count or any(
             m.open_time_ms != c.open_time_ms + i * 60000
             or m.close_time_ms != m.open_time_ms + 59999
@@ -136,21 +141,11 @@ def simulate_profile(
     slip = D(options.slippage_bps) / 10000
 
     def event(kind, side, c, at, **details):
-        row = dict(
-            id=f"event-{len(events) + 1}",
-            seq=len(events) + 1,
-            kind=kind,
-            side=side,
-            open_time_ms=c.open_time_ms,
-            occurred_at_ms=at,
-            **details,
-        )
-        events.append(row)
-        return row
+        return append_event(events, kind, side, c.open_time_ms, at, **details)
 
     def fill(side, price, c, bar, signal, reason, at):
         nonlocal entry
-        price *= 1 + slip if side == "BUY" else 1 - slip
+        price = slippage_price(price, slip, side)
         limit = (signal.get("order") or {}).get("limit_price")
         if limit is not None:
             price = min(price, D(limit)) if side == "BUY" else max(price, D(limit))
@@ -181,7 +176,7 @@ def simulate_profile(
         error = (
             portfolio.buy(
                 price,
-                portfolio.cash * D(options.allocation_pct) / 100,
+                allocation_budget(portfolio.cash, options.allocation_pct),
                 D(options.min_notional),
                 record,
             )
@@ -208,8 +203,7 @@ def simulate_profile(
             part = [c]
             if minutes is not None:
                 length = (c.close_time_ms - c.open_time_ms + 1) // 60000
-                part = minutes[minute_index : minute_index + length]
-                minute_index += length
+                part, minute_index = _take_minutes(minutes, minute_index, length)
             exited = False
             entry_bar = None
             for bar in part:
@@ -315,12 +309,12 @@ def simulate_profile(
                             pending["resolved"] = True
                 if portfolio.qty and entry is not None:
                     stop = (
-                        entry * (1 - D(options.stop_loss_pct) / 100)
+                        percentage_stop_price(entry, options.stop_loss_pct)
                         if D(options.stop_loss_pct)
                         else None
                     )
                     target = (
-                        entry * (1 + D(options.take_profit_pct) / 100)
+                        percentage_target_price(entry, options.take_profit_pct)
                         if D(options.take_profit_pct)
                         else None
                     )

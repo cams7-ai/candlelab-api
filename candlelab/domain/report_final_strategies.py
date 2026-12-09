@@ -238,25 +238,27 @@ SPECS = {
         "Após consolidação com ADX baixo, conserva caixa de máximas/mínimas. Cruza bordas no fechamento para mercado na abertura seguinte. Usa a caixa conhecida antes do candle, sem atualizar a borda retroativamente.",
         True,
     ),
-    "TV_TECHNICAL_RATINGS@1": ReportSpec(
-        21,
-        "Technical Ratings — grupo MAs 15",
-        RatingParameters,
-        lambda p: (
-            Feature("TECHNICAL_RATINGS_MA@1", {}, {"rating": "rating"}),
-            Feature("ATR@2", {"period": p.atr_period}, {"atr": "value"}),
-        ),
-        ratings,
-        ("rating", "atr"),
-        ("rating", "atr"),
-        "Média dos 15 votos de médias da edição local. Compra acima do limite positivo e vende abaixo do negativo, com stop e trailing baseados no ATR congelado na entrada. Não é o grupo completo de osciladores do TradingView.",
-        True,
-    ),
 }
 
 
+_HISTORICAL_RATING = ReportSpec(
+    21,
+    "Technical Ratings — grupo MAs 15",
+    RatingParameters,
+    lambda p: (
+        Feature("TECHNICAL_RATINGS_MA@1", {}, {"rating": "rating"}),
+        Feature("ATR@2", {"period": p.atr_period}, {"atr": "value"}),
+    ),
+    ratings,
+    ("rating", "atr"),
+    ("rating", "atr"),
+    "Média dos 15 votos de médias da edição local. Compra acima do limite positivo e vende abaixo do negativo, com stop e trailing baseados no ATR congelado na entrada. Não é o grupo completo de osciladores do TradingView.",
+    True,
+)
+
+
 SPECS["TV_TECHNICAL_RATINGS@2"] = replace(
-    SPECS["TV_TECHNICAL_RATINGS@1"],
+    _HISTORICAL_RATING,
     name="Technical Ratings — grupo completo de 26 componentes",
     parameters=FullRatingParameters,
     features=lambda p: (
@@ -272,11 +274,23 @@ SPECS["TV_TECHNICAL_RATINGS@2"] = replace(
 PROTECTED_IDS.add("TV_TECHNICAL_RATINGS@2")
 
 
+def is_final_strategy(identifier):
+    from candlelab.domain.strategy_aliases import canonical_strategy_id
+
+    return canonical_strategy_id(identifier) in SPECS
+
+
+def final_spec(identifier):
+    if identifier == "TV_TECHNICAL_RATINGS@1":
+        return _HISTORICAL_RATING
+    return SPECS[identifier]
+
+
 def register_final_strategies(registry):
     for key, spec in SPECS.items():
         risk = key in PROTECTED_IDS
         registry[key] = StrategySpec(
-            name=f"{spec.name} · relatório {spec.number:02d}",
+            name=spec.name,
             parameters=spec.parameters,
             factory=lambda p, s=spec: ReportStrategy(p, s),
             category="individual",
@@ -293,7 +307,7 @@ def register_final_strategies(registry):
 def final_series(key):
     from candlelab.domain.series import SeriesDescriptor, descriptor
 
-    fields = list(SPECS[key].outputs)
+    fields = list(final_spec(key).outputs)
     extra = {
         "TV_BAR_UP_DOWN@1": ("daily_peak", "daily_blocked"),
         "TV_GREEDY@1": (

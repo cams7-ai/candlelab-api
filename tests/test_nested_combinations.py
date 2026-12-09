@@ -9,7 +9,7 @@ from pydantic import ValidationError
 
 from candlelab.domain.combinations import CombinedStrategy, CombinationDefinition, CustomParameters
 from candlelab.domain.strategy_types import Evaluation
-from candlelab.domain.strategies import REGISTRY, catalog
+from candlelab.domain.strategies import strategy_spec, REGISTRY, catalog
 from conftest import session, upload
 from test_combinations import custom
 from candlelab.worker import Worker
@@ -157,13 +157,13 @@ def test_published_recipes_and_individual_compositions_have_identical_trades(kin
     from test_tutorial import run
 
     data, overrides = scenarios()[case]
-    spec = REGISTRY[kind + "@1"]
+    spec = strategy_spec(kind + "@1")
     parameters = spec.parameters.model_validate(
         {key: value for key, value in overrides.items() if key in spec.parameters.model_fields}
     ).model_dump()
     members = []
     for component in spec.components:
-        fields = REGISTRY[component["strategy_id"]].parameters.model_fields
+        fields = strategy_spec(component["strategy_id"]).parameters.model_fields
         members.append(
             {
                 "strategy_id": component["strategy_id"],

@@ -7,6 +7,7 @@ from decimal import Decimal as D
 from fractions import Fraction
 
 from candlelab.domain.errors import invalid
+from candlelab.domain.risk import update_drawdown, drawdown_percent
 from candlelab.domain.numbers import wire
 from candlelab.domain.orders import purchase_quantity
 
@@ -104,8 +105,7 @@ class Portfolio:
 
     def mark(self, price):
         value = self.equity(price)
-        self.peak = max(self.peak, value)
-        self.drawdown = max(self.drawdown, Fraction(self.peak - value) / Fraction(self.peak))
+        self.peak, self.drawdown = update_drawdown(self.peak, self.drawdown, value)
         return value
 
     def summary(self, close):
@@ -129,5 +129,5 @@ class Portfolio:
             sell_fills=self.sells,
             closed_trades=self.sells,
             win_rate_pct=wire(D(self.wins) / self.sells * 100) if self.sells else None,
-            max_drawdown_pct=wire(D(self.drawdown.numerator) / D(self.drawdown.denominator) * 100),
+            max_drawdown_pct=wire(drawdown_percent(self.drawdown)),
         )

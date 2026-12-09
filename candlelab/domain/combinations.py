@@ -5,6 +5,7 @@ from typing import Any, Literal
 
 from pydantic import Field, field_validator, model_validator
 
+from candlelab.domain.strategy_rules import votes_match
 from candlelab.domain.strategy_types import Parameters, Evaluation, StrategySpec
 
 CUSTOM_ID = "CUSTOM_COMBINATION@1"
@@ -79,12 +80,12 @@ class CombinationDefinition(Parameters):
 
     @model_validator(mode="after")
     def validate_definition(self):
-        from candlelab.domain.strategies import REGISTRY, resolve
+        from candlelab.domain.strategies import strategy_spec, resolve
 
         if self.kind != "custom":
             if self.members or self.buy_rule != "all" or self.sell_rule != "any":
                 raise ValueError("Configuração publicada não aceita membros ou regras livres.")
-            spec = REGISTRY.get(self.strategy_id)
+            spec = strategy_spec(self.strategy_id)
             if not spec or self.strategy_id == CUSTOM_ID:
                 raise ValueError("Selecione uma estratégia publicada no catálogo.")
             if self.kind == "preset" and spec.category != "combination":
@@ -108,7 +109,7 @@ class CombinationDefinition(Parameters):
                 if member.combination is not None:
                     validate_tree(member.combination)
                     continue
-                spec = REGISTRY.get(member.strategy_id)
+                spec = strategy_spec(member.strategy_id)
                 if not spec or not combinable(member.strategy_id, spec):
                     raise ValueError("Estratégia incompatível com composição Spot OHLCV.")
                 _, parsed = resolve(member.strategy_id, member.parameters)
@@ -141,13 +142,13 @@ class CombinationDefinition(Parameters):
 
 def validate_tree(definition, depth=1, counter=None):
     """Embedded snapshots cannot reference IDs or form live dependency cycles."""
-    from candlelab.domain.strategies import REGISTRY
+    from candlelab.domain.strategies import strategy_spec
 
     counter = counter if counter is not None else [0]
     if depth > 4:
         raise ValueError("Combinações aceitam até 4 níveis de agrupamento.")
     if definition.kind != "custom":
-        spec = REGISTRY.get(definition.strategy_id)
+        spec = strategy_spec(definition.strategy_id)
         if depth > 1 and (not spec or not combinable(definition.strategy_id, spec)):
             raise ValueError("Combinação publicada incompatível com composição Spot OHLCV.")
         counter[0] += 1
@@ -163,12 +164,12 @@ def validate_tree(definition, depth=1, counter=None):
 
 def auxiliary_sources(strategy_id, parameters):
     """Yield each auxiliary leaf, including snapshots embedded in nested groups."""
-    from candlelab.domain.strategies import REGISTRY
+    from candlelab.domain.strategies import strategy_spec
 
     if strategy_id == CUSTOM_ID:
         definition = CombinationDefinition.model_validate_json(parameters["definition_json"])
         yield from definition_auxiliary_sources(definition)
-    elif REGISTRY[strategy_id].required_data:
+    elif strategy_spec(strategy_id).required_data:
         yield strategy_id, parameters
 
 
@@ -206,24 +207,24 @@ def grid_member(member):
 
 
 def has_signal(definition):
-    from candlelab.domain.strategies import REGISTRY
+    from candlelab.domain.strategies import strategy_spec
 
     if definition.kind != "custom":
-        return REGISTRY[definition.strategy_id].composition_role == "signal"
+        return strategy_spec(definition.strategy_id).composition_role == "signal"
     return any(member_role(member) == "signal" for member in definition.members)
 
 
 def member_role(member):
-    from candlelab.domain.strategies import REGISTRY
+    from candlelab.domain.strategies import strategy_spec
 
     if member.combination is not None:
         definition = member.combination
         return (
             "signal"
             if definition.kind == "custom"
-            else REGISTRY[definition.strategy_id].composition_role
+            else strategy_spec(definition.strategy_id).composition_role
         )
-    return REGISTRY[member.strategy_id].composition_role
+    return strategy_spec(member.strategy_id).composition_role
 
 
 # Resolve the forward annotation after both models exist.
@@ -337,7 +338,7 @@ class CombinedStrategy:
                 for result, role in zip(evaluations, roles)
                 if role == "signal" or (side == "SELL" and role == "exit")
             ]
-            matched = bool(votes) and (all(votes) if rule == "all" else any(votes))
+            matched = bool(votes) and votes_match(votes, rule)
             if side == "BUY" and grid is not None:
                 matched = matched and grid.side == "BUY"
             if matched and (side == "SELL" or permitted):

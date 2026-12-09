@@ -5,6 +5,8 @@ from fractions import Fraction
 
 from candlelab.domain.observation import observe, observe_candle
 from candlelab.domain.errors import invalid
+from candlelab.domain.risk import update_drawdown, drawdown_percent
+from candlelab.domain.execution_events import append_event
 from candlelab.domain.numbers import MONEY_CONTEXT, NUMERIC_POLICY, wire
 from candlelab.domain.strategies import resolve
 from candlelab.domain.orders import OrderIntent, purchase_quantity
@@ -35,7 +37,7 @@ def simulate(
     from candlelab.domain.indicators.runtime import bind_indicators
 
     bind_indicators(strategy)
-    from candlelab.domain.report_stop_strategies import SPECS as STOP_STRATEGIES
+    from candlelab.domain.report_stop_strategies import is_stop_strategy
     from candlelab.domain.stop_orders import StopOrderIntent
 
     from candlelab.domain.report_final_strategies import PROTECTED_IDS
@@ -46,7 +48,7 @@ def simulate(
         return simulate_protected(
             candles, strategy_id, strategy, initial_cash, fee_rate, quantity_step, heartbeat
         )
-    stop_mode = strategy_id in STOP_STRATEGIES
+    stop_mode = is_stop_strategy(strategy_id)
     if strategy_id in ("ARBITRAGE@1", "PAIRS_TRADING@1"):
         from candlelab.domain.external_engine import simulate_external
 
@@ -80,18 +82,7 @@ def simulate(
     last = None
 
     def event(kind, side, anchor, at, **extra):
-        seq = len(events) + 1
-        item = {
-            "id": f"event-{seq}",
-            "seq": seq,
-            "kind": kind,
-            "side": side,
-            "open_time_ms": anchor,
-            "occurred_at_ms": at,
-            **extra,
-        }
-        events.append(item)
-        return item
+        return append_event(events, kind, side, anchor, at, **extra)
 
     with localcontext(MONEY_CONTEXT) as context:
         context.traps[Inexact] = True
@@ -268,8 +259,7 @@ def simulate(
             if value > Decimal("1e48"):
                 raise invalid("financial", "Patrimônio excede o limite de 10^48 USDT.")
             equity.append({"open_time_ms": candle.open_time_ms, "equity": wire(value)})
-            peak = max(peak, value)
-            max_drawdown = max(max_drawdown, Fraction(peak - value) / Fraction(peak))
+            peak, max_drawdown = update_drawdown(peak, max_drawdown, value)
         if last is None:
             raise invalid("dataset", "Dataset vazio.")
         if pending:
@@ -325,8 +315,7 @@ def simulate(
                 )
             )
             equity[-1]["equity"] = wire(cash)
-            peak = max(peak, cash)
-            max_drawdown = max(max_drawdown, Fraction(peak - cash) / Fraction(peak))
+            peak, max_drawdown = update_drawdown(peak, max_drawdown, cash)
         position_value = qty * last.close
         final_equity = cash + position_value
         unrealized = position_value - cost
@@ -348,9 +337,7 @@ def simulate(
             "sell_fills": sells,
             "closed_trades": sells,
             "win_rate_pct": wire(Decimal(wins) / sells * 100) if sells else None,
-            "max_drawdown_pct": wire(
-                Decimal(max_drawdown.numerator) / Decimal(max_drawdown.denominator) * 100
-            ),
+            "max_drawdown_pct": wire(drawdown_percent(max_drawdown)),
         }
     return {
         "summary": summary,

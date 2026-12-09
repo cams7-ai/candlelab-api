@@ -109,13 +109,13 @@ def strategy_series(strategy_id, parameters):
 
     if strategy_id in SPECS:
         return report_series(strategy_id)
-    from candlelab.domain.report_stop_strategies import SPECS as STOP_SPECS, stop_series
+    from candlelab.domain.report_stop_strategies import is_stop_strategy, stop_series
 
-    if strategy_id in STOP_SPECS:
+    if is_stop_strategy(strategy_id):
         return stop_series(strategy_id)
-    from candlelab.domain.report_final_strategies import SPECS as FINAL_SPECS, final_series
+    from candlelab.domain.report_final_strategies import is_final_strategy, final_series
 
-    if strategy_id in FINAL_SPECS:
+    if is_final_strategy(strategy_id):
         return final_series(strategy_id)
     kind = strategy_id.split("@", 1)[0]
     keys = OUTPUTS[kind]

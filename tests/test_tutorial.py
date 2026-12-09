@@ -80,17 +80,17 @@ def run(kind, data, parameters=None, rows=None):
 
 
 def resolve_spec(kind):
-    from candlelab.domain.strategies import REGISTRY
+    from candlelab.domain.strategies import strategy_spec
 
-    return REGISTRY[kind]
+    return strategy_spec(kind)
 
 
 def test_catalog_matches_all_tutorial_sections():
     items = catalog()
-    assert len(items) == 64
-    assert sum(i["category"] == "individual" for i in items) == 51
-    assert sum(i["category"] == "combination" for i in items) == 9
-    assert len({i["id"] for i in items}) == 64
+    assert len(items) == 56
+    assert sum(i["category"] == "individual" for i in items) == 45
+    assert sum(i["category"] == "combination" for i in items) == 7
+    assert len({i["id"] for i in items}) == 56
 
 
 def test_bollinger_population_variance_wilder_and_macd():

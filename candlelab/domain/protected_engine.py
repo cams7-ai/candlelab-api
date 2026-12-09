@@ -8,9 +8,12 @@ from decimal import Decimal as D, Inexact, localcontext
 
 from candlelab.domain.observation import observe, observe_candle
 from candlelab.domain.errors import invalid
+from candlelab.domain.execution_events import append_event
 from candlelab.domain.numbers import MONEY_CONTEXT, INDICATOR_CONTEXT, NUMERIC_POLICY, wire
 from candlelab.domain.portfolio import Portfolio
 from candlelab.domain.report_final_strategies import slippage_rate
+from candlelab.domain.risk import atr_stop_price, trailing_atr, percentage_stop
+from candlelab.domain.orders import slippage_price, allocation_budget
 
 
 class RiskState:
@@ -38,7 +41,7 @@ class RiskState:
                     self.p.tick
                 ) * self.p.target_ticks
             if self.kind == "ratings":
-                stop = self.entry_price - D(self.p.stop_atr) * self.entry_atr
+                stop = atr_stop_price(self.entry_price, self.entry_atr, self.p.stop_atr)
                 return max(stop, self.trailing) if self.trailing is not None else stop, None
         return None, None
 
@@ -56,8 +59,8 @@ class RiskState:
 
     def budget(self, portfolio):
         if self.kind == "greedy":
-            return min(portfolio.cash, portfolio.initial * D(self.p.entry_budget_pct) / 100)
-        return portfolio.cash * D(self.p.allocation_pct) / 100
+            return min(portfolio.cash, allocation_budget(portfolio.initial, self.p.entry_budget_pct))
+        return allocation_budget(portfolio.cash, self.p.allocation_pct)
 
     def bought(self, first, price, atr):
         self.daily_fills += 1
@@ -82,16 +85,13 @@ class RiskState:
                     self.peak_price
                     >= self.entry_price + D(self.p.trail_activation_atr) * self.entry_atr
                 ):
-                    candidate = self.peak_price - D(self.p.trail_distance_atr) * self.entry_atr
-                    self.trailing = (
-                        candidate if self.trailing is None else max(self.trailing, candidate)
+                    self.trailing = trailing_atr(
+                        self.peak_price, self.entry_atr, self.p.trail_distance_atr, self.trailing
                     )
         equity = portfolio.equity(c.close)
         self.daily_peak = max(self.daily_peak, equity)
         self.exit_pending = False
-        if self.kind == "daily" and equity <= self.daily_peak * (
-            1 - D(self.p.daily_loss_pct) / 100
-        ):
+        if self.kind == "daily" and percentage_stop(equity, self.daily_peak, self.p.daily_loss_pct):
             self.blocked, self.exit_pending = True, bool(portfolio.qty)
 
     def series(self, portfolio):
@@ -129,17 +129,7 @@ def simulate_protected(
     slip = slippage_rate(p)
 
     def event(kind, side, candle, at, **extra):
-        item = dict(
-            id=f"event-{len(events) + 1}",
-            seq=len(events) + 1,
-            kind=kind,
-            side=side,
-            open_time_ms=candle.open_time_ms,
-            occurred_at_ms=at,
-            **extra,
-        )
-        events.append(item)
-        return item
+        return append_event(events, kind, side, candle.open_time_ms, at, **extra)
 
     def skip(signal, c, reason, at=None):
         return event(
@@ -185,7 +175,7 @@ def simulate_protected(
                 )
 
     def sell(c, base, signal, reason, resolution):
-        price = base * (1 - slip)
+        price = slippage_price(base, slip, "SELL")
         at = c.open_time_ms if resolution == "OPEN" else c.close_time_ms
 
         def record(qty, effective, gross, fee):
@@ -294,7 +284,7 @@ def simulate_protected(
                     reason = risk.buy_block(portfolio)
                     if reason is None and kind == "ratings" and pending["entry_atr"] is None:
                         reason = "INSUFFICIENT_ENTRY_ATR"
-                    price = c.open * (1 + slip)
+                    price = slippage_price(c.open, slip, "BUY")
                     if reason is None:
                         first = not portfolio.qty
 

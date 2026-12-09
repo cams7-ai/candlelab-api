@@ -41,10 +41,10 @@ def scenarios():
 
 
 def digest(strategy_id, case):
-    from candlelab.domain.strategies import REGISTRY
+    from candlelab.domain.strategies import strategy_spec
 
     data, overrides = scenarios()[case]
-    fields = REGISTRY[strategy_id].parameters.model_fields
+    fields = strategy_spec(strategy_id).parameters.model_fields
     parameters = {key: value for key, value in overrides.items() if key in fields}
     result = run(strategy_id, data, parameters)
     return hashlib.sha256(json.dumps(result, sort_keys=True).encode()).hexdigest()

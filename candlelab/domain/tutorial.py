@@ -1,5 +1,6 @@
 """Executable rules from the tutorial, with explicit simulation assumptions."""
 
+from candlelab.domain.strategy_rules import over
 from collections import deque
 
 from decimal import localcontext
@@ -83,14 +84,7 @@ class TutorialStrategy:
         values, ready, buy, sell, order = {}, False, False, False, None
         reason = "RULE_NOT_MET"
         fast, slow = features["fast"], features["slow"]
-        cross = (
-            fast is not None
-            and slow is not None
-            and old.get("fast") is not None
-            and old.get("slow") is not None
-            and old["fast"] <= old["slow"]
-            and fast > slow
-        )
+        cross = over(fast, slow, old.get("fast"), old.get("slow"))
         frame = RuleContext(
             {
                 **features,

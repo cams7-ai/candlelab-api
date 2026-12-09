@@ -9,7 +9,7 @@ from candlelab.domain.errors import AppError
 from candlelab.domain.indicators.runtime import IndicatorGraph, bind_indicators, indicator_catalog
 from candlelab.domain.orders import OrderIntent, purchase_quantity
 from candlelab.domain.series import strategy_series
-from candlelab.domain.strategies import REGISTRY, resolve
+from candlelab.domain.strategies import strategy_spec, REGISTRY, resolve
 from test_tutorial import candles, run
 
 
@@ -77,7 +77,7 @@ def test_nested_composition_shares_dependencies_without_sharing_portfolio():
 @pytest.mark.parametrize("strategy_id", [key for key in REGISTRY if key != "CUSTOM_COMBINATION@1"])
 def test_every_published_value_has_explicit_metadata(strategy_id):
     data = candles([100] * 40 + [80, 85, 95, 110, 115, 100] * 8)
-    spec = REGISTRY[strategy_id]
+    spec = strategy_spec(strategy_id)
     parameters = spec.parameters().model_dump()
     if spec.required_data:
         from test_tutorial import auxiliary

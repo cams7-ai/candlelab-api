@@ -1,0 +1,5525 @@
+{
+  "catalog": [
+    {
+      "id": "SMA_CROSS@1",
+      "name": "Cruzamento SMA",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "short_window": {
+            "default": 9,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Short Window",
+            "type": "integer"
+          },
+          "long_window": {
+            "default": 21,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Long Window",
+            "type": "integer"
+          }
+        },
+        "title": "CrossParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "short_window": 9,
+        "long_window": 21
+      },
+      "category": "legacy",
+      "rules": "",
+      "limitations": "",
+      "required_data": [],
+      "combinable": true,
+      "composition_role": "signal",
+      "components": []
+    },
+    {
+      "id": "EMA_CROSS@1",
+      "name": "Cruzamento EMA",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "short_window": {
+            "default": 9,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Short Window",
+            "type": "integer"
+          },
+          "long_window": {
+            "default": 21,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Long Window",
+            "type": "integer"
+          }
+        },
+        "title": "CrossParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "short_window": 9,
+        "long_window": 21
+      },
+      "category": "legacy",
+      "rules": "",
+      "limitations": "",
+      "required_data": [],
+      "combinable": true,
+      "composition_role": "signal",
+      "components": []
+    },
+    {
+      "id": "RSI_REVERSION@1",
+      "name": "Reversão RSI",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "period": {
+            "default": 14,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Period",
+            "type": "integer"
+          },
+          "oversold": {
+            "default": "30",
+            "description": "Decimal: 0 < oversold < overbought < 100.",
+            "maxLength": 40,
+            "pattern": "^[0-9]+(?:\\.[0-9]+)?$",
+            "title": "Oversold",
+            "type": "string",
+            "x-decimal-exclusiveMaximum": "100",
+            "x-decimal-exclusiveMinimum": "0"
+          },
+          "overbought": {
+            "default": "70",
+            "description": "Decimal: oversold < overbought < 100.",
+            "maxLength": 40,
+            "pattern": "^[0-9]+(?:\\.[0-9]+)?$",
+            "title": "Overbought",
+            "type": "string",
+            "x-decimal-exclusiveMaximum": "100",
+            "x-decimal-exclusiveMinimum": "0"
+          }
+        },
+        "title": "RSIParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "period": 14,
+        "oversold": "30",
+        "overbought": "70"
+      },
+      "category": "legacy",
+      "rules": "",
+      "limitations": "",
+      "required_data": [],
+      "combinable": true,
+      "composition_role": "signal",
+      "components": []
+    },
+    {
+      "id": "SMA_RSI_FILTER@1",
+      "name": "SMA com confirmação RSI",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "short_window": {
+            "default": 9,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Short Window",
+            "type": "integer"
+          },
+          "long_window": {
+            "default": 21,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Long Window",
+            "type": "integer"
+          },
+          "rsi_period": {
+            "default": 14,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Rsi Period",
+            "type": "integer"
+          },
+          "rsi_confirmation_min": {
+            "default": "50",
+            "description": "Decimal em [0,100].",
+            "maxLength": 40,
+            "pattern": "^[0-9]+(?:\\.[0-9]+)?$",
+            "title": "Rsi Confirmation Min",
+            "type": "string",
+            "x-decimal-maximum": "100",
+            "x-decimal-minimum": "0"
+          }
+        },
+        "title": "FilterParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "short_window": 9,
+        "long_window": 21,
+        "rsi_period": 14,
+        "rsi_confirmation_min": "50"
+      },
+      "category": "legacy",
+      "rules": "",
+      "limitations": "",
+      "required_data": [],
+      "combinable": true,
+      "composition_role": "signal",
+      "components": [
+        {
+          "strategy_id": "SMA_CROSS@1",
+          "role": "signal"
+        },
+        {
+          "strategy_id": "RSI_CONFIRMATION@1",
+          "role": "filter"
+        }
+      ]
+    },
+    {
+      "id": "TREND_FOLLOWING@1",
+      "name": "Trend Following",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "stop_pct": {
+            "default": "3",
+            "maxLength": 40,
+            "pattern": "^-?\\d+(?:\\.\\d+)?$",
+            "title": "Stop no fechamento (%)",
+            "type": "string",
+            "x-max": "100",
+            "x-min": "0.01"
+          },
+          "short_window": {
+            "default": 8,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Short Window",
+            "type": "integer"
+          },
+          "long_window": {
+            "default": 21,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Long Window",
+            "type": "integer"
+          }
+        },
+        "title": "TREND_FOLLOWINGParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "stop_pct": "3",
+        "short_window": 8,
+        "long_window": 21
+      },
+      "category": "individual",
+      "rules": "EMA curta cruza acima da longa e preço acima de ambas; saída ao perder EMA longa.",
+      "limitations": "Congestão provoca cruzamentos falsos.",
+      "required_data": [],
+      "combinable": true,
+      "composition_role": "signal",
+      "components": []
+    },
+    {
+      "id": "MOMENTUM@1",
+      "name": "Momentum",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "stop_pct": {
+            "default": "3",
+            "maxLength": 40,
+            "pattern": "^-?\\d+(?:\\.\\d+)?$",
+            "title": "Stop no fechamento (%)",
+            "type": "string",
+            "x-max": "100",
+            "x-min": "0.01"
+          },
+          "roc_period": {
+            "default": 5,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Roc Period",
+            "type": "integer"
+          },
+          "ema_period": {
+            "default": 10,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Ema Period",
+            "type": "integer"
+          },
+          "volume_period": {
+            "default": 20,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Volume Period",
+            "type": "integer"
+          }
+        },
+        "title": "MOMENTUMParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "stop_pct": "3",
+        "roc_period": 5,
+        "ema_period": 10,
+        "volume_period": 20
+      },
+      "category": "individual",
+      "rules": "ROC positivo crescente, EMA ascendente e volume acima da média anterior; saída na desaceleração.",
+      "limitations": "Entradas tardias podem sofrer reversão.",
+      "required_data": [],
+      "combinable": true,
+      "composition_role": "signal",
+      "components": []
+    },
+    {
+      "id": "MEAN_REVERSION@1",
+      "name": "Mean Reversion",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "stop_pct": {
+            "default": "3",
+            "maxLength": 40,
+            "pattern": "^-?\\d+(?:\\.\\d+)?$",
+            "title": "Stop no fechamento (%)",
+            "type": "string",
+            "x-max": "100",
+            "x-min": "0.01"
+          },
+          "period": {
+            "default": 20,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Period",
+            "type": "integer"
+          },
+          "deviations": {
+            "default": "2",
+            "maxLength": 40,
+            "pattern": "^-?\\d+(?:\\.\\d+)?$",
+            "title": "Desvios Bollinger",
+            "type": "string",
+            "x-max": "10",
+            "x-min": "0.1"
+          },
+          "adx_period": {
+            "default": 14,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Adx Period",
+            "type": "integer"
+          },
+          "adx_limit": {
+            "default": "25",
+            "maxLength": 40,
+            "pattern": "^-?\\d+(?:\\.\\d+)?$",
+            "title": "ADX máximo",
+            "type": "string",
+            "x-max": "100",
+            "x-min": "0"
+          }
+        },
+        "title": "MEAN_REVERSIONParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "stop_pct": "3",
+        "period": 20,
+        "deviations": "2",
+        "adx_period": 14,
+        "adx_limit": "25"
+      },
+      "category": "individual",
+      "rules": "Retorno à banda inferior com ADX baixo; saída na média.",
+      "limitations": "Tendência de baixa pode persistir. Versão histórica @1; para novas análises use MEAN_REVERSION@2, que corrige a regra de entrada/seleção. Configurações antigas não são migradas automaticamente.",
+      "required_data": [],
+      "combinable": true,
+      "composition_role": "signal",
+      "components": []
+    },
+    {
+      "id": "GRID_TRADING@1",
+      "name": "Grid Trading",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "stop_pct": {
+            "default": "3",
+            "maxLength": 40,
+            "pattern": "^-?\\d+(?:\\.\\d+)?$",
+            "title": "Stop no fechamento (%)",
+            "type": "string",
+            "x-max": "100",
+            "x-min": "0.01"
+          },
+          "lookback": {
+            "default": 20,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Lookback",
+            "type": "integer"
+          },
+          "levels": {
+            "default": 5,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Levels",
+            "type": "integer"
+          },
+          "spacing_mode": {
+            "default": "range",
+            "description": "Por níveis mantém a grade original; ATR usa o multiplicador de espaçamento.",
+            "enum": [
+              "range",
+              "atr"
+            ],
+            "title": "Modo de espaçamento",
+            "type": "string",
+            "x-enum-labels": {
+              "atr": "Por ATR",
+              "range": "Por níveis"
+            }
+          },
+          "atr_period": {
+            "default": 14,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Atr Period",
+            "type": "integer"
+          },
+          "atr_multiple": {
+            "default": "1",
+            "maxLength": 40,
+            "pattern": "^-?\\d+(?:\\.\\d+)?$",
+            "title": "Espaçamento ATR",
+            "type": "string",
+            "x-max": "20",
+            "x-min": "0.1"
+          }
+        },
+        "title": "GRID_TRADINGParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "stop_pct": "3",
+        "lookback": 20,
+        "levels": 5,
+        "spacing_mode": "range",
+        "atr_period": 14,
+        "atr_multiple": "1"
+      },
+      "category": "individual",
+      "rules": "Grade congelada na primeira janela; uma ordem por candle e um lote de inventário por ciclo.",
+      "limitations": "Ordens limitadas simuladas pelo OHLC; sem fila ou fills parciais.",
+      "required_data": [],
+      "combinable": true,
+      "composition_role": "signal",
+      "components": []
+    },
+    {
+      "id": "BREAKOUT@1",
+      "name": "Breakout",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "stop_pct": {
+            "default": "3",
+            "maxLength": 40,
+            "pattern": "^-?\\d+(?:\\.\\d+)?$",
+            "title": "Stop no fechamento (%)",
+            "type": "string",
+            "x-max": "100",
+            "x-min": "0.01"
+          },
+          "lookback": {
+            "default": 20,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Lookback",
+            "type": "integer"
+          },
+          "atr_period": {
+            "default": 14,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Atr Period",
+            "type": "integer"
+          },
+          "atr_multiple": {
+            "default": "2",
+            "maxLength": 40,
+            "pattern": "^-?\\d+(?:\\.\\d+)?$",
+            "title": "Trailing ATR",
+            "type": "string",
+            "x-max": "20",
+            "x-min": "0.1"
+          },
+          "min_atr_pct": {
+            "default": "0.1",
+            "maxLength": 40,
+            "pattern": "^-?\\d+(?:\\.\\d+)?$",
+            "title": "ATR mínimo (%)",
+            "type": "string",
+            "x-max": "100",
+            "x-min": "0"
+          }
+        },
+        "title": "BREAKOUTParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "stop_pct": "3",
+        "lookback": 20,
+        "atr_period": 14,
+        "atr_multiple": "2",
+        "min_atr_pct": "0.1"
+      },
+      "category": "individual",
+      "rules": "Fechamento acima da máxima anterior com filtro ATR; saída no nível rompido ou trailing ATR.",
+      "limitations": "Gaps e rompimentos falsos.",
+      "required_data": [],
+      "combinable": true,
+      "composition_role": "signal",
+      "components": []
+    },
+    {
+      "id": "SWING_TRADING@1",
+      "name": "Swing Trading",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "stop_pct": {
+            "default": "3",
+            "maxLength": 40,
+            "pattern": "^-?\\d+(?:\\.\\d+)?$",
+            "title": "Stop no fechamento (%)",
+            "type": "string",
+            "x-max": "100",
+            "x-min": "0.01"
+          },
+          "lookback": {
+            "default": 20,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Lookback",
+            "type": "integer"
+          },
+          "min_reward_risk": {
+            "default": "2",
+            "maxLength": 40,
+            "pattern": "^-?\\d+(?:\\.\\d+)?$",
+            "title": "Retorno/risco mínimo",
+            "type": "string",
+            "x-max": "20",
+            "x-min": "0.1"
+          }
+        },
+        "title": "SWING_TRADINGParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "stop_pct": "3",
+        "lookback": 20,
+        "min_reward_risk": "2"
+      },
+      "category": "individual",
+      "rules": "Reação a suporte anterior com SMA20 e retorno/risco mínimo; saída na resistência.",
+      "limitations": "Suportes e resistências são extremos de janela anterior.",
+      "required_data": [],
+      "combinable": true,
+      "composition_role": "signal",
+      "components": []
+    },
+    {
+      "id": "SCALPING@1",
+      "name": "Scalping",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "auxiliary_json": {
+            "contentMediaType": "application/json",
+            "default": "[]",
+            "maxLength": 8388608,
+            "title": "Dados auxiliares JSON",
+            "type": "string"
+          },
+          "stop_pct": {
+            "default": "3",
+            "maxLength": 40,
+            "pattern": "^-?\\d+(?:\\.\\d+)?$",
+            "title": "Stop no fechamento (%)",
+            "type": "string",
+            "x-max": "100",
+            "x-min": "0.01"
+          },
+          "max_spread_bps": {
+            "default": "10",
+            "maxLength": 40,
+            "pattern": "^-?\\d+(?:\\.\\d+)?$",
+            "title": "Spread máximo (bps)",
+            "type": "string",
+            "x-max": "1000",
+            "x-min": "0"
+          },
+          "target_pct": {
+            "default": "0.5",
+            "maxLength": 40,
+            "pattern": "^-?\\d+(?:\\.\\d+)?$",
+            "title": "Alvo (%)",
+            "type": "string",
+            "x-max": "100",
+            "x-min": "0.01"
+          },
+          "max_hold": {
+            "default": 3,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Max Hold",
+            "type": "integer"
+          }
+        },
+        "title": "SCALPINGParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "auxiliary_json": "[]",
+        "stop_pct": "3",
+        "max_spread_bps": "10",
+        "target_pct": "0.5",
+        "max_hold": 3
+      },
+      "category": "individual",
+      "rules": "Recuperação da VWAP diária UTC com spread estreito e fluxo positivo; alvo/stop/tempo.",
+      "limitations": "Candles não reproduzem latência; execução usa quotes auxiliares e capacidade.",
+      "required_data": [
+        "bid",
+        "ask",
+        "flow",
+        "capacity_base"
+      ],
+      "combinable": false,
+      "composition_role": "signal",
+      "components": []
+    },
+    {
+      "id": "ARBITRAGE@1",
+      "name": "Arbitragem",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "auxiliary_json": {
+            "contentMediaType": "application/json",
+            "default": "[]",
+            "maxLength": 8388608,
+            "title": "Dados auxiliares JSON",
+            "type": "string"
+          },
+          "min_edge_bps": {
+            "default": "1",
+            "maxLength": 40,
+            "pattern": "^-?\\d+(?:\\.\\d+)?$",
+            "title": "Margem líquida mínima (bps)",
+            "type": "string",
+            "x-max": "1000",
+            "x-min": "0"
+          },
+          "transfer_rate": {
+            "default": "0",
+            "maxLength": 40,
+            "pattern": "^-?\\d+(?:\\.\\d+)?$",
+            "title": "Custo proporcional adicional",
+            "type": "string",
+            "x-max": "0.5",
+            "x-min": "0"
+          }
+        },
+        "title": "ARBITRAGEParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "auxiliary_json": "[]",
+        "min_edge_bps": "1",
+        "transfer_rate": "0"
+      },
+      "category": "individual",
+      "rules": "Compra no ask de A e venda simultânea no bid de B, ou direção inversa, se margem líquida positiva.",
+      "limitations": "Inventário pré-financiado nos mercados; duas pernas atômicas simuladas, sem transferências reais.",
+      "required_data": [
+        "bid",
+        "ask",
+        "bid_b",
+        "ask_b",
+        "capacity_base"
+      ],
+      "combinable": false,
+      "composition_role": "signal",
+      "components": []
+    },
+    {
+      "id": "DCA@1",
+      "name": "DCA — compras periódicas",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "every_candles": {
+            "default": 24,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Every Candles",
+            "type": "integer"
+          },
+          "start_index": {
+            "default": 1,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Start Index",
+            "type": "integer"
+          }
+        },
+        "title": "DCAParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "every_candles": 24,
+        "start_index": 1
+      },
+      "category": "individual",
+      "rules": "Três compras de orçamento igual (caixa inicial/3 incluindo taxa); não força venda.",
+      "limitations": "Acumulação mantém risco de queda; passo pode deixar saldo residual.",
+      "required_data": [],
+      "combinable": false,
+      "composition_role": "signal",
+      "components": []
+    },
+    {
+      "id": "MARKET_MAKING@1",
+      "name": "Market Making",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "auxiliary_json": {
+            "contentMediaType": "application/json",
+            "default": "[]",
+            "maxLength": 8388608,
+            "title": "Dados auxiliares JSON",
+            "type": "string"
+          },
+          "stop_pct": {
+            "default": "3",
+            "maxLength": 40,
+            "pattern": "^-?\\d+(?:\\.\\d+)?$",
+            "title": "Stop no fechamento (%)",
+            "type": "string",
+            "x-max": "100",
+            "x-min": "0.01"
+          }
+        },
+        "title": "MARKET_MAKINGParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "auxiliary_json": "[]",
+        "stop_pct": "3"
+      },
+      "category": "individual",
+      "rules": "Cotação passiva no bid/ask observado; próxima observação confirma fill explícito da ordem anterior.",
+      "limitations": "Flags devem corresponder à cotação anterior; fila e seleção adversa dependem da fonte importada.",
+      "required_data": [
+        "bid",
+        "ask",
+        "capacity_base",
+        "maker_buy_filled",
+        "maker_sell_filled"
+      ],
+      "combinable": false,
+      "composition_role": "signal",
+      "components": []
+    },
+    {
+      "id": "PAIRS_TRADING@1",
+      "name": "Pairs Trading",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "auxiliary_json": {
+            "contentMediaType": "application/json",
+            "default": "[]",
+            "maxLength": 8388608,
+            "title": "Dados auxiliares JSON",
+            "type": "string"
+          },
+          "stop_pct": {
+            "default": "3",
+            "maxLength": 40,
+            "pattern": "^-?\\d+(?:\\.\\d+)?$",
+            "title": "Stop no fechamento (%)",
+            "type": "string",
+            "x-max": "100",
+            "x-min": "0.01"
+          },
+          "period": {
+            "default": 20,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Period",
+            "type": "integer"
+          },
+          "entry_z": {
+            "default": "2",
+            "maxLength": 40,
+            "pattern": "^-?\\d+(?:\\.\\d+)?$",
+            "title": "Z-score de entrada",
+            "type": "string",
+            "x-max": "10",
+            "x-min": "0.1"
+          },
+          "stop_z": {
+            "default": "4",
+            "maxLength": 40,
+            "pattern": "^-?\\d+(?:\\.\\d+)?$",
+            "title": "Z-score de stop",
+            "type": "string",
+            "x-max": "20",
+            "x-min": "0.2"
+          },
+          "borrow_rate_per_candle": {
+            "default": "0.00001",
+            "maxLength": 40,
+            "pattern": "^-?\\d+(?:\\.\\d+)?$",
+            "title": "Empréstimo ETH por candle",
+            "type": "string",
+            "x-max": "0.1",
+            "x-min": "0"
+          }
+        },
+        "title": "PAIRS_TRADINGParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "auxiliary_json": "[]",
+        "stop_pct": "3",
+        "period": 20,
+        "entry_z": "2",
+        "stop_z": "4",
+        "borrow_rate_per_candle": "0.00001"
+      },
+      "category": "individual",
+      "rules": "Z-score causal BTC/ETH: compra BTC e vende ETH a descoberto com nocionais iguais; encerra as duas pernas na normalização/stop.",
+      "limitations": "Simulação com colateral e empréstimo de ETH; não é execução Spot de uma carteira long/short real.",
+      "required_data": [
+        "eth_price",
+        "eth_close"
+      ],
+      "combinable": false,
+      "composition_role": "signal",
+      "components": []
+    },
+    {
+      "id": "MACHINE_LEARNING@1",
+      "name": "Machine Learning",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "auxiliary_json": {
+            "contentMediaType": "application/json",
+            "default": "[]",
+            "maxLength": 8388608,
+            "title": "Dados auxiliares JSON",
+            "type": "string"
+          },
+          "stop_pct": {
+            "default": "3",
+            "maxLength": 40,
+            "pattern": "^-?\\d+(?:\\.\\d+)?$",
+            "title": "Stop no fechamento (%)",
+            "type": "string",
+            "x-max": "100",
+            "x-min": "0.01"
+          },
+          "buy_probability": {
+            "default": "0.6",
+            "maxLength": 40,
+            "pattern": "^-?\\d+(?:\\.\\d+)?$",
+            "title": "Probabilidade de entrada",
+            "type": "string",
+            "x-max": "1",
+            "x-min": "0"
+          },
+          "sell_probability": {
+            "default": "0.5",
+            "maxLength": 40,
+            "pattern": "^-?\\d+(?:\\.\\d+)?$",
+            "title": "Probabilidade de saída",
+            "type": "string",
+            "x-max": "1",
+            "x-min": "0"
+          }
+        },
+        "title": "MACHINE_LEARNINGParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "auxiliary_json": "[]",
+        "stop_pct": "3",
+        "buy_probability": "0.6",
+        "sell_probability": "0.5"
+      },
+      "category": "individual",
+      "rules": "Compra acima do limiar externo; vende abaixo do limiar de saída ou stop.",
+      "limitations": "Modelo e probabilidades são importados; declaração temporal não comprova calibração ou validação.",
+      "required_data": [
+        "probability",
+        "trained_until_ms",
+        "model_id"
+      ],
+      "combinable": false,
+      "composition_role": "signal",
+      "components": []
+    },
+    {
+      "id": "EMA_ADX_ATR@1",
+      "name": "Trend Following + ADX + ATR",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "stop_pct": {
+            "default": "3",
+            "maxLength": 40,
+            "pattern": "^-?\\d+(?:\\.\\d+)?$",
+            "title": "Stop no fechamento (%)",
+            "type": "string",
+            "x-max": "100",
+            "x-min": "0.01"
+          },
+          "short_window": {
+            "default": 8,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Short Window",
+            "type": "integer"
+          },
+          "long_window": {
+            "default": 21,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Long Window",
+            "type": "integer"
+          },
+          "atr_period": {
+            "default": 14,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Atr Period",
+            "type": "integer"
+          },
+          "atr_multiple": {
+            "default": "2",
+            "maxLength": 40,
+            "pattern": "^-?\\d+(?:\\.\\d+)?$",
+            "title": "Trailing ATR",
+            "type": "string",
+            "x-max": "20",
+            "x-min": "0.1"
+          },
+          "adx_limit": {
+            "default": "25",
+            "maxLength": 40,
+            "pattern": "^-?\\d+(?:\\.\\d+)?$",
+            "title": "ADX mínimo",
+            "type": "string",
+            "x-max": "100",
+            "x-min": "0"
+          }
+        },
+        "title": "EMA_ADX_ATRParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "stop_pct": "3",
+        "short_window": 8,
+        "long_window": 21,
+        "atr_period": 14,
+        "atr_multiple": "2",
+        "adx_limit": "25"
+      },
+      "category": "combination",
+      "rules": "EMA curta acima da longa, ADX forte e confirmação de alta; saída por trailing ATR.",
+      "limitations": "ADX tem atraso; parâmetros precisam de validação fora da amostra.",
+      "required_data": [],
+      "combinable": true,
+      "composition_role": "signal",
+      "components": [
+        {
+          "strategy_id": "EMA_DIRECTION@1",
+          "role": "signal"
+        },
+        {
+          "strategy_id": "ADX_CONFIRMATION@1",
+          "role": "filter"
+        },
+        {
+          "strategy_id": "ATR_EXIT@1",
+          "role": "exit"
+        }
+      ]
+    },
+    {
+      "id": "RSI_BOLLINGER@1",
+      "name": "RSI + Bollinger Bands",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "stop_pct": {
+            "default": "3",
+            "maxLength": 40,
+            "pattern": "^-?\\d+(?:\\.\\d+)?$",
+            "title": "Stop no fechamento (%)",
+            "type": "string",
+            "x-max": "100",
+            "x-min": "0.01"
+          },
+          "period": {
+            "default": 20,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Period",
+            "type": "integer"
+          },
+          "deviations": {
+            "default": "2",
+            "maxLength": 40,
+            "pattern": "^-?\\d+(?:\\.\\d+)?$",
+            "title": "Desvios Bollinger",
+            "type": "string",
+            "x-max": "10",
+            "x-min": "0.1"
+          },
+          "rsi_period": {
+            "default": 14,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Rsi Period",
+            "type": "integer"
+          },
+          "recovery": {
+            "default": "30",
+            "maxLength": 40,
+            "pattern": "^-?\\d+(?:\\.\\d+)?$",
+            "title": "Recuperação RSI",
+            "type": "string",
+            "x-max": "99",
+            "x-min": "1"
+          }
+        },
+        "title": "RSI_BOLLINGERParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "stop_pct": "3",
+        "period": 20,
+        "deviations": "2",
+        "rsi_period": 14,
+        "recovery": "30"
+      },
+      "category": "combination",
+      "rules": "RSI cruza recuperação e preço retorna à banda inferior no mesmo candle; saída na média.",
+      "limitations": "Sobrevenda não garante reversão. Versão histórica @1; para novas análises use RSI_BOLLINGER@2, que corrige a regra de entrada/seleção. Configurações antigas não são migradas automaticamente.",
+      "required_data": [],
+      "combinable": true,
+      "composition_role": "signal",
+      "components": [
+        {
+          "strategy_id": "BOLLINGER_RECOVERY@1",
+          "role": "signal"
+        },
+        {
+          "strategy_id": "RSI_RECOVERY@1",
+          "role": "filter"
+        }
+      ]
+    },
+    {
+      "id": "BREAKOUT_VOLUME_ATR@1",
+      "name": "Breakout + Volume + ATR",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "stop_pct": {
+            "default": "3",
+            "maxLength": 40,
+            "pattern": "^-?\\d+(?:\\.\\d+)?$",
+            "title": "Stop no fechamento (%)",
+            "type": "string",
+            "x-max": "100",
+            "x-min": "0.01"
+          },
+          "lookback": {
+            "default": 20,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Lookback",
+            "type": "integer"
+          },
+          "atr_period": {
+            "default": 14,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Atr Period",
+            "type": "integer"
+          },
+          "atr_multiple": {
+            "default": "2",
+            "maxLength": 40,
+            "pattern": "^-?\\d+(?:\\.\\d+)?$",
+            "title": "Trailing ATR",
+            "type": "string",
+            "x-max": "20",
+            "x-min": "0.1"
+          },
+          "min_atr_pct": {
+            "default": "0.1",
+            "maxLength": 40,
+            "pattern": "^-?\\d+(?:\\.\\d+)?$",
+            "title": "ATR mínimo (%)",
+            "type": "string",
+            "x-max": "100",
+            "x-min": "0"
+          },
+          "volume_period": {
+            "default": 20,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Volume Period",
+            "type": "integer"
+          },
+          "volume_multiple": {
+            "default": "1",
+            "maxLength": 40,
+            "pattern": "^-?\\d+(?:\\.\\d+)?$",
+            "title": "Volume relativo mínimo",
+            "type": "string",
+            "x-max": "100",
+            "x-min": "0.1"
+          }
+        },
+        "title": "BREAKOUT_VOLUME_ATRParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "stop_pct": "3",
+        "lookback": 20,
+        "atr_period": 14,
+        "atr_multiple": "2",
+        "min_atr_pct": "0.1",
+        "volume_period": 20,
+        "volume_multiple": "1"
+      },
+      "category": "combination",
+      "rules": "Rompimento da máxima anterior com volume maior que média anterior; saída no nível/trailing ATR.",
+      "limitations": "Volume também aumenta em rompimentos falsos.",
+      "required_data": [],
+      "combinable": true,
+      "composition_role": "signal",
+      "components": [
+        {
+          "strategy_id": "BREAKOUT@1",
+          "role": "signal"
+        },
+        {
+          "strategy_id": "VOLUME_CONFIRMATION@1",
+          "role": "filter"
+        },
+        {
+          "strategy_id": "ATR_EXIT@1",
+          "role": "exit"
+        }
+      ]
+    },
+    {
+      "id": "MACD_EMA_RSI@1",
+      "name": "MACD + EMA + RSI",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "stop_pct": {
+            "default": "3",
+            "maxLength": 40,
+            "pattern": "^-?\\d+(?:\\.\\d+)?$",
+            "title": "Stop no fechamento (%)",
+            "type": "string",
+            "x-max": "100",
+            "x-min": "0.01"
+          },
+          "ema_period": {
+            "default": 21,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Ema Period",
+            "type": "integer"
+          },
+          "rsi_period": {
+            "default": 14,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Rsi Period",
+            "type": "integer"
+          },
+          "rsi_min": {
+            "default": "40",
+            "maxLength": 40,
+            "pattern": "^-?\\d+(?:\\.\\d+)?$",
+            "title": "RSI mínimo",
+            "type": "string",
+            "x-max": "100",
+            "x-min": "0"
+          },
+          "rsi_max": {
+            "default": "70",
+            "maxLength": 40,
+            "pattern": "^-?\\d+(?:\\.\\d+)?$",
+            "title": "RSI máximo",
+            "type": "string",
+            "x-max": "100",
+            "x-min": "0"
+          }
+        },
+        "title": "MACD_EMA_RSIParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "stop_pct": "3",
+        "ema_period": 21,
+        "rsi_period": 14,
+        "rsi_min": "40",
+        "rsi_max": "70"
+      },
+      "category": "combination",
+      "rules": "MACD12/26 cruza sinal9, preço acima EMA21 e RSI na faixa; saída na perda de força MACD.",
+      "limitations": "Indicadores derivados do preço não são confirmações independentes.",
+      "required_data": [],
+      "combinable": true,
+      "composition_role": "signal",
+      "components": [
+        {
+          "strategy_id": "MACD_SIGNAL@1",
+          "role": "signal"
+        },
+        {
+          "strategy_id": "EMA_CONFIRMATION@1",
+          "role": "filter"
+        },
+        {
+          "strategy_id": "RSI_RANGE@1",
+          "role": "filter"
+        }
+      ]
+    },
+    {
+      "id": "GRID_ADX_ATR@1",
+      "name": "Grid + ADX + ATR",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "stop_pct": {
+            "default": "3",
+            "maxLength": 40,
+            "pattern": "^-?\\d+(?:\\.\\d+)?$",
+            "title": "Stop no fechamento (%)",
+            "type": "string",
+            "x-max": "100",
+            "x-min": "0.01"
+          },
+          "lookback": {
+            "default": 20,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Lookback",
+            "type": "integer"
+          },
+          "levels": {
+            "default": 5,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Levels",
+            "type": "integer"
+          },
+          "atr_period": {
+            "default": 14,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Atr Period",
+            "type": "integer"
+          },
+          "adx_limit": {
+            "default": "20",
+            "maxLength": 40,
+            "pattern": "^-?\\d+(?:\\.\\d+)?$",
+            "title": "ADX máximo",
+            "type": "string",
+            "x-max": "100",
+            "x-min": "0"
+          },
+          "atr_multiple": {
+            "default": "1",
+            "maxLength": 40,
+            "pattern": "^-?\\d+(?:\\.\\d+)?$",
+            "title": "Espaçamento ATR",
+            "type": "string",
+            "x-max": "20",
+            "x-min": "0.1"
+          }
+        },
+        "title": "GRID_ADX_ATRParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "stop_pct": "3",
+        "lookback": 20,
+        "levels": 5,
+        "atr_period": 14,
+        "adx_limit": "20",
+        "atr_multiple": "1"
+      },
+      "category": "combination",
+      "rules": "Grade em regime ADX baixo, espaçamento ATR congelado; desliga em rompimento ou ADX forte.",
+      "limitations": "Uma ordem por candle, um lote por ciclo; ADX atrasado pode falhar.",
+      "required_data": [],
+      "combinable": true,
+      "composition_role": "signal",
+      "components": [
+        {
+          "strategy_id": "GRID_TRADING@1",
+          "role": "signal",
+          "parameter_overrides": {
+            "spacing_mode": "atr"
+          }
+        },
+        {
+          "strategy_id": "GRID_REGIME@1",
+          "role": "filter",
+          "parameter_overrides": {
+            "regime_action": "disable_grid"
+          }
+        }
+      ]
+    },
+    {
+      "id": "MOMENTUM_RANKING@1",
+      "name": "Momentum + Ranking de moedas",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "auxiliary_json": {
+            "contentMediaType": "application/json",
+            "default": "[]",
+            "maxLength": 8388608,
+            "title": "Dados auxiliares JSON",
+            "type": "string"
+          },
+          "stop_pct": {
+            "default": "3",
+            "maxLength": 40,
+            "pattern": "^-?\\d+(?:\\.\\d+)?$",
+            "title": "Stop no fechamento (%)",
+            "type": "string",
+            "x-max": "100",
+            "x-min": "0.01"
+          },
+          "roc_period": {
+            "default": 5,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Roc Period",
+            "type": "integer"
+          },
+          "ema_period": {
+            "default": 10,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Ema Period",
+            "type": "integer"
+          },
+          "volume_period": {
+            "default": 20,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Volume Period",
+            "type": "integer"
+          },
+          "top_n": {
+            "default": 3,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Top N",
+            "type": "integer"
+          },
+          "min_liquidity": {
+            "default": "1000000",
+            "maxLength": 40,
+            "pattern": "^-?\\d+(?:\\.\\d+)?$",
+            "title": "Liquidez mínima USDT",
+            "type": "string",
+            "x-max": "1000000000000",
+            "x-min": "0"
+          },
+          "min_roc": {
+            "default": "0",
+            "maxLength": 40,
+            "pattern": "^-?\\d+(?:\\.\\d+)?$",
+            "title": "ROC mínimo (%)",
+            "type": "string",
+            "x-max": "1000000",
+            "x-min": "-100"
+          }
+        },
+        "title": "MOMENTUM_RANKINGParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "auxiliary_json": "[]",
+        "stop_pct": "3",
+        "roc_period": 5,
+        "ema_period": 10,
+        "volume_period": 20,
+        "top_n": 3,
+        "min_liquidity": "1000000",
+        "min_roc": "0"
+      },
+      "category": "combination",
+      "rules": "Momentum confirmado e BTC elegível no ranking de ROC de universo líquido; sai quando perde seleção.",
+      "limitations": "Universo e retornos comparáveis são importados; viés de sobrevivência deve ser controlado. Versão histórica @1; para novas análises use MOMENTUM_RANKING@2, que corrige a regra de entrada/seleção. Configurações antigas não são migradas automaticamente.",
+      "required_data": [
+        "universe"
+      ],
+      "combinable": false,
+      "composition_role": "signal",
+      "components": [
+        {
+          "strategy_id": "MOMENTUM@1",
+          "role": "signal"
+        },
+        {
+          "strategy_id": "RANKING_CONFIRMATION@1",
+          "role": "filter"
+        }
+      ]
+    },
+    {
+      "id": "RSI_CONFIRMATION@1",
+      "name": "Confirmação RSI",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "rsi_period": {
+            "default": 14,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Rsi Period",
+            "type": "integer"
+          },
+          "rsi_confirmation_min": {
+            "default": "50",
+            "maxLength": 40,
+            "pattern": "^-?\\d+(?:\\.\\d+)?$",
+            "title": "Confirmação mínima RSI",
+            "type": "string",
+            "x-max": "100",
+            "x-min": "0"
+          }
+        },
+        "title": "RSI_CONFIRMATIONParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "rsi_period": 14,
+        "rsi_confirmation_min": "50"
+      },
+      "category": "individual",
+      "rules": "Permite compras com RSI igual ou acima do limiar.",
+      "limitations": "",
+      "required_data": [],
+      "combinable": true,
+      "composition_role": "filter",
+      "components": []
+    },
+    {
+      "id": "GRID_REGIME@1",
+      "name": "Regime de grade ADX",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "atr_period": {
+            "default": 14,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Atr Period",
+            "type": "integer"
+          },
+          "adx_limit": {
+            "default": "20",
+            "maxLength": 40,
+            "pattern": "^-?\\d+(?:\\.\\d+)?$",
+            "title": "ADX máximo",
+            "type": "string",
+            "x-max": "100",
+            "x-min": "0"
+          },
+          "regime_action": {
+            "default": "filter",
+            "description": "Filtrar compras permite retomar. Desativar grade encerra a posição e impede novas compras na grade desta composição.",
+            "enum": [
+              "filter",
+              "disable_grid"
+            ],
+            "title": "Ação ao atingir o ADX máximo",
+            "type": "string",
+            "x-enum-labels": {
+              "disable_grid": "Desativar grade",
+              "filter": "Filtrar compras"
+            }
+          }
+        },
+        "title": "GRID_REGIMEParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "atr_period": 14,
+        "adx_limit": "20",
+        "regime_action": "filter"
+      },
+      "category": "individual",
+      "rules": "Permite compras com ADX abaixo do limite; pode desativar permanentemente a grade da composição ao atingir o limite.",
+      "limitations": "",
+      "required_data": [],
+      "combinable": true,
+      "composition_role": "filter",
+      "components": []
+    },
+    {
+      "id": "RANKING_CONFIRMATION@1",
+      "name": "Seleção por ranking",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "auxiliary_json": {
+            "contentMediaType": "application/json",
+            "default": "[]",
+            "maxLength": 8388608,
+            "title": "Dados auxiliares JSON",
+            "type": "string"
+          },
+          "top_n": {
+            "default": 3,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Top N",
+            "type": "integer"
+          },
+          "min_liquidity": {
+            "default": "1000000",
+            "maxLength": 40,
+            "pattern": "^-?\\d+(?:\\.\\d+)?$",
+            "title": "Liquidez mínima USDT",
+            "type": "string",
+            "x-max": "1000000000000",
+            "x-min": "0"
+          },
+          "min_roc": {
+            "default": "0",
+            "maxLength": 40,
+            "pattern": "^-?\\d+(?:\\.\\d+)?$",
+            "title": "ROC mínimo (%)",
+            "type": "string",
+            "x-max": "1000000",
+            "x-min": "-100"
+          }
+        },
+        "title": "RANKING_CONFIRMATIONParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "auxiliary_json": "[]",
+        "top_n": 3,
+        "min_liquidity": "1000000",
+        "min_roc": "0"
+      },
+      "category": "individual",
+      "rules": "Permite compras quando BTC está no ranking líquido; requer universo externo.",
+      "limitations": " Versão histórica @1; para novas análises use RANKING_CONFIRMATION@2, que corrige a regra de entrada/seleção. Configurações antigas não são migradas automaticamente.",
+      "required_data": [
+        "universe"
+      ],
+      "combinable": true,
+      "composition_role": "filter",
+      "components": []
+    },
+    {
+      "id": "EMA_DIRECTION@1",
+      "name": "Direção EMA",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "stop_pct": {
+            "default": "3",
+            "maxLength": 40,
+            "pattern": "^-?\\d+(?:\\.\\d+)?$",
+            "title": "Stop no fechamento (%)",
+            "type": "string",
+            "x-max": "100",
+            "x-min": "0.01"
+          },
+          "short_window": {
+            "default": 8,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Short Window",
+            "type": "integer"
+          },
+          "long_window": {
+            "default": 21,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Long Window",
+            "type": "integer"
+          }
+        },
+        "title": "EMA_DIRECTIONParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "stop_pct": "3",
+        "short_window": 8,
+        "long_window": 21
+      },
+      "category": "individual",
+      "rules": "EMA curta acima da longa, fechamento acima da curta e candle de alta; saída abaixo da longa.",
+      "limitations": "",
+      "required_data": [],
+      "combinable": true,
+      "composition_role": "signal",
+      "components": []
+    },
+    {
+      "id": "ADX_CONFIRMATION@1",
+      "name": "Confirmação ADX",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "atr_period": {
+            "default": 14,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Atr Period",
+            "type": "integer"
+          },
+          "adx_limit": {
+            "default": "25",
+            "maxLength": 40,
+            "pattern": "^-?\\d+(?:\\.\\d+)?$",
+            "title": "ADX mínimo",
+            "type": "string",
+            "x-max": "100",
+            "x-min": "0"
+          }
+        },
+        "title": "ADX_CONFIRMATIONParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "atr_period": 14,
+        "adx_limit": "25"
+      },
+      "category": "individual",
+      "rules": "Permite compras somente com ADX acima do limiar, após aquecimento ADX/ATR.",
+      "limitations": "",
+      "required_data": [],
+      "combinable": true,
+      "composition_role": "filter",
+      "components": []
+    },
+    {
+      "id": "BOLLINGER_RECOVERY@1",
+      "name": "Recuperação Bollinger",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "stop_pct": {
+            "default": "3",
+            "maxLength": 40,
+            "pattern": "^-?\\d+(?:\\.\\d+)?$",
+            "title": "Stop no fechamento (%)",
+            "type": "string",
+            "x-max": "100",
+            "x-min": "0.01"
+          },
+          "period": {
+            "default": 20,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Period",
+            "type": "integer"
+          },
+          "deviations": {
+            "default": "2",
+            "maxLength": 40,
+            "pattern": "^-?\\d+(?:\\.\\d+)?$",
+            "title": "Desvios Bollinger",
+            "type": "string",
+            "x-max": "10",
+            "x-min": "0.1"
+          }
+        },
+        "title": "BOLLINGER_RECOVERYParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "stop_pct": "3",
+        "period": 20,
+        "deviations": "2"
+      },
+      "category": "individual",
+      "rules": "Retorno à banda inferior após fechamento abaixo dela; saída na média.",
+      "limitations": " Versão histórica @1; para novas análises use BOLLINGER_RECOVERY@2, que corrige a regra de entrada/seleção. Configurações antigas não são migradas automaticamente.",
+      "required_data": [],
+      "combinable": true,
+      "composition_role": "signal",
+      "components": []
+    },
+    {
+      "id": "RSI_RECOVERY@1",
+      "name": "Recuperação RSI",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "rsi_period": {
+            "default": 14,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Rsi Period",
+            "type": "integer"
+          },
+          "recovery": {
+            "default": "30",
+            "maxLength": 40,
+            "pattern": "^-?\\d+(?:\\.\\d+)?$",
+            "title": "Recuperação RSI",
+            "type": "string",
+            "x-max": "99",
+            "x-min": "1"
+          }
+        },
+        "title": "RSI_RECOVERYParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "rsi_period": 14,
+        "recovery": "30"
+      },
+      "category": "individual",
+      "rules": "Permite compras no candle em que RSI cruza o limiar de recuperação.",
+      "limitations": "",
+      "required_data": [],
+      "combinable": true,
+      "composition_role": "filter",
+      "components": []
+    },
+    {
+      "id": "VOLUME_CONFIRMATION@1",
+      "name": "Confirmação de volume",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "volume_period": {
+            "default": 20,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Volume Period",
+            "type": "integer"
+          },
+          "volume_multiple": {
+            "default": "1",
+            "maxLength": 40,
+            "pattern": "^-?\\d+(?:\\.\\d+)?$",
+            "title": "Volume relativo mínimo",
+            "type": "string",
+            "x-max": "100",
+            "x-min": "0.1"
+          }
+        },
+        "title": "VOLUME_CONFIRMATIONParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "volume_period": 20,
+        "volume_multiple": "1"
+      },
+      "category": "individual",
+      "rules": "Permite compras com volume maior que a média anterior multiplicada pelo limiar.",
+      "limitations": "",
+      "required_data": [],
+      "combinable": true,
+      "composition_role": "filter",
+      "components": []
+    },
+    {
+      "id": "MACD_SIGNAL@1",
+      "name": "Sinal MACD",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "stop_pct": {
+            "default": "3",
+            "maxLength": 40,
+            "pattern": "^-?\\d+(?:\\.\\d+)?$",
+            "title": "Stop no fechamento (%)",
+            "type": "string",
+            "x-max": "100",
+            "x-min": "0.01"
+          }
+        },
+        "title": "MACD_SIGNALParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "stop_pct": "3"
+      },
+      "category": "individual",
+      "rules": "MACD12/26 cruza sinal9; saída abaixo do sinal ou na perda de força.",
+      "limitations": "",
+      "required_data": [],
+      "combinable": true,
+      "composition_role": "signal",
+      "components": []
+    },
+    {
+      "id": "EMA_CONFIRMATION@1",
+      "name": "Preço acima da EMA",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "ema_period": {
+            "default": 21,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Ema Period",
+            "type": "integer"
+          }
+        },
+        "title": "EMA_CONFIRMATIONParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "ema_period": 21
+      },
+      "category": "individual",
+      "rules": "Permite compras com fechamento acima da EMA.",
+      "limitations": "",
+      "required_data": [],
+      "combinable": true,
+      "composition_role": "filter",
+      "components": []
+    },
+    {
+      "id": "RSI_RANGE@1",
+      "name": "Faixa RSI",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "rsi_period": {
+            "default": 14,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Rsi Period",
+            "type": "integer"
+          },
+          "rsi_min": {
+            "default": "40",
+            "maxLength": 40,
+            "pattern": "^-?\\d+(?:\\.\\d+)?$",
+            "title": "RSI mínimo",
+            "type": "string",
+            "x-max": "100",
+            "x-min": "0"
+          },
+          "rsi_max": {
+            "default": "70",
+            "maxLength": 40,
+            "pattern": "^-?\\d+(?:\\.\\d+)?$",
+            "title": "RSI máximo",
+            "type": "string",
+            "x-max": "100",
+            "x-min": "0"
+          }
+        },
+        "title": "RSI_RANGEParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "rsi_period": 14,
+        "rsi_min": "40",
+        "rsi_max": "70"
+      },
+      "category": "individual",
+      "rules": "Permite compras com RSI dentro da faixa inclusiva.",
+      "limitations": "",
+      "required_data": [],
+      "combinable": true,
+      "composition_role": "filter",
+      "components": []
+    },
+    {
+      "id": "ATR_EXIT@1",
+      "name": "Saída trailing ATR",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "stop_pct": {
+            "default": "3",
+            "maxLength": 40,
+            "pattern": "^-?\\d+(?:\\.\\d+)?$",
+            "title": "Stop no fechamento (%)",
+            "type": "string",
+            "x-max": "100",
+            "x-min": "0.01"
+          },
+          "atr_period": {
+            "default": 14,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Atr Period",
+            "type": "integer"
+          },
+          "atr_multiple": {
+            "default": "2",
+            "maxLength": 40,
+            "pattern": "^-?\\d+(?:\\.\\d+)?$",
+            "title": "Trailing ATR",
+            "type": "string",
+            "x-max": "20",
+            "x-min": "0.1"
+          }
+        },
+        "title": "ATR_EXITParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "stop_pct": "3",
+        "atr_period": 14,
+        "atr_multiple": "2"
+      },
+      "category": "individual",
+      "rules": "Vende ao fechar no trailing ATR anterior ou no stop percentual; atualiza o trailing após verificar a saída.",
+      "limitations": "",
+      "required_data": [],
+      "combinable": true,
+      "composition_role": "exit",
+      "components": []
+    },
+    {
+      "id": "BOLLINGER_RECOVERY@2",
+      "name": "Recuperação Bollinger — corrigida (v2)",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "stop_pct": {
+            "default": "3",
+            "maxLength": 40,
+            "pattern": "^-?\\d+(?:\\.\\d+)?$",
+            "title": "Stop no fechamento (%)",
+            "type": "string",
+            "x-max": "100",
+            "x-min": "0.01"
+          },
+          "period": {
+            "default": 20,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Period",
+            "type": "integer"
+          },
+          "deviations": {
+            "default": "2",
+            "maxLength": 40,
+            "pattern": "^-?\\d+(?:\\.\\d+)?$",
+            "title": "Desvios Bollinger",
+            "type": "string",
+            "x-max": "10",
+            "x-min": "0.1"
+          }
+        },
+        "title": "BOLLINGER_RECOVERYParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "stop_pct": "3",
+        "period": 20,
+        "deviations": "2"
+      },
+      "category": "individual",
+      "rules": "Compra na recuperação da banda inferior somente com fechamento dentro das bandas; saída na média.",
+      "limitations": "",
+      "required_data": [],
+      "combinable": true,
+      "composition_role": "signal",
+      "components": []
+    },
+    {
+      "id": "MEAN_REVERSION@2",
+      "name": "Mean Reversion — corrigida (v2)",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "stop_pct": {
+            "default": "3",
+            "maxLength": 40,
+            "pattern": "^-?\\d+(?:\\.\\d+)?$",
+            "title": "Stop no fechamento (%)",
+            "type": "string",
+            "x-max": "100",
+            "x-min": "0.01"
+          },
+          "period": {
+            "default": 20,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Period",
+            "type": "integer"
+          },
+          "deviations": {
+            "default": "2",
+            "maxLength": 40,
+            "pattern": "^-?\\d+(?:\\.\\d+)?$",
+            "title": "Desvios Bollinger",
+            "type": "string",
+            "x-max": "10",
+            "x-min": "0.1"
+          },
+          "adx_period": {
+            "default": 14,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Adx Period",
+            "type": "integer"
+          },
+          "adx_limit": {
+            "default": "25",
+            "maxLength": 40,
+            "pattern": "^-?\\d+(?:\\.\\d+)?$",
+            "title": "ADX máximo",
+            "type": "string",
+            "x-max": "100",
+            "x-min": "0"
+          }
+        },
+        "title": "MEAN_REVERSIONParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "stop_pct": "3",
+        "period": 20,
+        "deviations": "2",
+        "adx_period": 14,
+        "adx_limit": "25"
+      },
+      "category": "individual",
+      "rules": "Recuperação dentro das bandas com ADX baixo; saída na média.",
+      "limitations": "Tendência de baixa pode persistir.",
+      "required_data": [],
+      "combinable": true,
+      "composition_role": "signal",
+      "components": []
+    },
+    {
+      "id": "RSI_BOLLINGER@2",
+      "name": "RSI + Bollinger Bands — corrigida (v2)",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "stop_pct": {
+            "default": "3",
+            "maxLength": 40,
+            "pattern": "^-?\\d+(?:\\.\\d+)?$",
+            "title": "Stop no fechamento (%)",
+            "type": "string",
+            "x-max": "100",
+            "x-min": "0.01"
+          },
+          "period": {
+            "default": 20,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Period",
+            "type": "integer"
+          },
+          "deviations": {
+            "default": "2",
+            "maxLength": 40,
+            "pattern": "^-?\\d+(?:\\.\\d+)?$",
+            "title": "Desvios Bollinger",
+            "type": "string",
+            "x-max": "10",
+            "x-min": "0.1"
+          },
+          "rsi_period": {
+            "default": 14,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Rsi Period",
+            "type": "integer"
+          },
+          "recovery": {
+            "default": "30",
+            "maxLength": 40,
+            "pattern": "^-?\\d+(?:\\.\\d+)?$",
+            "title": "Recuperação RSI",
+            "type": "string",
+            "x-max": "99",
+            "x-min": "1"
+          }
+        },
+        "title": "RSI_BOLLINGERParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "stop_pct": "3",
+        "period": 20,
+        "deviations": "2",
+        "rsi_period": 14,
+        "recovery": "30"
+      },
+      "category": "combination",
+      "rules": "RSI cruza recuperação e preço retorna ao interior das bandas no mesmo candle; saída na média.",
+      "limitations": "Sobrevenda não garante reversão.",
+      "required_data": [],
+      "combinable": true,
+      "composition_role": "signal",
+      "components": [
+        {
+          "strategy_id": "BOLLINGER_RECOVERY@2",
+          "role": "signal"
+        },
+        {
+          "strategy_id": "RSI_RECOVERY@1",
+          "role": "filter"
+        }
+      ]
+    },
+    {
+      "id": "RANKING_CONFIRMATION@2",
+      "name": "Seleção por ranking — corrigida (v2)",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "auxiliary_json": {
+            "contentMediaType": "application/json",
+            "default": "[]",
+            "maxLength": 8388608,
+            "title": "Dados auxiliares JSON",
+            "type": "string"
+          },
+          "top_n": {
+            "default": 3,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Top N",
+            "type": "integer"
+          },
+          "min_liquidity": {
+            "default": "1000000",
+            "maxLength": 40,
+            "pattern": "^-?\\d+(?:\\.\\d+)?$",
+            "title": "Liquidez mínima USDT",
+            "type": "string",
+            "x-max": "1000000000000",
+            "x-min": "0"
+          },
+          "min_roc": {
+            "default": "0",
+            "maxLength": 40,
+            "pattern": "^-?\\d+(?:\\.\\d+)?$",
+            "title": "ROC mínimo (%)",
+            "type": "string",
+            "x-max": "1000000",
+            "x-min": "-100"
+          }
+        },
+        "title": "RANKING_CONFIRMATIONParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "auxiliary_json": "[]",
+        "top_n": 3,
+        "min_liquidity": "1000000",
+        "min_roc": "0"
+      },
+      "category": "individual",
+      "rules": "Permite compras somente se BTC integrar o universo com liquidez mínima, estiver no top N e superar o ROC mínimo.",
+      "limitations": "",
+      "required_data": [
+        "universe"
+      ],
+      "combinable": true,
+      "composition_role": "filter",
+      "components": []
+    },
+    {
+      "id": "MOMENTUM_RANKING@2",
+      "name": "Momentum + Ranking de moedas — corrigida (v2)",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "auxiliary_json": {
+            "contentMediaType": "application/json",
+            "default": "[]",
+            "maxLength": 8388608,
+            "title": "Dados auxiliares JSON",
+            "type": "string"
+          },
+          "stop_pct": {
+            "default": "3",
+            "maxLength": 40,
+            "pattern": "^-?\\d+(?:\\.\\d+)?$",
+            "title": "Stop no fechamento (%)",
+            "type": "string",
+            "x-max": "100",
+            "x-min": "0.01"
+          },
+          "roc_period": {
+            "default": 5,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Roc Period",
+            "type": "integer"
+          },
+          "ema_period": {
+            "default": 10,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Ema Period",
+            "type": "integer"
+          },
+          "volume_period": {
+            "default": 20,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Volume Period",
+            "type": "integer"
+          },
+          "top_n": {
+            "default": 3,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Top N",
+            "type": "integer"
+          },
+          "min_liquidity": {
+            "default": "1000000",
+            "maxLength": 40,
+            "pattern": "^-?\\d+(?:\\.\\d+)?$",
+            "title": "Liquidez mínima USDT",
+            "type": "string",
+            "x-max": "1000000000000",
+            "x-min": "0"
+          },
+          "min_roc": {
+            "default": "0",
+            "maxLength": 40,
+            "pattern": "^-?\\d+(?:\\.\\d+)?$",
+            "title": "ROC mínimo (%)",
+            "type": "string",
+            "x-max": "1000000",
+            "x-min": "-100"
+          }
+        },
+        "title": "MOMENTUM_RANKINGParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "auxiliary_json": "[]",
+        "stop_pct": "3",
+        "roc_period": 5,
+        "ema_period": 10,
+        "volume_period": 20,
+        "top_n": 3,
+        "min_liquidity": "1000000",
+        "min_roc": "0"
+      },
+      "category": "combination",
+      "rules": "Momentum confirmado e BTC presente no universo líquido, dentro do top N e acima do ROC mínimo; sai ao perder elegibilidade.",
+      "limitations": "Universo e retornos comparáveis são importados; viés de sobrevivência deve ser controlado.",
+      "required_data": [
+        "universe"
+      ],
+      "combinable": false,
+      "composition_role": "signal",
+      "components": [
+        {
+          "strategy_id": "MOMENTUM@1",
+          "role": "signal"
+        },
+        {
+          "strategy_id": "RANKING_CONFIRMATION@2",
+          "role": "filter"
+        }
+      ]
+    },
+    {
+      "id": "TV_CONSECUTIVE_UP_DOWN@1",
+      "name": "Consecutive up/down · relatório 05",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "warmup_bars": {
+            "default": 240,
+            "maximum": 10000,
+            "minimum": 0,
+            "title": "Aquecimento (candles)",
+            "type": "integer"
+          },
+          "count": {
+            "default": 3,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Count",
+            "type": "integer"
+          }
+        },
+        "title": "ConsecutiveParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "warmup_bars": 240,
+        "count": 3
+      },
+      "category": "individual",
+      "rules": "Compra após count altas consecutivas dos fechamentos; vende após count baixas. Igualdade reinicia a contagem.",
+      "limitations": "Implementação da edição local do relatório, não certificada pelo TradingView. Warmup padrão de 240 barras. Long-only; execução pelo motor NEXT_OPEN_ALL_IN_KEEP_OPEN@1, sem slippage, venda forçada final ou sessões trimestrais automáticas. Não implica igualdade financeira com o backtest documental.",
+      "required_data": [],
+      "combinable": true,
+      "composition_role": "signal",
+      "components": []
+    },
+    {
+      "id": "TV_INSIDE_BAR@1",
+      "name": "Inside bar · relatório 07",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "warmup_bars": {
+            "default": 240,
+            "maximum": 10000,
+            "minimum": 0,
+            "title": "Aquecimento (candles)",
+            "type": "integer"
+          }
+        },
+        "title": "PatternParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "warmup_bars": 240
+      },
+      "category": "individual",
+      "rules": "Inside estrito; candle verde compra, vermelho vende, doji não sinaliza. Mercado na próxima abertura.",
+      "limitations": "Implementação da edição local do relatório, não certificada pelo TradingView. Warmup padrão de 240 barras. Long-only; execução pelo motor NEXT_OPEN_ALL_IN_KEEP_OPEN@1, sem slippage, venda forçada final ou sessões trimestrais automáticas. Não implica igualdade financeira com o backtest documental.",
+      "required_data": [],
+      "combinable": true,
+      "composition_role": "signal",
+      "components": []
+    },
+    {
+      "id": "TV_OUTSIDE_BAR@1",
+      "name": "Outside bar · relatório 12",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "warmup_bars": {
+            "default": 240,
+            "maximum": 10000,
+            "minimum": 0,
+            "title": "Aquecimento (candles)",
+            "type": "integer"
+          }
+        },
+        "title": "PatternParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "warmup_bars": 240
+      },
+      "category": "individual",
+      "rules": "Outside estrito; candle verde compra, vermelho vende, doji não sinaliza. Mercado na próxima abertura.",
+      "limitations": "Implementação da edição local do relatório, não certificada pelo TradingView. Warmup padrão de 240 barras. Long-only; execução pelo motor NEXT_OPEN_ALL_IN_KEEP_OPEN@1, sem slippage, venda forçada final ou sessões trimestrais automáticas. Não implica igualdade financeira com o backtest documental.",
+      "required_data": [],
+      "combinable": true,
+      "composition_role": "signal",
+      "components": []
+    },
+    {
+      "id": "TV_MA_CONFIRMATION@1",
+      "name": "Moving average crossover — confirmação · relatório 11",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "warmup_bars": {
+            "default": 240,
+            "maximum": 10000,
+            "minimum": 0,
+            "title": "Aquecimento (candles)",
+            "type": "integer"
+          },
+          "period": {
+            "default": 9,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Period",
+            "type": "integer"
+          },
+          "confirmations": {
+            "default": 3,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Confirmations",
+            "type": "integer"
+          }
+        },
+        "title": "MAConfirmationParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "warmup_bars": 240,
+        "period": 9,
+        "confirmations": 3
+      },
+      "category": "individual",
+      "rules": "Compra após confirmations fechamentos acima da SMA; vende após confirmations abaixo. Não é cruzamento entre duas médias.",
+      "limitations": "Implementação da edição local do relatório, não certificada pelo TradingView. Warmup padrão de 240 barras. Long-only; execução pelo motor NEXT_OPEN_ALL_IN_KEEP_OPEN@1, sem slippage, venda forçada final ou sessões trimestrais automáticas. Não implica igualdade financeira com o backtest documental.",
+      "required_data": [],
+      "combinable": true,
+      "composition_role": "signal",
+      "components": []
+    },
+    {
+      "id": "TV_KELTNER@1",
+      "name": "Keltner channels · relatório 08",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "warmup_bars": {
+            "default": 240,
+            "maximum": 10000,
+            "minimum": 0,
+            "title": "Aquecimento (candles)",
+            "type": "integer"
+          },
+          "period": {
+            "default": 20,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Period",
+            "type": "integer"
+          },
+          "atr_period": {
+            "default": 10,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Atr Period",
+            "type": "integer"
+          },
+          "multiplier": {
+            "default": "1.5",
+            "maxLength": 40,
+            "pattern": "^[0-9]+(?:\\.[0-9]+)?$",
+            "title": "Multiplier",
+            "type": "string"
+          }
+        },
+        "title": "KeltnerTrading",
+        "type": "object"
+      },
+      "defaults": {
+        "warmup_bars": 240,
+        "period": 20,
+        "atr_period": 10,
+        "multiplier": "1.5"
+      },
+      "category": "individual",
+      "rules": "Compra cruzando acima da banda superior; vende cruzando abaixo da inferior. EMA com semente no primeiro fechamento e ATR Wilder com primeiro TR.",
+      "limitations": "Implementação da edição local do relatório, não certificada pelo TradingView. Warmup padrão de 240 barras. Long-only; execução pelo motor NEXT_OPEN_ALL_IN_KEEP_OPEN@1, sem slippage, venda forçada final ou sessões trimestrais automáticas. Não implica igualdade financeira com o backtest documental.",
+      "required_data": [],
+      "combinable": true,
+      "composition_role": "signal",
+      "components": []
+    },
+    {
+      "id": "TV_MACD@1",
+      "name": "MACD — histograma · relatório 09",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "warmup_bars": {
+            "default": 240,
+            "maximum": 10000,
+            "minimum": 0,
+            "title": "Aquecimento (candles)",
+            "type": "integer"
+          },
+          "fast": {
+            "default": 12,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Fast",
+            "type": "integer"
+          },
+          "slow": {
+            "default": 26,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Slow",
+            "type": "integer"
+          },
+          "signal": {
+            "default": 9,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Signal",
+            "type": "integer"
+          }
+        },
+        "title": "MACDTrading",
+        "type": "object"
+      },
+      "defaults": {
+        "warmup_bars": 240,
+        "fast": 12,
+        "slow": 26,
+        "signal": 9
+      },
+      "category": "individual",
+      "rules": "Compra no cruzamento positivo do histograma; vende no negativo. Sem saída extra por desaceleração e sem stop percentual implícito.",
+      "limitations": "Implementação da edição local do relatório, não certificada pelo TradingView. Warmup padrão de 240 barras. Long-only; execução pelo motor NEXT_OPEN_ALL_IN_KEEP_OPEN@1, sem slippage, venda forçada final ou sessões trimestrais automáticas. Não implica igualdade financeira com o backtest documental.",
+      "required_data": [],
+      "combinable": true,
+      "composition_role": "signal",
+      "components": []
+    },
+    {
+      "id": "TV_PARABOLIC_SAR@1",
+      "name": "Parabolic SAR — confirmação no fechamento · relatório 13",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "warmup_bars": {
+            "default": 240,
+            "maximum": 10000,
+            "minimum": 0,
+            "title": "Aquecimento (candles)",
+            "type": "integer"
+          },
+          "start": {
+            "default": "0.02",
+            "maxLength": 40,
+            "pattern": "^[0-9]+(?:\\.[0-9]+)?$",
+            "title": "Start",
+            "type": "string"
+          },
+          "increment": {
+            "default": "0.02",
+            "maxLength": 40,
+            "pattern": "^[0-9]+(?:\\.[0-9]+)?$",
+            "title": "Increment",
+            "type": "string"
+          },
+          "maximum": {
+            "default": "0.2",
+            "maxLength": 40,
+            "pattern": "^[0-9]+(?:\\.[0-9]+)?$",
+            "title": "Maximum",
+            "type": "string"
+          }
+        },
+        "title": "SARTrading",
+        "type": "object"
+      },
+      "defaults": {
+        "warmup_bars": 240,
+        "start": "0.02",
+        "increment": "0.02",
+        "maximum": "0.2"
+      },
+      "category": "individual",
+      "rules": "Compra/venda por mudança de lado do fechamento contra SAR. Adaptação do relatório local; não arma stops intrabar.",
+      "limitations": "Implementação da edição local do relatório, não certificada pelo TradingView. Warmup padrão de 240 barras. Long-only; execução pelo motor NEXT_OPEN_ALL_IN_KEEP_OPEN@1, sem slippage, venda forçada final ou sessões trimestrais automáticas. Não implica igualdade financeira com o backtest documental.",
+      "required_data": [],
+      "combinable": true,
+      "composition_role": "signal",
+      "components": []
+    },
+    {
+      "id": "TV_PIVOT_EXTENSION@1",
+      "name": "Pivot extension — confirmação causal · relatório 14",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "warmup_bars": {
+            "default": 240,
+            "maximum": 10000,
+            "minimum": 0,
+            "title": "Aquecimento (candles)",
+            "type": "integer"
+          },
+          "left": {
+            "default": 4,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Left",
+            "type": "integer"
+          },
+          "right": {
+            "default": 2,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Right",
+            "type": "integer"
+          }
+        },
+        "title": "PivotTrading",
+        "type": "object"
+      },
+      "defaults": {
+        "warmup_bars": 240,
+        "left": 4,
+        "right": 2
+      },
+      "category": "individual",
+      "rules": "Fundo confirmado compra; topo confirmado vende. Sinal na barra de confirmação, nunca na barra passada do extremo. Se ambos confirmam, compra quando em caixa e vende quando comprado.",
+      "limitations": "Implementação da edição local do relatório, não certificada pelo TradingView. Warmup padrão de 240 barras. Long-only; execução pelo motor NEXT_OPEN_ALL_IN_KEEP_OPEN@1, sem slippage, venda forçada final ou sessões trimestrais automáticas. Não implica igualdade financeira com o backtest documental.",
+      "required_data": [],
+      "combinable": true,
+      "composition_role": "signal",
+      "components": []
+    },
+    {
+      "id": "TV_RSI@1",
+      "name": "RSI — regras do relatório · relatório 18",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "warmup_bars": {
+            "default": 240,
+            "maximum": 10000,
+            "minimum": 0,
+            "title": "Aquecimento (candles)",
+            "type": "integer"
+          },
+          "period": {
+            "default": 14,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Period",
+            "type": "integer"
+          },
+          "oversold": {
+            "default": "30",
+            "maxLength": 40,
+            "pattern": "^[0-9]+(?:\\.[0-9]+)?$",
+            "title": "Oversold",
+            "type": "string"
+          },
+          "overbought": {
+            "default": "70",
+            "maxLength": 40,
+            "pattern": "^[0-9]+(?:\\.[0-9]+)?$",
+            "title": "Overbought",
+            "type": "string"
+          }
+        },
+        "title": "RSITrading",
+        "type": "object"
+      },
+      "defaults": {
+        "warmup_bars": 240,
+        "period": 14,
+        "oversold": "30",
+        "overbought": "70"
+      },
+      "category": "individual",
+      "rules": "RSI Wilder cruza acima de oversold para compra e abaixo de overbought para venda.",
+      "limitations": "Implementação da edição local do relatório, não certificada pelo TradingView. Warmup padrão de 240 barras. Long-only; execução pelo motor NEXT_OPEN_ALL_IN_KEEP_OPEN@1, sem slippage, venda forçada final ou sessões trimestrais automáticas. Não implica igualdade financeira com o backtest documental.",
+      "required_data": [],
+      "combinable": true,
+      "composition_role": "signal",
+      "components": []
+    },
+    {
+      "id": "TV_STOCHASTIC_SLOW@1",
+      "name": "Stochastic slow · relatório 19",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "warmup_bars": {
+            "default": 240,
+            "maximum": 10000,
+            "minimum": 0,
+            "title": "Aquecimento (candles)",
+            "type": "integer"
+          },
+          "period": {
+            "default": 14,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Period",
+            "type": "integer"
+          },
+          "smooth_k": {
+            "default": 3,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Smooth K",
+            "type": "integer"
+          },
+          "smooth_d": {
+            "default": 3,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Smooth D",
+            "type": "integer"
+          },
+          "oversold": {
+            "default": "20",
+            "maxLength": 40,
+            "pattern": "^[0-9]+(?:\\.[0-9]+)?$",
+            "title": "Oversold",
+            "type": "string"
+          },
+          "overbought": {
+            "default": "80",
+            "maxLength": 40,
+            "pattern": "^[0-9]+(?:\\.[0-9]+)?$",
+            "title": "Overbought",
+            "type": "string"
+          }
+        },
+        "title": "StochasticTrading",
+        "type": "object"
+      },
+      "defaults": {
+        "warmup_bars": 240,
+        "period": 14,
+        "smooth_k": 3,
+        "smooth_d": 3,
+        "oversold": "20",
+        "overbought": "80"
+      },
+      "category": "individual",
+      "rules": "Compra no cruzamento K acima de D com K < oversold; vende no cruzamento abaixo com K > overbought.",
+      "limitations": "Implementação da edição local do relatório, não certificada pelo TradingView. Warmup padrão de 240 barras. Long-only; execução pelo motor NEXT_OPEN_ALL_IN_KEEP_OPEN@1, sem slippage, venda forçada final ou sessões trimestrais automáticas. Não implica igualdade financeira com o backtest documental.",
+      "required_data": [],
+      "combinable": true,
+      "composition_role": "signal",
+      "components": []
+    },
+    {
+      "id": "TV_SUPERTREND@1",
+      "name": "Supertrend — mudança de estado · relatório 20",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "warmup_bars": {
+            "default": 240,
+            "maximum": 10000,
+            "minimum": 0,
+            "title": "Aquecimento (candles)",
+            "type": "integer"
+          },
+          "period": {
+            "default": 10,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Period",
+            "type": "integer"
+          },
+          "multiplier": {
+            "default": "3",
+            "maxLength": 40,
+            "pattern": "^[0-9]+(?:\\.[0-9]+)?$",
+            "title": "Multiplier",
+            "type": "string"
+          }
+        },
+        "title": "SupertrendTrading",
+        "type": "object"
+      },
+      "defaults": {
+        "warmup_bars": 240,
+        "period": 10,
+        "multiplier": "3"
+      },
+      "category": "individual",
+      "rules": "Compra na mudança de estado -1 para +1; vende na mudança +1 para -1. ATR Wilder, primeiro estado baixista.",
+      "limitations": "Implementação da edição local do relatório, não certificada pelo TradingView. Warmup padrão de 240 barras. Long-only; execução pelo motor NEXT_OPEN_ALL_IN_KEEP_OPEN@1, sem slippage, venda forçada final ou sessões trimestrais automáticas. Não implica igualdade financeira com o backtest documental.",
+      "required_data": [],
+      "combinable": true,
+      "composition_role": "signal",
+      "components": []
+    },
+    {
+      "id": "TV_TWO_MA_CROSS@1",
+      "name": "Two moving averages crossover · relatório 22",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "warmup_bars": {
+            "default": 240,
+            "maximum": 10000,
+            "minimum": 0,
+            "title": "Aquecimento (candles)",
+            "type": "integer"
+          },
+          "short_window": {
+            "default": 9,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Short Window",
+            "type": "integer"
+          },
+          "long_window": {
+            "default": 18,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Long Window",
+            "type": "integer"
+          }
+        },
+        "title": "MATrading",
+        "type": "object"
+      },
+      "defaults": {
+        "warmup_bars": 240,
+        "short_window": 9,
+        "long_window": 18
+      },
+      "category": "individual",
+      "rules": "SMA curta cruza acima da longa para compra e abaixo para saída; padrões 9/18.",
+      "limitations": "Implementação da edição local do relatório, não certificada pelo TradingView. Warmup padrão de 240 barras. Long-only; execução pelo motor NEXT_OPEN_ALL_IN_KEEP_OPEN@1, sem slippage, venda forçada final ou sessões trimestrais automáticas. Não implica igualdade financeira com o backtest documental.",
+      "required_data": [],
+      "combinable": true,
+      "composition_role": "signal",
+      "components": []
+    },
+    {
+      "id": "TV_BOLLINGER_STOP@1",
+      "name": "Bollinger Bands — ordens stop · relatório 02",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "warmup_bars": {
+            "default": 240,
+            "maximum": 10000,
+            "minimum": 0,
+            "title": "Aquecimento (candles)",
+            "type": "integer"
+          },
+          "period": {
+            "default": 20,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Period",
+            "type": "integer"
+          },
+          "deviations": {
+            "default": "2",
+            "maxLength": 40,
+            "pattern": "^[0-9]+(?:\\.[0-9]+)?$",
+            "title": "Deviations",
+            "type": "string"
+          }
+        },
+        "title": "BandParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "warmup_bars": 240,
+        "period": 20,
+        "deviations": "2"
+      },
+      "category": "individual",
+      "rules": "Cruzamento acima da banda inferior arma compra stop na banda; cruzamento abaixo da superior arma saída stop. Não sai na média e não acrescenta ADX/stop percentual.",
+      "limitations": "Long-only, uma execução por barra, ordem válida somente na próxima abertura temporal prevista. Gap usa abertura; toque posterior usa gatilho, com horário intrabar desconhecido. Se ambos os gatilhos tocam, em caixa ignora a compra; comprado só vende. Mantém posição final, sem slippage ou sessões trimestrais. Não disponível em combinação livre, que ainda não suporta ordens stop.",
+      "required_data": [],
+      "combinable": false,
+      "composition_role": "signal",
+      "components": []
+    },
+    {
+      "id": "TV_BOLLINGER_DIRECTED_STOP@1",
+      "name": "Bollinger Bands Directed — Spot comprado · relatório 03",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "warmup_bars": {
+            "default": 240,
+            "maximum": 10000,
+            "minimum": 0,
+            "title": "Aquecimento (candles)",
+            "type": "integer"
+          },
+          "period": {
+            "default": 20,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Period",
+            "type": "integer"
+          },
+          "deviations": {
+            "default": "2",
+            "maxLength": 40,
+            "pattern": "^[0-9]+(?:\\.[0-9]+)?$",
+            "title": "Deviations",
+            "type": "string"
+          },
+          "direction": {
+            "default": 1,
+            "maximum": 1,
+            "minimum": 1,
+            "title": "Direção comprada (Spot)",
+            "type": "integer"
+          }
+        },
+        "title": "DirectedBandParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "warmup_bars": 240,
+        "period": 20,
+        "deviations": "2",
+        "direction": 1
+      },
+      "category": "individual",
+      "rules": "Mesmo cálculo e ordens da Bollinger 02 com direction=1. Outras direções são rejeitadas; não se simula short em Spot.",
+      "limitations": "Long-only, uma execução por barra, ordem válida somente na próxima abertura temporal prevista. Gap usa abertura; toque posterior usa gatilho, com horário intrabar desconhecido. Se ambos os gatilhos tocam, em caixa ignora a compra; comprado só vende. Mantém posição final, sem slippage ou sessões trimestrais. Não disponível em combinação livre, que ainda não suporta ordens stop.",
+      "required_data": [],
+      "combinable": false,
+      "composition_role": "signal",
+      "components": []
+    },
+    {
+      "id": "TV_CHANNEL_BREAKOUT@1",
+      "name": "Channel breakout — ordens stop · relatório 04",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "warmup_bars": {
+            "default": 240,
+            "maximum": 10000,
+            "minimum": 0,
+            "title": "Aquecimento (candles)",
+            "type": "integer"
+          },
+          "tick": {
+            "default": "0.01",
+            "maxLength": 40,
+            "pattern": "^[0-9]+(?:\\.[0-9]+)?$",
+            "title": "Tick",
+            "type": "string"
+          },
+          "lookback": {
+            "default": 5,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Lookback",
+            "type": "integer"
+          }
+        },
+        "title": "ChannelParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "warmup_bars": 240,
+        "tick": "0.01",
+        "lookback": 5
+      },
+      "category": "individual",
+      "rules": "Arma compra na máxima da janela + tick e saída na mínima − tick. Padrões: janela 5, tick 0,01; sem filtro ATR implícito.",
+      "limitations": "Long-only, uma execução por barra, ordem válida somente na próxima abertura temporal prevista. Gap usa abertura; toque posterior usa gatilho, com horário intrabar desconhecido. Se ambos os gatilhos tocam, em caixa ignora a compra; comprado só vende. Mantém posição final, sem slippage ou sessões trimestrais. Não disponível em combinação livre, que ainda não suporta ordens stop.",
+      "required_data": [],
+      "combinable": false,
+      "composition_role": "signal",
+      "components": []
+    },
+    {
+      "id": "TV_MOMENTUM_STOP@1",
+      "name": "Momentum — ordens stop · relatório 10",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "warmup_bars": {
+            "default": 240,
+            "maximum": 10000,
+            "minimum": 0,
+            "title": "Aquecimento (candles)",
+            "type": "integer"
+          },
+          "tick": {
+            "default": "0.01",
+            "maxLength": 40,
+            "pattern": "^[0-9]+(?:\\.[0-9]+)?$",
+            "title": "Tick",
+            "type": "string"
+          },
+          "period": {
+            "default": 12,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Period",
+            "type": "integer"
+          }
+        },
+        "title": "MomentumParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "warmup_bars": 240,
+        "tick": "0.01",
+        "period": 12
+      },
+      "category": "individual",
+      "rules": "Momentum absoluto e aceleração positivos armam compra em H+tick; negativos armam saída em L−tick. Reavalia e cancela no próximo fechamento.",
+      "limitations": "Long-only, uma execução por barra, ordem válida somente na próxima abertura temporal prevista. Gap usa abertura; toque posterior usa gatilho, com horário intrabar desconhecido. Se ambos os gatilhos tocam, em caixa ignora a compra; comprado só vende. Mantém posição final, sem slippage ou sessões trimestrais. Não disponível em combinação livre, que ainda não suporta ordens stop.",
+      "required_data": [],
+      "combinable": false,
+      "composition_role": "signal",
+      "components": []
+    },
+    {
+      "id": "TV_PIVOT_REVERSAL@1",
+      "name": "Pivot reversal — ordens stop · relatório 15",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "warmup_bars": {
+            "default": 240,
+            "maximum": 10000,
+            "minimum": 0,
+            "title": "Aquecimento (candles)",
+            "type": "integer"
+          },
+          "tick": {
+            "default": "0.01",
+            "maxLength": 40,
+            "pattern": "^[0-9]+(?:\\.[0-9]+)?$",
+            "title": "Tick",
+            "type": "string"
+          },
+          "left": {
+            "default": 4,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Left",
+            "type": "integer"
+          },
+          "right": {
+            "default": 2,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Right",
+            "type": "integer"
+          }
+        },
+        "title": "PivotStopParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "warmup_bars": 240,
+        "tick": "0.01",
+        "left": 4,
+        "right": 2
+      },
+      "category": "individual",
+      "rules": "Topo confirmado arma compra +tick; fundo confirmado arma saída −tick. Níveis persistem, renovados por barra; uma ativação por pivô/lado, sem retroagir sinais.",
+      "limitations": "Long-only, uma execução por barra, ordem válida somente na próxima abertura temporal prevista. Gap usa abertura; toque posterior usa gatilho, com horário intrabar desconhecido. Se ambos os gatilhos tocam, em caixa ignora a compra; comprado só vende. Mantém posição final, sem slippage ou sessões trimestrais. Não disponível em combinação livre, que ainda não suporta ordens stop.",
+      "required_data": [],
+      "combinable": false,
+      "composition_role": "signal",
+      "components": []
+    },
+    {
+      "id": "TV_PRICE_CHANNEL@1",
+      "name": "Price channel — ordens stop · relatório 16",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "warmup_bars": {
+            "default": 240,
+            "maximum": 10000,
+            "minimum": 0,
+            "title": "Aquecimento (candles)",
+            "type": "integer"
+          },
+          "tick": {
+            "default": "0",
+            "maxLength": 40,
+            "pattern": "^[0-9]+(?:\\.[0-9]+)?$",
+            "title": "Tick",
+            "type": "string"
+          },
+          "lookback": {
+            "default": 20,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Lookback",
+            "type": "integer"
+          }
+        },
+        "title": "PriceChannelParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "warmup_bars": 240,
+        "tick": "0",
+        "lookback": 20
+      },
+      "category": "individual",
+      "rules": "Compra stop na máxima e saída stop na mínima da janela 20; tick adicional zero por padrão. Níveis calculados no fechamento anterior à execução.",
+      "limitations": "Long-only, uma execução por barra, ordem válida somente na próxima abertura temporal prevista. Gap usa abertura; toque posterior usa gatilho, com horário intrabar desconhecido. Se ambos os gatilhos tocam, em caixa ignora a compra; comprado só vende. Mantém posição final, sem slippage ou sessões trimestrais. Não disponível em combinação livre, que ainda não suporta ordens stop.",
+      "required_data": [],
+      "combinable": false,
+      "composition_role": "signal",
+      "components": []
+    },
+    {
+      "id": "TV_VOLATILITY_EXPANSION@1",
+      "name": "Volatility expansion-close — ordens stop · relatório 23",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "warmup_bars": {
+            "default": 240,
+            "maximum": 10000,
+            "minimum": 0,
+            "title": "Aquecimento (candles)",
+            "type": "integer"
+          },
+          "period": {
+            "default": 5,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Period",
+            "type": "integer"
+          },
+          "multiplier": {
+            "default": "0.75",
+            "maxLength": 40,
+            "pattern": "^[0-9]+(?:\\.[0-9]+)?$",
+            "title": "Multiplier",
+            "type": "string"
+          }
+        },
+        "title": "ExpansionParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "warmup_bars": 240,
+        "period": 5,
+        "multiplier": "0.75"
+      },
+      "category": "individual",
+      "rules": "Arma compra/saída em fechamento ± multiplicador × SMA(True Range); padrões 0,75 e 5 barras. Não exige rompimento pelo fechamento.",
+      "limitations": "Long-only, uma execução por barra, ordem válida somente na próxima abertura temporal prevista. Gap usa abertura; toque posterior usa gatilho, com horário intrabar desconhecido. Se ambos os gatilhos tocam, em caixa ignora a compra; comprado só vende. Mantém posição final, sem slippage ou sessões trimestrais. Não disponível em combinação livre, que ainda não suporta ordens stop.",
+      "required_data": [],
+      "combinable": false,
+      "composition_role": "signal",
+      "components": []
+    },
+    {
+      "id": "TV_BAR_UP_DOWN@1",
+      "name": "Bar up/down — limite diário UTC · relatório 01",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "warmup_bars": {
+            "default": 240,
+            "maximum": 10000,
+            "minimum": 0,
+            "title": "Aquecimento (candles)",
+            "type": "integer"
+          },
+          "slippage_bps": {
+            "default": "5",
+            "maxLength": 40,
+            "pattern": "^[0-9]+(?:\\.[0-9]+)?$",
+            "title": "Slippage adverso (bps)",
+            "type": "string",
+            "x-decimal-maximum": "1000",
+            "x-decimal-minimum": "0"
+          },
+          "min_notional": {
+            "default": "5",
+            "maxLength": 40,
+            "pattern": "^[0-9]+(?:\\.[0-9]+)?$",
+            "title": "Nocional mínimo de compra",
+            "type": "string",
+            "x-decimal-maximum": "1000000000000",
+            "x-decimal-minimum": "0"
+          },
+          "end_policy": {
+            "default": "keep_open",
+            "enum": [
+              "keep_open",
+              "liquidate"
+            ],
+            "title": "Posição no fim da amostra",
+            "type": "string",
+            "x-enum-labels": {
+              "keep_open": "Manter posição",
+              "liquidate": "Liquidar no fechamento final"
+            }
+          },
+          "allocation_pct": {
+            "default": "95",
+            "maxLength": 40,
+            "pattern": "^[0-9]+(?:\\.[0-9]+)?$",
+            "title": "Caixa disponível por entrada (%)",
+            "type": "string",
+            "x-decimal-exclusiveMinimum": "0",
+            "x-decimal-maximum": "100"
+          },
+          "daily_loss_pct": {
+            "default": "1",
+            "maxLength": 40,
+            "pattern": "^[0-9]+(?:\\.[0-9]+)?$",
+            "title": "Perda máxima do pico diário UTC (%)",
+            "type": "string"
+          }
+        },
+        "title": "DailyLossParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "warmup_bars": 240,
+        "slippage_bps": "5",
+        "min_notional": "5",
+        "end_policy": "keep_open",
+        "allocation_pct": "95",
+        "daily_loss_pct": "1"
+      },
+      "category": "individual",
+      "rules": "Compra com C>O e O>C anterior; vende no caso simétrico. Ao perder o limite do pico patrimonial diário no fechamento, bloqueia compras e agenda saída na próxima abertura.",
+      "limitations": "Política de risco versionada: slippage, orçamento e nocional são explícitos. Proteções podem vender na barra de entrada; alvo favorável novo só vale na próxima. Stop tem prioridade sobre alvo em ambiguidade; não recompra após saída na mesma barra. Não disponível em grupos por votos. Não certifica igualdade com TradingView ou rentabilidade.",
+      "required_data": [],
+      "combinable": false,
+      "composition_role": "signal",
+      "components": []
+    },
+    {
+      "id": "TV_GREEDY@1",
+      "name": "Greedy — adições e proteção em ticks · relatório 06",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "warmup_bars": {
+            "default": 240,
+            "maximum": 10000,
+            "minimum": 0,
+            "title": "Aquecimento (candles)",
+            "type": "integer"
+          },
+          "slippage_bps": {
+            "default": "5",
+            "maxLength": 40,
+            "pattern": "^[0-9]+(?:\\.[0-9]+)?$",
+            "title": "Slippage adverso (bps)",
+            "type": "string",
+            "x-decimal-maximum": "1000",
+            "x-decimal-minimum": "0"
+          },
+          "min_notional": {
+            "default": "5",
+            "maxLength": 40,
+            "pattern": "^[0-9]+(?:\\.[0-9]+)?$",
+            "title": "Nocional mínimo de compra",
+            "type": "string",
+            "x-decimal-maximum": "1000000000000",
+            "x-decimal-minimum": "0"
+          },
+          "end_policy": {
+            "default": "keep_open",
+            "enum": [
+              "keep_open",
+              "liquidate"
+            ],
+            "title": "Posição no fim da amostra",
+            "type": "string",
+            "x-enum-labels": {
+              "keep_open": "Manter posição",
+              "liquidate": "Liquidar no fechamento final"
+            }
+          },
+          "entry_budget_pct": {
+            "default": "10",
+            "maxLength": 40,
+            "pattern": "^[0-9]+(?:\\.[0-9]+)?$",
+            "title": "Caixa inicial por adição (%)",
+            "type": "string"
+          },
+          "max_entries": {
+            "default": 100,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Entradas máximas por posição",
+            "type": "integer"
+          },
+          "max_daily_fills": {
+            "default": 5,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Preenchimentos diários antes de bloquear compras",
+            "type": "integer"
+          },
+          "tick": {
+            "default": "0.01",
+            "maxLength": 40,
+            "pattern": "^[0-9]+(?:\\.[0-9]+)?$",
+            "title": "Tick de preço da proteção",
+            "type": "string"
+          },
+          "stop_ticks": {
+            "default": 10,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Distância do stop (ticks)",
+            "type": "integer"
+          },
+          "target_ticks": {
+            "default": 10,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Distância do alvo (ticks)",
+            "type": "integer"
+          }
+        },
+        "title": "GreedyParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "warmup_bars": 240,
+        "slippage_bps": "5",
+        "min_notional": "5",
+        "end_policy": "keep_open",
+        "entry_budget_pct": "10",
+        "max_entries": 100,
+        "max_daily_fills": 5,
+        "tick": "0.01",
+        "stop_ticks": 10,
+        "target_ticks": 10
+      },
+      "category": "individual",
+      "rules": "Gap acima da máxima anterior compra; gap abaixo da mínima anterior vende. Quando comprado, candle verde pode adicionar. Orçamento por adição, limite de entradas/preenchimentos e TP/SL em ticks.",
+      "limitations": "Política de risco versionada: slippage, orçamento e nocional são explícitos. Proteções podem vender na barra de entrada; alvo favorável novo só vale na próxima. Stop tem prioridade sobre alvo em ambiguidade; não recompra após saída na mesma barra. Não disponível em grupos por votos. Não certifica igualdade com TradingView ou rentabilidade.",
+      "required_data": [],
+      "combinable": false,
+      "composition_role": "signal",
+      "components": []
+    },
+    {
+      "id": "TV_ADX_BREAKOUT@1",
+      "name": "ADX breakout — caixa de consolidação · relatório 17",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "warmup_bars": {
+            "default": 240,
+            "maximum": 10000,
+            "minimum": 0,
+            "title": "Aquecimento (candles)",
+            "type": "integer"
+          },
+          "period": {
+            "default": 14,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Period",
+            "type": "integer"
+          },
+          "consolidation_bars": {
+            "default": 20,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Consolidation Bars",
+            "type": "integer"
+          },
+          "lookback": {
+            "default": 20,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Lookback",
+            "type": "integer"
+          },
+          "adx_limit": {
+            "default": "25",
+            "maxLength": 40,
+            "pattern": "^[0-9]+(?:\\.[0-9]+)?$",
+            "title": "Adx Limit",
+            "type": "string"
+          }
+        },
+        "title": "ADXBoxParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "warmup_bars": 240,
+        "period": 14,
+        "consolidation_bars": 20,
+        "lookback": 20,
+        "adx_limit": "25"
+      },
+      "category": "individual",
+      "rules": "Após consolidação com ADX baixo, conserva caixa de máximas/mínimas. Cruza bordas no fechamento para mercado na abertura seguinte. Usa a caixa conhecida antes do candle, sem atualizar a borda retroativamente.",
+      "limitations": "Adaptação da caixa do relatório local; não é réplica nativa Rob Booker. Usa a política de mercado da aplicação, sem slippage. Pode ser combinada por votos. Não certifica igualdade com TradingView ou rentabilidade.",
+      "required_data": [],
+      "combinable": true,
+      "composition_role": "signal",
+      "components": []
+    },
+    {
+      "id": "TV_TECHNICAL_RATINGS@1",
+      "name": "Technical Ratings — grupo MAs 15 · relatório 21",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "warmup_bars": {
+            "default": 240,
+            "maximum": 10000,
+            "minimum": 0,
+            "title": "Aquecimento (candles)",
+            "type": "integer"
+          },
+          "slippage_bps": {
+            "default": "5",
+            "maxLength": 40,
+            "pattern": "^[0-9]+(?:\\.[0-9]+)?$",
+            "title": "Slippage adverso (bps)",
+            "type": "string",
+            "x-decimal-maximum": "1000",
+            "x-decimal-minimum": "0"
+          },
+          "min_notional": {
+            "default": "5",
+            "maxLength": 40,
+            "pattern": "^[0-9]+(?:\\.[0-9]+)?$",
+            "title": "Nocional mínimo de compra",
+            "type": "string",
+            "x-decimal-maximum": "1000000000000",
+            "x-decimal-minimum": "0"
+          },
+          "end_policy": {
+            "default": "keep_open",
+            "enum": [
+              "keep_open",
+              "liquidate"
+            ],
+            "title": "Posição no fim da amostra",
+            "type": "string",
+            "x-enum-labels": {
+              "keep_open": "Manter posição",
+              "liquidate": "Liquidar no fechamento final"
+            }
+          },
+          "allocation_pct": {
+            "default": "95",
+            "maxLength": 40,
+            "pattern": "^[0-9]+(?:\\.[0-9]+)?$",
+            "title": "Caixa disponível por entrada (%)",
+            "type": "string",
+            "x-decimal-exclusiveMinimum": "0",
+            "x-decimal-maximum": "100"
+          },
+          "buy_threshold": {
+            "default": "0.5",
+            "maxLength": 40,
+            "pattern": "^-?(?:0|[1-9][0-9]*)(?:\\.[0-9]+)?$",
+            "title": "Rating mínimo para compra",
+            "type": "string"
+          },
+          "sell_threshold": {
+            "default": "-0.5",
+            "maxLength": 40,
+            "pattern": "^-?(?:0|[1-9][0-9]*)(?:\\.[0-9]+)?$",
+            "title": "Rating máximo para saída",
+            "type": "string"
+          },
+          "atr_period": {
+            "default": 14,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Atr Period",
+            "type": "integer"
+          },
+          "stop_atr": {
+            "default": "3",
+            "maxLength": 40,
+            "pattern": "^[0-9]+(?:\\.[0-9]+)?$",
+            "title": "Stop inicial (ATR da entrada)",
+            "type": "string"
+          },
+          "trail_activation_atr": {
+            "default": "5",
+            "maxLength": 40,
+            "pattern": "^[0-9]+(?:\\.[0-9]+)?$",
+            "title": "Ativação do trailing (ATR da entrada)",
+            "type": "string"
+          },
+          "trail_distance_atr": {
+            "default": "2",
+            "maxLength": 40,
+            "pattern": "^[0-9]+(?:\\.[0-9]+)?$",
+            "title": "Distância do trailing (ATR da entrada)",
+            "type": "string"
+          }
+        },
+        "title": "RatingParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "warmup_bars": 240,
+        "slippage_bps": "5",
+        "min_notional": "5",
+        "end_policy": "keep_open",
+        "allocation_pct": "95",
+        "buy_threshold": "0.5",
+        "sell_threshold": "-0.5",
+        "atr_period": 14,
+        "stop_atr": "3",
+        "trail_activation_atr": "5",
+        "trail_distance_atr": "2"
+      },
+      "category": "individual",
+      "rules": "Média dos 15 votos de médias da edição local. Compra acima do limite positivo e vende abaixo do negativo, com stop e trailing baseados no ATR congelado na entrada. Não é o grupo completo de osciladores do TradingView.",
+      "limitations": "Política de risco versionada: slippage, orçamento e nocional são explícitos. Proteções podem vender na barra de entrada; alvo favorável novo só vale na próxima. Stop tem prioridade sobre alvo em ambiguidade; não recompra após saída na mesma barra. Não disponível em grupos por votos. Não certifica igualdade com TradingView ou rentabilidade.",
+      "required_data": [],
+      "combinable": false,
+      "composition_role": "signal",
+      "components": []
+    },
+    {
+      "id": "TV_TECHNICAL_RATINGS@2",
+      "name": "Technical Ratings — grupo completo de 26 componentes · relatório 21",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "warmup_bars": {
+            "default": 240,
+            "maximum": 10000,
+            "minimum": 0,
+            "title": "Aquecimento (candles)",
+            "type": "integer"
+          },
+          "slippage_bps": {
+            "default": "5",
+            "maxLength": 40,
+            "pattern": "^[0-9]+(?:\\.[0-9]+)?$",
+            "title": "Slippage adverso (bps)",
+            "type": "string",
+            "x-decimal-maximum": "1000",
+            "x-decimal-minimum": "0"
+          },
+          "min_notional": {
+            "default": "5",
+            "maxLength": 40,
+            "pattern": "^[0-9]+(?:\\.[0-9]+)?$",
+            "title": "Nocional mínimo de compra",
+            "type": "string",
+            "x-decimal-maximum": "1000000000000",
+            "x-decimal-minimum": "0"
+          },
+          "end_policy": {
+            "default": "keep_open",
+            "enum": [
+              "keep_open",
+              "liquidate"
+            ],
+            "title": "Posição no fim da amostra",
+            "type": "string",
+            "x-enum-labels": {
+              "keep_open": "Manter posição",
+              "liquidate": "Liquidar no fechamento final"
+            }
+          },
+          "allocation_pct": {
+            "default": "95",
+            "maxLength": 40,
+            "pattern": "^[0-9]+(?:\\.[0-9]+)?$",
+            "title": "Caixa disponível por entrada (%)",
+            "type": "string",
+            "x-decimal-exclusiveMinimum": "0",
+            "x-decimal-maximum": "100"
+          },
+          "buy_threshold": {
+            "default": "0.5",
+            "maxLength": 40,
+            "pattern": "^-?(?:0|[1-9][0-9]*)(?:\\.[0-9]+)?$",
+            "title": "Rating mínimo para compra",
+            "type": "string"
+          },
+          "sell_threshold": {
+            "default": "-0.5",
+            "maxLength": 40,
+            "pattern": "^-?(?:0|[1-9][0-9]*)(?:\\.[0-9]+)?$",
+            "title": "Rating máximo para saída",
+            "type": "string"
+          },
+          "atr_period": {
+            "default": 14,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Atr Period",
+            "type": "integer"
+          },
+          "stop_atr": {
+            "default": "3",
+            "maxLength": 40,
+            "pattern": "^[0-9]+(?:\\.[0-9]+)?$",
+            "title": "Stop inicial (ATR da entrada)",
+            "type": "string"
+          },
+          "trail_activation_atr": {
+            "default": "5",
+            "maxLength": 40,
+            "pattern": "^[0-9]+(?:\\.[0-9]+)?$",
+            "title": "Ativação do trailing (ATR da entrada)",
+            "type": "string"
+          },
+          "trail_distance_atr": {
+            "default": "2",
+            "maxLength": 40,
+            "pattern": "^[0-9]+(?:\\.[0-9]+)?$",
+            "title": "Distância do trailing (ATR da entrada)",
+            "type": "string"
+          },
+          "group": {
+            "default": "all",
+            "enum": [
+              "all",
+              "mas",
+              "oscillators"
+            ],
+            "title": "Grupo de Ratings",
+            "type": "string"
+          }
+        },
+        "title": "FullRatingParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "warmup_bars": 240,
+        "slippage_bps": "5",
+        "min_notional": "5",
+        "end_policy": "keep_open",
+        "allocation_pct": "95",
+        "buy_threshold": "0.5",
+        "sell_threshold": "-0.5",
+        "atr_period": 14,
+        "stop_atr": "3",
+        "trail_activation_atr": "5",
+        "trail_distance_atr": "2",
+        "group": "all"
+      },
+      "category": "individual",
+      "rules": "Rating de 15 médias e 11 osciladores, com seleção de grupo; mantém custos e proteções explícitas. Versão histórica @1 preservada.",
+      "limitations": "Política de risco versionada: slippage, orçamento e nocional são explícitos. Proteções podem vender na barra de entrada; alvo favorável novo só vale na próxima. Stop tem prioridade sobre alvo em ambiguidade; não recompra após saída na mesma barra. Não disponível em grupos por votos. Não certifica igualdade com TradingView ou rentabilidade.",
+      "required_data": [],
+      "combinable": false,
+      "composition_role": "signal",
+      "components": []
+    },
+    {
+      "id": "ORDER_COMBINATION@1",
+      "name": "Composição de sinais e ordens — execução comum",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "members_json": {
+            "contentMediaType": "application/json",
+            "default": "[{\"strategy_id\":\"SMA_CROSS@1\",\"parameters\":{}},{\"strategy_id\":\"RSI_REVERSION@1\",\"parameters\":{}}]",
+            "maxLength": 2000000,
+            "title": "Componentes de sinais e ordens (JSON)",
+            "type": "string"
+          },
+          "buy_rule": {
+            "default": "all",
+            "enum": [
+              "all",
+              "any"
+            ],
+            "title": "Buy Rule",
+            "type": "string"
+          },
+          "sell_rule": {
+            "default": "any",
+            "enum": [
+              "all",
+              "any"
+            ],
+            "title": "Sell Rule",
+            "type": "string"
+          }
+        },
+        "title": "OrderCompositionParameters",
+        "type": "object"
+      },
+      "defaults": {
+        "members_json": "[{\"strategy_id\":\"SMA_CROSS@1\",\"parameters\":{}},{\"strategy_id\":\"RSI_REVERSION@1\",\"parameters\":{}}]",
+        "buy_rule": "all",
+        "sell_rule": "any"
+      },
+      "category": "combination",
+      "rules": "Votos all/any, saída prioritária; intenções incompatíveis geram ORDER_CONFLICT. Proteções definidas no perfil comum.",
+      "limitations": "Exige UNIFORM_SPOT@1; não combina execução atômica multiativos nem confirmação maker externa.",
+      "required_data": [],
+      "combinable": false,
+      "composition_role": "signal",
+      "components": []
+    }
+  ],
+  "cases": [
+    {
+      "spec": {
+        "identifier": "SMA_CROSS@1",
+        "parameters": {},
+        "dataset": "real"
+      },
+      "trace": {
+        "result": "76a8e650d832cd80054f673fc9881e93174e4e36175a1024d9e529a3576ce0b7",
+        "series": "205fec90a802a89d488f6518bbd1d387bf4d95ad1d60b38166f9f8a58702a5e8",
+        "policy": "e525ad82c1fb4172d7f98edaf52448b37fb293d63c3de87d2203b2743ba05089"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "SMA_CROSS@1",
+        "parameters": {},
+        "dataset": "synthetic"
+      },
+      "trace": {
+        "result": "f0105a081c6957603aa66d36583cba78b761a7a492ec772f49cddf692b65f0bd",
+        "series": "205fec90a802a89d488f6518bbd1d387bf4d95ad1d60b38166f9f8a58702a5e8",
+        "policy": "e525ad82c1fb4172d7f98edaf52448b37fb293d63c3de87d2203b2743ba05089"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "EMA_CROSS@1",
+        "parameters": {},
+        "dataset": "real"
+      },
+      "trace": {
+        "result": "8ee43bcbcf635db5cbda5acdcfb42ad1d29a9a564f420e2f4ee57fca127590a5",
+        "series": "c44968759de47dcbe20f1a2f8ba1cedc69f3e62f5248edcf9b72d005dc19bfbb",
+        "policy": "e525ad82c1fb4172d7f98edaf52448b37fb293d63c3de87d2203b2743ba05089"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "EMA_CROSS@1",
+        "parameters": {},
+        "dataset": "synthetic"
+      },
+      "trace": {
+        "result": "33780f1115da201777da4b66dab2b6aa309023cc0bb41e5b55c029a0193075f1",
+        "series": "c44968759de47dcbe20f1a2f8ba1cedc69f3e62f5248edcf9b72d005dc19bfbb",
+        "policy": "e525ad82c1fb4172d7f98edaf52448b37fb293d63c3de87d2203b2743ba05089"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "RSI_REVERSION@1",
+        "parameters": {},
+        "dataset": "real"
+      },
+      "trace": {
+        "result": "5f5ba2a6b1696aaf3119b4e8a6139170c004e0bef9b847e0f1890d5c35e7483d",
+        "series": "cdedfe287d83eb180efb6cd5b4862d5f363feb183ccac4b01feda6d55d5f032c",
+        "policy": "e525ad82c1fb4172d7f98edaf52448b37fb293d63c3de87d2203b2743ba05089"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "RSI_REVERSION@1",
+        "parameters": {},
+        "dataset": "synthetic"
+      },
+      "trace": {
+        "result": "b81761c2e9ec58b21b07e1415c38c8ebd479c9549c26e4518e8a9395dec6939f",
+        "series": "cdedfe287d83eb180efb6cd5b4862d5f363feb183ccac4b01feda6d55d5f032c",
+        "policy": "e525ad82c1fb4172d7f98edaf52448b37fb293d63c3de87d2203b2743ba05089"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "SMA_RSI_FILTER@1",
+        "parameters": {},
+        "dataset": "real"
+      },
+      "trace": {
+        "result": "944401116a78c9342c546eee5d26dd38d1eed3be5838fd7a675459b8d5989348",
+        "series": "5ead63f98aba025cefebaab758ef03df6ab7785a287945286ee86eb1148d33c5",
+        "policy": "e525ad82c1fb4172d7f98edaf52448b37fb293d63c3de87d2203b2743ba05089"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "SMA_RSI_FILTER@1",
+        "parameters": {},
+        "dataset": "synthetic"
+      },
+      "trace": {
+        "result": "82eed9a4274e9f5671f4042c164ce331b76c6ed1089fa23b3b33fadfc5fe4b1f",
+        "series": "5ead63f98aba025cefebaab758ef03df6ab7785a287945286ee86eb1148d33c5",
+        "policy": "e525ad82c1fb4172d7f98edaf52448b37fb293d63c3de87d2203b2743ba05089"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "TREND_FOLLOWING@1",
+        "parameters": {},
+        "dataset": "real"
+      },
+      "trace": {
+        "result": "86060ddde9d84b4f157d2c2d9c6802256387ddfa120a55fe280b0d882f4d83d0",
+        "series": "c44968759de47dcbe20f1a2f8ba1cedc69f3e62f5248edcf9b72d005dc19bfbb",
+        "policy": "6d77767e7c03b0cbca8d4141a749d9c926e9ab7f975cc5fb70af5650666a06ca"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "TREND_FOLLOWING@1",
+        "parameters": {},
+        "dataset": "synthetic"
+      },
+      "trace": {
+        "result": "98f072f77083dc12f2042d622abd6c705678773f1896efdf52c4afd47ca83caf",
+        "series": "c44968759de47dcbe20f1a2f8ba1cedc69f3e62f5248edcf9b72d005dc19bfbb",
+        "policy": "6d77767e7c03b0cbca8d4141a749d9c926e9ab7f975cc5fb70af5650666a06ca"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "MOMENTUM@1",
+        "parameters": {},
+        "dataset": "real"
+      },
+      "trace": {
+        "result": "ffb13feedffa1724f3b67b53ac4b2846c290734769321b2a40291c7fe592d237",
+        "series": "fb8b88ed57a2e6de06a9c22eff1fb9fc091e3d8401b24390d03007864077fe98",
+        "policy": "6d77767e7c03b0cbca8d4141a749d9c926e9ab7f975cc5fb70af5650666a06ca"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "MOMENTUM@1",
+        "parameters": {},
+        "dataset": "synthetic"
+      },
+      "trace": {
+        "result": "212be4a7a1bdd76314b83bb38167b362c20d194ba7fb1e29f1ce3be5ce38c6f2",
+        "series": "fb8b88ed57a2e6de06a9c22eff1fb9fc091e3d8401b24390d03007864077fe98",
+        "policy": "6d77767e7c03b0cbca8d4141a749d9c926e9ab7f975cc5fb70af5650666a06ca"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "MEAN_REVERSION@1",
+        "parameters": {},
+        "dataset": "real"
+      },
+      "trace": {
+        "result": "6a37dd2ea7b254c2b51fad4462babecb5fdf9c34bc5c1e2ee3d4d32805bc52fd",
+        "series": "96369eabadf89bcf44afb61ef842c13165b0b2c347cd536f27acf70c3f061739",
+        "policy": "6d77767e7c03b0cbca8d4141a749d9c926e9ab7f975cc5fb70af5650666a06ca"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "MEAN_REVERSION@1",
+        "parameters": {},
+        "dataset": "synthetic"
+      },
+      "trace": {
+        "result": "3d3a274a18a35ea058c1ac6c15aee12c22285d7f5652cb257f3406c593c9a0d1",
+        "series": "96369eabadf89bcf44afb61ef842c13165b0b2c347cd536f27acf70c3f061739",
+        "policy": "6d77767e7c03b0cbca8d4141a749d9c926e9ab7f975cc5fb70af5650666a06ca"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "GRID_TRADING@1",
+        "parameters": {},
+        "dataset": "real"
+      },
+      "trace": {
+        "result": "01faad5a7d45d684d03359227e4f3a9f9379ef7dd733d1ca07a680a93cdefe86",
+        "series": "d6e3a997b1a0fecf4a7f80df027d89b64a1c630fd7b46707197aabe3606b2713",
+        "policy": "6d77767e7c03b0cbca8d4141a749d9c926e9ab7f975cc5fb70af5650666a06ca"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "GRID_TRADING@1",
+        "parameters": {},
+        "dataset": "synthetic"
+      },
+      "trace": {
+        "result": "0797109e51266742caf3279c499c6edd901ba93093a34260a1ae1096c889bfd3",
+        "series": "d6e3a997b1a0fecf4a7f80df027d89b64a1c630fd7b46707197aabe3606b2713",
+        "policy": "6d77767e7c03b0cbca8d4141a749d9c926e9ab7f975cc5fb70af5650666a06ca"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "BREAKOUT@1",
+        "parameters": {},
+        "dataset": "real"
+      },
+      "trace": {
+        "result": "956d06a22e07045cf20ab83c99ef71b661a85c22b8e32621c345ab49dfdb9146",
+        "series": "2d06f03d99cc78186195940a293aaac7f3888d6f766cb5105ec5d655523af8f6",
+        "policy": "6d77767e7c03b0cbca8d4141a749d9c926e9ab7f975cc5fb70af5650666a06ca"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "BREAKOUT@1",
+        "parameters": {},
+        "dataset": "synthetic"
+      },
+      "trace": {
+        "result": "876e396fd9364456976e5894266e39fdabf6e16b706d0bc751eb741bd6a5cdbd",
+        "series": "2d06f03d99cc78186195940a293aaac7f3888d6f766cb5105ec5d655523af8f6",
+        "policy": "6d77767e7c03b0cbca8d4141a749d9c926e9ab7f975cc5fb70af5650666a06ca"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "SWING_TRADING@1",
+        "parameters": {},
+        "dataset": "real"
+      },
+      "trace": {
+        "result": "1bc31cb57450fa0cb14f16b3b0e9946d281190f48afa47088220e6b27541196a",
+        "series": "edb1e1d7eb78f1bd88ef8ec7c14b70809dfa41ef5839189836fd4c99d24ce743",
+        "policy": "6d77767e7c03b0cbca8d4141a749d9c926e9ab7f975cc5fb70af5650666a06ca"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "SWING_TRADING@1",
+        "parameters": {},
+        "dataset": "synthetic"
+      },
+      "trace": {
+        "result": "41eee4ef5755ec2126b3076c33a3f79023459ed7b03456e2b58dc3fc7af164fc",
+        "series": "edb1e1d7eb78f1bd88ef8ec7c14b70809dfa41ef5839189836fd4c99d24ce743",
+        "policy": "6d77767e7c03b0cbca8d4141a749d9c926e9ab7f975cc5fb70af5650666a06ca"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "SCALPING@1",
+        "parameters": {},
+        "dataset": "real"
+      },
+      "trace": {
+        "result": "b0f03c9cb29ac28a2f89a735fc0558ed4a6af51294d1935f7377422b7e5e7a27",
+        "series": "89551f38afbbec563ef6929d242d303438d081bc6b289595db7a3066b2b0b82c",
+        "policy": "286bb81a8d5515c9afa84b0fffc6f263876b93f8431ef4d46eccee7f9dde0310"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "SCALPING@1",
+        "parameters": {},
+        "dataset": "synthetic"
+      },
+      "trace": {
+        "result": "1d3ab8f70d4dacd6fffcf896e6fdb70b7855a8ad3c488dcd808b34a31bf74eed",
+        "series": "89551f38afbbec563ef6929d242d303438d081bc6b289595db7a3066b2b0b82c",
+        "policy": "286bb81a8d5515c9afa84b0fffc6f263876b93f8431ef4d46eccee7f9dde0310"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "ARBITRAGE@1",
+        "parameters": {},
+        "dataset": "real"
+      },
+      "trace": {
+        "result": "7e51c4aff1e35cdcac9147bf3d4eeb9527a0979ed3253f40af36bbe75b1f9d00",
+        "series": "e287b67aefb9209c35757eef4c090c3eb3c636505a587640f1041ca8a33aa461",
+        "policy": "286bb81a8d5515c9afa84b0fffc6f263876b93f8431ef4d46eccee7f9dde0310"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "ARBITRAGE@1",
+        "parameters": {},
+        "dataset": "synthetic"
+      },
+      "trace": {
+        "result": "82393ae010501883c60b4ebc43737a43a996b9f19944814c752d0806046b3ebc",
+        "series": "e287b67aefb9209c35757eef4c090c3eb3c636505a587640f1041ca8a33aa461",
+        "policy": "286bb81a8d5515c9afa84b0fffc6f263876b93f8431ef4d46eccee7f9dde0310"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "DCA@1",
+        "parameters": {},
+        "dataset": "real"
+      },
+      "trace": {
+        "result": "9515fa252f626b3a4bea60287c147c60145486e971d9e701a9d32f629d068251",
+        "series": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "policy": "6d77767e7c03b0cbca8d4141a749d9c926e9ab7f975cc5fb70af5650666a06ca"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "DCA@1",
+        "parameters": {},
+        "dataset": "synthetic"
+      },
+      "trace": {
+        "result": "307f57728abbea65d483965c1f5761aaec62c04f2d3f24c600cc13b21924a097",
+        "series": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "policy": "6d77767e7c03b0cbca8d4141a749d9c926e9ab7f975cc5fb70af5650666a06ca"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "MARKET_MAKING@1",
+        "parameters": {},
+        "dataset": "real"
+      },
+      "trace": {
+        "result": "01808577833ffa19f64729c13395a14563b8c65cfdc1df74c3e5bea73ce1ca55",
+        "series": "8dfd9497b04c3af727f59e7e67c65a69b48aa22901f0ffa7cfd027ef27f381ca",
+        "policy": "286bb81a8d5515c9afa84b0fffc6f263876b93f8431ef4d46eccee7f9dde0310"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "MARKET_MAKING@1",
+        "parameters": {},
+        "dataset": "synthetic"
+      },
+      "trace": {
+        "result": "46a34d660a8ac02c8ab528cb9304e136af4052ee92dec5e7e610acabd0678b63",
+        "series": "8dfd9497b04c3af727f59e7e67c65a69b48aa22901f0ffa7cfd027ef27f381ca",
+        "policy": "286bb81a8d5515c9afa84b0fffc6f263876b93f8431ef4d46eccee7f9dde0310"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "PAIRS_TRADING@1",
+        "parameters": {},
+        "dataset": "real"
+      },
+      "trace": {
+        "result": "2f92d94256cd15b9944dddb256d76759e66d5a6056f6829477a1a57e516a24a2",
+        "series": "99ae251e82f4b9e48eb8d88119b5409c089bbffd326a65ee9a88f8983dc251a7",
+        "policy": "286bb81a8d5515c9afa84b0fffc6f263876b93f8431ef4d46eccee7f9dde0310"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "PAIRS_TRADING@1",
+        "parameters": {},
+        "dataset": "synthetic"
+      },
+      "trace": {
+        "result": "2104ddd006fb3af76bea58628f09f58c20de3bb39df21a259003b16fd6089b62",
+        "series": "99ae251e82f4b9e48eb8d88119b5409c089bbffd326a65ee9a88f8983dc251a7",
+        "policy": "286bb81a8d5515c9afa84b0fffc6f263876b93f8431ef4d46eccee7f9dde0310"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "MACHINE_LEARNING@1",
+        "parameters": {},
+        "dataset": "real"
+      },
+      "trace": {
+        "result": "6e10b464daf27dbdfff36e367dad76ce8fbd1278d0d907d5bdbf4d732558905f",
+        "series": "44814cb369e0567ef11f873e62f85820b7223b4d5c890e78c1bca8213f80fc5c",
+        "policy": "286bb81a8d5515c9afa84b0fffc6f263876b93f8431ef4d46eccee7f9dde0310"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "MACHINE_LEARNING@1",
+        "parameters": {},
+        "dataset": "synthetic"
+      },
+      "trace": {
+        "result": "cf74b305df4301bd2841e8726e8cdf100e10a2e61846a8d21c1c273ce8579fd2",
+        "series": "44814cb369e0567ef11f873e62f85820b7223b4d5c890e78c1bca8213f80fc5c",
+        "policy": "286bb81a8d5515c9afa84b0fffc6f263876b93f8431ef4d46eccee7f9dde0310"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "EMA_ADX_ATR@1",
+        "parameters": {},
+        "dataset": "real"
+      },
+      "trace": {
+        "result": "d10514555fda38392b590d034f3b5d0f6b6243b2e2c37c6f15eb3d4ac43ba952",
+        "series": "d3512bc8105ea7b13db0733c6bc7c1f0411ddbb64410a902b8a3e3f9169ca753",
+        "policy": "6d77767e7c03b0cbca8d4141a749d9c926e9ab7f975cc5fb70af5650666a06ca"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "EMA_ADX_ATR@1",
+        "parameters": {},
+        "dataset": "synthetic"
+      },
+      "trace": {
+        "result": "cf92a7de4adf4714f7fda25f82a9e51378a01f11fccc4ba54a4d7747fce1bd9d",
+        "series": "d3512bc8105ea7b13db0733c6bc7c1f0411ddbb64410a902b8a3e3f9169ca753",
+        "policy": "6d77767e7c03b0cbca8d4141a749d9c926e9ab7f975cc5fb70af5650666a06ca"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "RSI_BOLLINGER@1",
+        "parameters": {},
+        "dataset": "real"
+      },
+      "trace": {
+        "result": "e177f3bd9f6658334940a3c639a8d1a7a36274dc0908939628f40b65b9733917",
+        "series": "e50c1cebb07ca9f5f04eba8c10d4972669ba0a1c6d7d4adb9d0f9b175b8a672c",
+        "policy": "6d77767e7c03b0cbca8d4141a749d9c926e9ab7f975cc5fb70af5650666a06ca"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "RSI_BOLLINGER@1",
+        "parameters": {},
+        "dataset": "synthetic"
+      },
+      "trace": {
+        "result": "266ea3e89a1990e60a3a431ba25dbe95ad7299e5e573b964a9158721575cc24f",
+        "series": "e50c1cebb07ca9f5f04eba8c10d4972669ba0a1c6d7d4adb9d0f9b175b8a672c",
+        "policy": "6d77767e7c03b0cbca8d4141a749d9c926e9ab7f975cc5fb70af5650666a06ca"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "BREAKOUT_VOLUME_ATR@1",
+        "parameters": {},
+        "dataset": "real"
+      },
+      "trace": {
+        "result": "e2a99ec7df25d520cdc466d638bff516004f5b360f97ba00c3322d33027c9381",
+        "series": "619dd313df97b175142a81cead326bc83bcbe9762a7c351aede8036e5b00bff7",
+        "policy": "6d77767e7c03b0cbca8d4141a749d9c926e9ab7f975cc5fb70af5650666a06ca"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "BREAKOUT_VOLUME_ATR@1",
+        "parameters": {},
+        "dataset": "synthetic"
+      },
+      "trace": {
+        "result": "4554f0e2f46ab71f3a7906bc6c2714834dd581aa7eb99f1499181f649212a12a",
+        "series": "619dd313df97b175142a81cead326bc83bcbe9762a7c351aede8036e5b00bff7",
+        "policy": "6d77767e7c03b0cbca8d4141a749d9c926e9ab7f975cc5fb70af5650666a06ca"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "MACD_EMA_RSI@1",
+        "parameters": {},
+        "dataset": "real"
+      },
+      "trace": {
+        "result": "92495e1f7e1445db17d82a26bebb3fbaaa28108792aab415b310d6c12cba2349",
+        "series": "ace9d434a2245f598868b69f2d25aaf018c3745f69661870b16c6b643554436b",
+        "policy": "6d77767e7c03b0cbca8d4141a749d9c926e9ab7f975cc5fb70af5650666a06ca"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "MACD_EMA_RSI@1",
+        "parameters": {},
+        "dataset": "synthetic"
+      },
+      "trace": {
+        "result": "1ba603acf54f654b975d7c800d70ea7e1809064ae2eae1b5633817b2ca968b24",
+        "series": "ace9d434a2245f598868b69f2d25aaf018c3745f69661870b16c6b643554436b",
+        "policy": "6d77767e7c03b0cbca8d4141a749d9c926e9ab7f975cc5fb70af5650666a06ca"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "GRID_ADX_ATR@1",
+        "parameters": {},
+        "dataset": "real"
+      },
+      "trace": {
+        "result": "aa019a20f586252be31818dcc84704ae1bced522af5b35a6dee021d8c56f6b02",
+        "series": "44bf57ee10ef5fb8eb20fe93ac2bd098646850ea28741d991845315f4fdd02a8",
+        "policy": "6d77767e7c03b0cbca8d4141a749d9c926e9ab7f975cc5fb70af5650666a06ca"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "GRID_ADX_ATR@1",
+        "parameters": {},
+        "dataset": "synthetic"
+      },
+      "trace": {
+        "result": "93dab277d9edec2f35a9878c722957b2667aa0e477d2beb276ebdf439f91d0fc",
+        "series": "44bf57ee10ef5fb8eb20fe93ac2bd098646850ea28741d991845315f4fdd02a8",
+        "policy": "6d77767e7c03b0cbca8d4141a749d9c926e9ab7f975cc5fb70af5650666a06ca"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "MOMENTUM_RANKING@1",
+        "parameters": {},
+        "dataset": "real"
+      },
+      "trace": {
+        "result": "c1c93068899247b5e556ae6c957dbb387c03e3404c6597a7f4e37ad033c02a7e",
+        "series": "5ee6ade5470389bfc61dfd5ed9a305a5037b315f42fa2d14cccb3ee5ea555418",
+        "policy": "286bb81a8d5515c9afa84b0fffc6f263876b93f8431ef4d46eccee7f9dde0310"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "MOMENTUM_RANKING@1",
+        "parameters": {},
+        "dataset": "synthetic"
+      },
+      "trace": {
+        "result": "85458ffdd112a6b4e3459be153dd56963c22017e0c1d162d0f562daabe5e367e",
+        "series": "5ee6ade5470389bfc61dfd5ed9a305a5037b315f42fa2d14cccb3ee5ea555418",
+        "policy": "286bb81a8d5515c9afa84b0fffc6f263876b93f8431ef4d46eccee7f9dde0310"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "RSI_CONFIRMATION@1",
+        "parameters": {},
+        "dataset": "real"
+      },
+      "trace": {
+        "result": "3a3e7d966463938b11c5c1856414804472834c5de42b2b9c9eee3a5d6a5faa27",
+        "series": "cdedfe287d83eb180efb6cd5b4862d5f363feb183ccac4b01feda6d55d5f032c",
+        "policy": "6d77767e7c03b0cbca8d4141a749d9c926e9ab7f975cc5fb70af5650666a06ca"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "RSI_CONFIRMATION@1",
+        "parameters": {},
+        "dataset": "synthetic"
+      },
+      "trace": {
+        "result": "37650f9a9399a604100d84ce5843a4d8d39779bb382a40a9e2a63a584a65626a",
+        "series": "cdedfe287d83eb180efb6cd5b4862d5f363feb183ccac4b01feda6d55d5f032c",
+        "policy": "6d77767e7c03b0cbca8d4141a749d9c926e9ab7f975cc5fb70af5650666a06ca"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "GRID_REGIME@1",
+        "parameters": {},
+        "dataset": "real"
+      },
+      "trace": {
+        "result": "05d9d69af69d1c9a501b6e0facdaaf17d24eb76a9669d976d3ae6b8d67fd749d",
+        "series": "e94ff3ca1b8b2671ba1342585498be162b9357028dbfef4c9ff3792e0e21b470",
+        "policy": "6d77767e7c03b0cbca8d4141a749d9c926e9ab7f975cc5fb70af5650666a06ca"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "GRID_REGIME@1",
+        "parameters": {},
+        "dataset": "synthetic"
+      },
+      "trace": {
+        "result": "2e1d386455ec9c4272b7e3205187637d1a5d0c067c3f6793d900ef8d87783559",
+        "series": "e94ff3ca1b8b2671ba1342585498be162b9357028dbfef4c9ff3792e0e21b470",
+        "policy": "6d77767e7c03b0cbca8d4141a749d9c926e9ab7f975cc5fb70af5650666a06ca"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "RANKING_CONFIRMATION@1",
+        "parameters": {},
+        "dataset": "real"
+      },
+      "trace": {
+        "result": "1cc367253f2539769d72719890a935b6610105ae59bb2c5df89c3a74c0879039",
+        "series": "fa9f9242002c4de4e1b48e4b57f308f92914a6f88d2c43e162f2e9df6e348760",
+        "policy": "286bb81a8d5515c9afa84b0fffc6f263876b93f8431ef4d46eccee7f9dde0310"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "RANKING_CONFIRMATION@1",
+        "parameters": {},
+        "dataset": "synthetic"
+      },
+      "trace": {
+        "result": "241a0bebff73039fd67032284b31790fc303dae00eb4233082d2d4ee9acc08c9",
+        "series": "fa9f9242002c4de4e1b48e4b57f308f92914a6f88d2c43e162f2e9df6e348760",
+        "policy": "286bb81a8d5515c9afa84b0fffc6f263876b93f8431ef4d46eccee7f9dde0310"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "EMA_DIRECTION@1",
+        "parameters": {},
+        "dataset": "real"
+      },
+      "trace": {
+        "result": "53988bcd799cab5cbdb749fa93f8fcf38022913b9695f572de0758ae52ac0ff5",
+        "series": "c44968759de47dcbe20f1a2f8ba1cedc69f3e62f5248edcf9b72d005dc19bfbb",
+        "policy": "6d77767e7c03b0cbca8d4141a749d9c926e9ab7f975cc5fb70af5650666a06ca"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "EMA_DIRECTION@1",
+        "parameters": {},
+        "dataset": "synthetic"
+      },
+      "trace": {
+        "result": "d09b92e6fe3eaf55619618c9a3095c5faa3dc32716dea84436d5444c24050492",
+        "series": "c44968759de47dcbe20f1a2f8ba1cedc69f3e62f5248edcf9b72d005dc19bfbb",
+        "policy": "6d77767e7c03b0cbca8d4141a749d9c926e9ab7f975cc5fb70af5650666a06ca"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "ADX_CONFIRMATION@1",
+        "parameters": {},
+        "dataset": "real"
+      },
+      "trace": {
+        "result": "566ce3129a42245cf08be33ceb874d78d80e0b81e6d7dd48127640fb0d9d4359",
+        "series": "e94ff3ca1b8b2671ba1342585498be162b9357028dbfef4c9ff3792e0e21b470",
+        "policy": "6d77767e7c03b0cbca8d4141a749d9c926e9ab7f975cc5fb70af5650666a06ca"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "ADX_CONFIRMATION@1",
+        "parameters": {},
+        "dataset": "synthetic"
+      },
+      "trace": {
+        "result": "c93b4978a80097784bfcc89fd362a49bf791831c437cdaf1147a9f1ea0a337fa",
+        "series": "e94ff3ca1b8b2671ba1342585498be162b9357028dbfef4c9ff3792e0e21b470",
+        "policy": "6d77767e7c03b0cbca8d4141a749d9c926e9ab7f975cc5fb70af5650666a06ca"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "BOLLINGER_RECOVERY@1",
+        "parameters": {},
+        "dataset": "real"
+      },
+      "trace": {
+        "result": "e23f0ef1a040770e639d535b77664eef00d950fa84793b6315132bc144e34d88",
+        "series": "f31c209c3d91ab1492575e3394dc26f098c156fc8a4a1bc0cd1a006ffc1389eb",
+        "policy": "6d77767e7c03b0cbca8d4141a749d9c926e9ab7f975cc5fb70af5650666a06ca"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "BOLLINGER_RECOVERY@1",
+        "parameters": {},
+        "dataset": "synthetic"
+      },
+      "trace": {
+        "result": "6a776f56de391450bfd23168c84d15e2d87c73421e9d345b97dc186c7b2c0b3f",
+        "series": "f31c209c3d91ab1492575e3394dc26f098c156fc8a4a1bc0cd1a006ffc1389eb",
+        "policy": "6d77767e7c03b0cbca8d4141a749d9c926e9ab7f975cc5fb70af5650666a06ca"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "RSI_RECOVERY@1",
+        "parameters": {},
+        "dataset": "real"
+      },
+      "trace": {
+        "result": "592af60769fc5769de0b098180e670a272b0e30aa0b9e538332a3d037c172582",
+        "series": "cdedfe287d83eb180efb6cd5b4862d5f363feb183ccac4b01feda6d55d5f032c",
+        "policy": "6d77767e7c03b0cbca8d4141a749d9c926e9ab7f975cc5fb70af5650666a06ca"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "RSI_RECOVERY@1",
+        "parameters": {},
+        "dataset": "synthetic"
+      },
+      "trace": {
+        "result": "851231e60aab258f424ca03ca2c740093f708818e5a0a3e17c3b0691bce65155",
+        "series": "cdedfe287d83eb180efb6cd5b4862d5f363feb183ccac4b01feda6d55d5f032c",
+        "policy": "6d77767e7c03b0cbca8d4141a749d9c926e9ab7f975cc5fb70af5650666a06ca"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "VOLUME_CONFIRMATION@1",
+        "parameters": {},
+        "dataset": "real"
+      },
+      "trace": {
+        "result": "f53e9812616add95d670060bebe9671a8d13ed52c1eb15afc68af8c21779a85f",
+        "series": "38e19fb90a0941e17339b2141d6b6b39ba7431b2653f8182688ec54522f3946d",
+        "policy": "6d77767e7c03b0cbca8d4141a749d9c926e9ab7f975cc5fb70af5650666a06ca"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "VOLUME_CONFIRMATION@1",
+        "parameters": {},
+        "dataset": "synthetic"
+      },
+      "trace": {
+        "result": "9a41953f6d43c48669fbdfef2db3e44d63d5432d607d61d07e8b684067bf97ca",
+        "series": "38e19fb90a0941e17339b2141d6b6b39ba7431b2653f8182688ec54522f3946d",
+        "policy": "6d77767e7c03b0cbca8d4141a749d9c926e9ab7f975cc5fb70af5650666a06ca"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "MACD_SIGNAL@1",
+        "parameters": {},
+        "dataset": "real"
+      },
+      "trace": {
+        "result": "9b6aed16f77e12c97c04954a2bde098d931c5c70aa2137b35c1caad64cf33aae",
+        "series": "9516b2b0a53b91b3b254bfa3d31f62e1c13e6f3711329e327542809183326fd5",
+        "policy": "6d77767e7c03b0cbca8d4141a749d9c926e9ab7f975cc5fb70af5650666a06ca"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "MACD_SIGNAL@1",
+        "parameters": {},
+        "dataset": "synthetic"
+      },
+      "trace": {
+        "result": "34fdaa7131d539dccb52151f2ce0f963098cc1b1e095dbcf4100d6eeca3c0582",
+        "series": "9516b2b0a53b91b3b254bfa3d31f62e1c13e6f3711329e327542809183326fd5",
+        "policy": "6d77767e7c03b0cbca8d4141a749d9c926e9ab7f975cc5fb70af5650666a06ca"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "EMA_CONFIRMATION@1",
+        "parameters": {},
+        "dataset": "real"
+      },
+      "trace": {
+        "result": "d693f864d9306b4ef42e7a59e4fd731a1303d88e33b70e0d9697a8f87d6b0162",
+        "series": "270432554f00b992d9dbc500528ec463813dc67efe570ffee032262713f5c3cc",
+        "policy": "6d77767e7c03b0cbca8d4141a749d9c926e9ab7f975cc5fb70af5650666a06ca"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "EMA_CONFIRMATION@1",
+        "parameters": {},
+        "dataset": "synthetic"
+      },
+      "trace": {
+        "result": "d3a12502db34dde87b888c703744fcd0a0b73310b74714da8aca142b69eb9ff6",
+        "series": "270432554f00b992d9dbc500528ec463813dc67efe570ffee032262713f5c3cc",
+        "policy": "6d77767e7c03b0cbca8d4141a749d9c926e9ab7f975cc5fb70af5650666a06ca"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "RSI_RANGE@1",
+        "parameters": {},
+        "dataset": "real"
+      },
+      "trace": {
+        "result": "3ed345737ee65dc4de4ce39a118d16392cd2ba3006ef20917c12dbffdb0a598c",
+        "series": "cdedfe287d83eb180efb6cd5b4862d5f363feb183ccac4b01feda6d55d5f032c",
+        "policy": "6d77767e7c03b0cbca8d4141a749d9c926e9ab7f975cc5fb70af5650666a06ca"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "RSI_RANGE@1",
+        "parameters": {},
+        "dataset": "synthetic"
+      },
+      "trace": {
+        "result": "d8a56b2c7705421471b3c73bdf442d97b1cb4396bf33ececffafd11ca3c304cc",
+        "series": "cdedfe287d83eb180efb6cd5b4862d5f363feb183ccac4b01feda6d55d5f032c",
+        "policy": "6d77767e7c03b0cbca8d4141a749d9c926e9ab7f975cc5fb70af5650666a06ca"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "ATR_EXIT@1",
+        "parameters": {},
+        "dataset": "real"
+      },
+      "trace": {
+        "result": "c00f50554324c81721c88bdd6a8b3701a6168d0cd01255fd9a90c03284eba0d7",
+        "series": "645fd71740f41c0017efa7b5f7dabc0d7de9f8ff00a2ee4643bfffd49f5c3d8e",
+        "policy": "6d77767e7c03b0cbca8d4141a749d9c926e9ab7f975cc5fb70af5650666a06ca"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "ATR_EXIT@1",
+        "parameters": {},
+        "dataset": "synthetic"
+      },
+      "trace": {
+        "result": "244b66df1927cdf6f3869cbf859687da54ff75988a847bdb2a5ffef4c5775144",
+        "series": "645fd71740f41c0017efa7b5f7dabc0d7de9f8ff00a2ee4643bfffd49f5c3d8e",
+        "policy": "6d77767e7c03b0cbca8d4141a749d9c926e9ab7f975cc5fb70af5650666a06ca"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "BOLLINGER_RECOVERY@2",
+        "parameters": {},
+        "dataset": "real"
+      },
+      "trace": {
+        "result": "e23f0ef1a040770e639d535b77664eef00d950fa84793b6315132bc144e34d88",
+        "series": "f31c209c3d91ab1492575e3394dc26f098c156fc8a4a1bc0cd1a006ffc1389eb",
+        "policy": "6d77767e7c03b0cbca8d4141a749d9c926e9ab7f975cc5fb70af5650666a06ca"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "BOLLINGER_RECOVERY@2",
+        "parameters": {},
+        "dataset": "synthetic"
+      },
+      "trace": {
+        "result": "6a776f56de391450bfd23168c84d15e2d87c73421e9d345b97dc186c7b2c0b3f",
+        "series": "f31c209c3d91ab1492575e3394dc26f098c156fc8a4a1bc0cd1a006ffc1389eb",
+        "policy": "6d77767e7c03b0cbca8d4141a749d9c926e9ab7f975cc5fb70af5650666a06ca"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "MEAN_REVERSION@2",
+        "parameters": {},
+        "dataset": "real"
+      },
+      "trace": {
+        "result": "6a37dd2ea7b254c2b51fad4462babecb5fdf9c34bc5c1e2ee3d4d32805bc52fd",
+        "series": "96369eabadf89bcf44afb61ef842c13165b0b2c347cd536f27acf70c3f061739",
+        "policy": "6d77767e7c03b0cbca8d4141a749d9c926e9ab7f975cc5fb70af5650666a06ca"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "MEAN_REVERSION@2",
+        "parameters": {},
+        "dataset": "synthetic"
+      },
+      "trace": {
+        "result": "3d3a274a18a35ea058c1ac6c15aee12c22285d7f5652cb257f3406c593c9a0d1",
+        "series": "96369eabadf89bcf44afb61ef842c13165b0b2c347cd536f27acf70c3f061739",
+        "policy": "6d77767e7c03b0cbca8d4141a749d9c926e9ab7f975cc5fb70af5650666a06ca"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "RSI_BOLLINGER@2",
+        "parameters": {},
+        "dataset": "real"
+      },
+      "trace": {
+        "result": "e177f3bd9f6658334940a3c639a8d1a7a36274dc0908939628f40b65b9733917",
+        "series": "e50c1cebb07ca9f5f04eba8c10d4972669ba0a1c6d7d4adb9d0f9b175b8a672c",
+        "policy": "6d77767e7c03b0cbca8d4141a749d9c926e9ab7f975cc5fb70af5650666a06ca"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "RSI_BOLLINGER@2",
+        "parameters": {},
+        "dataset": "synthetic"
+      },
+      "trace": {
+        "result": "266ea3e89a1990e60a3a431ba25dbe95ad7299e5e573b964a9158721575cc24f",
+        "series": "e50c1cebb07ca9f5f04eba8c10d4972669ba0a1c6d7d4adb9d0f9b175b8a672c",
+        "policy": "6d77767e7c03b0cbca8d4141a749d9c926e9ab7f975cc5fb70af5650666a06ca"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "RANKING_CONFIRMATION@2",
+        "parameters": {},
+        "dataset": "real"
+      },
+      "trace": {
+        "result": "1cc367253f2539769d72719890a935b6610105ae59bb2c5df89c3a74c0879039",
+        "series": "fa9f9242002c4de4e1b48e4b57f308f92914a6f88d2c43e162f2e9df6e348760",
+        "policy": "286bb81a8d5515c9afa84b0fffc6f263876b93f8431ef4d46eccee7f9dde0310"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "RANKING_CONFIRMATION@2",
+        "parameters": {},
+        "dataset": "synthetic"
+      },
+      "trace": {
+        "result": "241a0bebff73039fd67032284b31790fc303dae00eb4233082d2d4ee9acc08c9",
+        "series": "fa9f9242002c4de4e1b48e4b57f308f92914a6f88d2c43e162f2e9df6e348760",
+        "policy": "286bb81a8d5515c9afa84b0fffc6f263876b93f8431ef4d46eccee7f9dde0310"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "MOMENTUM_RANKING@2",
+        "parameters": {},
+        "dataset": "real"
+      },
+      "trace": {
+        "result": "c1c93068899247b5e556ae6c957dbb387c03e3404c6597a7f4e37ad033c02a7e",
+        "series": "5ee6ade5470389bfc61dfd5ed9a305a5037b315f42fa2d14cccb3ee5ea555418",
+        "policy": "286bb81a8d5515c9afa84b0fffc6f263876b93f8431ef4d46eccee7f9dde0310"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "MOMENTUM_RANKING@2",
+        "parameters": {},
+        "dataset": "synthetic"
+      },
+      "trace": {
+        "result": "85458ffdd112a6b4e3459be153dd56963c22017e0c1d162d0f562daabe5e367e",
+        "series": "5ee6ade5470389bfc61dfd5ed9a305a5037b315f42fa2d14cccb3ee5ea555418",
+        "policy": "286bb81a8d5515c9afa84b0fffc6f263876b93f8431ef4d46eccee7f9dde0310"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "TV_CONSECUTIVE_UP_DOWN@1",
+        "parameters": {},
+        "dataset": "real"
+      },
+      "trace": {
+        "result": "8ad21824e10d284b2a83124d04aae16d7db309a71568c8b0f5f571e95e78d087",
+        "series": "f536c769db8e9d27550860fe4a9ceec5cae853ddddb4a791d94420afe03fdeaa",
+        "policy": "e525ad82c1fb4172d7f98edaf52448b37fb293d63c3de87d2203b2743ba05089"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "TV_CONSECUTIVE_UP_DOWN@1",
+        "parameters": {},
+        "dataset": "synthetic"
+      },
+      "trace": {
+        "result": "b318df52ae11375fffc974ac13365ff8205f7206dd3ea44ab8e2927bcc6a54f6",
+        "series": "f536c769db8e9d27550860fe4a9ceec5cae853ddddb4a791d94420afe03fdeaa",
+        "policy": "e525ad82c1fb4172d7f98edaf52448b37fb293d63c3de87d2203b2743ba05089"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "TV_INSIDE_BAR@1",
+        "parameters": {},
+        "dataset": "real"
+      },
+      "trace": {
+        "result": "52c9447f29522ef2b631cf6b17f8dee81974af9afc0690ea23027a850a849c2a",
+        "series": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "policy": "e525ad82c1fb4172d7f98edaf52448b37fb293d63c3de87d2203b2743ba05089"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "TV_INSIDE_BAR@1",
+        "parameters": {},
+        "dataset": "synthetic"
+      },
+      "trace": {
+        "result": "c9b94314fba92e4f5bf6cc460e6c688ed2a20b906e0227dc695313d1a0530726",
+        "series": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "policy": "e525ad82c1fb4172d7f98edaf52448b37fb293d63c3de87d2203b2743ba05089"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "TV_OUTSIDE_BAR@1",
+        "parameters": {},
+        "dataset": "real"
+      },
+      "trace": {
+        "result": "a697f9d4439734dc7279657f2b8999a7fbdc80f1329800cc68d5dc0f2d43c444",
+        "series": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "policy": "e525ad82c1fb4172d7f98edaf52448b37fb293d63c3de87d2203b2743ba05089"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "TV_OUTSIDE_BAR@1",
+        "parameters": {},
+        "dataset": "synthetic"
+      },
+      "trace": {
+        "result": "c9b94314fba92e4f5bf6cc460e6c688ed2a20b906e0227dc695313d1a0530726",
+        "series": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "policy": "e525ad82c1fb4172d7f98edaf52448b37fb293d63c3de87d2203b2743ba05089"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "TV_MA_CONFIRMATION@1",
+        "parameters": {},
+        "dataset": "real"
+      },
+      "trace": {
+        "result": "a6f856ff3c345d8e0f87ad1bceaf6ad59bd6c54e6c6da1878fe8c17cbb9af63b",
+        "series": "f713e381a0defd3b360253ac342b23822cbdf89ebbb54ce756798939ef4239e7",
+        "policy": "e525ad82c1fb4172d7f98edaf52448b37fb293d63c3de87d2203b2743ba05089"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "TV_MA_CONFIRMATION@1",
+        "parameters": {},
+        "dataset": "synthetic"
+      },
+      "trace": {
+        "result": "c31a26036b8735361221f84173d939b95c0d8da918d08bd511a9c06188beb51a",
+        "series": "f713e381a0defd3b360253ac342b23822cbdf89ebbb54ce756798939ef4239e7",
+        "policy": "e525ad82c1fb4172d7f98edaf52448b37fb293d63c3de87d2203b2743ba05089"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "TV_KELTNER@1",
+        "parameters": {},
+        "dataset": "real"
+      },
+      "trace": {
+        "result": "725bfb81e3a14a18a4103730ac23dd801fdb71c38dab721fb91b0db3426665a0",
+        "series": "11546cdd6c754bd0af210e47c23c7d203cfea051b57bce5ecb956c083f85526d",
+        "policy": "e525ad82c1fb4172d7f98edaf52448b37fb293d63c3de87d2203b2743ba05089"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "TV_KELTNER@1",
+        "parameters": {},
+        "dataset": "synthetic"
+      },
+      "trace": {
+        "result": "5db71f3bb6e31d78853e4eff984a4226bc46e3a48ded94a4ec66b506a0d55474",
+        "series": "11546cdd6c754bd0af210e47c23c7d203cfea051b57bce5ecb956c083f85526d",
+        "policy": "e525ad82c1fb4172d7f98edaf52448b37fb293d63c3de87d2203b2743ba05089"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "TV_MACD@1",
+        "parameters": {},
+        "dataset": "real"
+      },
+      "trace": {
+        "result": "ed0f5fa18d7045b87c7379a289a176f4d71d2da052bd9c343a4102a77566d0fc",
+        "series": "7f0c72f966ceeb0f42d3b10145cd157c2c3676fcd927140e67e22f816841c0be",
+        "policy": "e525ad82c1fb4172d7f98edaf52448b37fb293d63c3de87d2203b2743ba05089"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "TV_MACD@1",
+        "parameters": {},
+        "dataset": "synthetic"
+      },
+      "trace": {
+        "result": "0e6837bf50ff8ca974ad72d19529572f0a696e04e7e0beb0ee7879b6f84f5033",
+        "series": "7f0c72f966ceeb0f42d3b10145cd157c2c3676fcd927140e67e22f816841c0be",
+        "policy": "e525ad82c1fb4172d7f98edaf52448b37fb293d63c3de87d2203b2743ba05089"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "TV_PARABOLIC_SAR@1",
+        "parameters": {},
+        "dataset": "real"
+      },
+      "trace": {
+        "result": "3e3878f90a812d42cb7ff91336be3dcea5f9d34cffb90aba0618a832b9dc8241",
+        "series": "3e9916aa38a860cefc38c278374a7c9fe18415f0ea37296ef7c1f0481528ab10",
+        "policy": "e525ad82c1fb4172d7f98edaf52448b37fb293d63c3de87d2203b2743ba05089"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "TV_PARABOLIC_SAR@1",
+        "parameters": {},
+        "dataset": "synthetic"
+      },
+      "trace": {
+        "result": "f09489e23c467dccff477aa7695f672fa40b6b07906dd6d6f134956d9dbe540d",
+        "series": "3e9916aa38a860cefc38c278374a7c9fe18415f0ea37296ef7c1f0481528ab10",
+        "policy": "e525ad82c1fb4172d7f98edaf52448b37fb293d63c3de87d2203b2743ba05089"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "TV_PIVOT_EXTENSION@1",
+        "parameters": {},
+        "dataset": "real"
+      },
+      "trace": {
+        "result": "e3bc2713c3665dd3bfb36f71907e2c5d4fb8835f0c728cc14630ff39b2d974f2",
+        "series": "5ffca39c501d04e06c9392c6ee9cb4be3b8ba32dd52fd2e2221fc6ba68462a0d",
+        "policy": "e525ad82c1fb4172d7f98edaf52448b37fb293d63c3de87d2203b2743ba05089"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "TV_PIVOT_EXTENSION@1",
+        "parameters": {},
+        "dataset": "synthetic"
+      },
+      "trace": {
+        "result": "3fdd5d23391033f822016ae8d2fbdf9d505094b6133777a255afc08aa716cec6",
+        "series": "5ffca39c501d04e06c9392c6ee9cb4be3b8ba32dd52fd2e2221fc6ba68462a0d",
+        "policy": "e525ad82c1fb4172d7f98edaf52448b37fb293d63c3de87d2203b2743ba05089"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "TV_RSI@1",
+        "parameters": {},
+        "dataset": "real"
+      },
+      "trace": {
+        "result": "d7c01f244d3a8230cc0c7951d7469d4a250c1d68b7e98a103a4d68bf71bf42ed",
+        "series": "cdedfe287d83eb180efb6cd5b4862d5f363feb183ccac4b01feda6d55d5f032c",
+        "policy": "e525ad82c1fb4172d7f98edaf52448b37fb293d63c3de87d2203b2743ba05089"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "TV_RSI@1",
+        "parameters": {},
+        "dataset": "synthetic"
+      },
+      "trace": {
+        "result": "73db5e258056b45bfa9db3d2ea6de976e4860e91db90d235d1433e5b35c34711",
+        "series": "cdedfe287d83eb180efb6cd5b4862d5f363feb183ccac4b01feda6d55d5f032c",
+        "policy": "e525ad82c1fb4172d7f98edaf52448b37fb293d63c3de87d2203b2743ba05089"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "TV_STOCHASTIC_SLOW@1",
+        "parameters": {},
+        "dataset": "real"
+      },
+      "trace": {
+        "result": "df1c66b3dabf61efff508834a57d16c4d7a006f37ba47ecbdc1e9a85d6274d3a",
+        "series": "5e5fb220d97ae6d2f74536de1e697250e338c49fd88d217b8b7a71ea472f5080",
+        "policy": "e525ad82c1fb4172d7f98edaf52448b37fb293d63c3de87d2203b2743ba05089"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "TV_STOCHASTIC_SLOW@1",
+        "parameters": {},
+        "dataset": "synthetic"
+      },
+      "trace": {
+        "result": "b838bba82840d7904a9be555275fda021b21c03aacb50b60067f0b0f0f7bb71b",
+        "series": "5e5fb220d97ae6d2f74536de1e697250e338c49fd88d217b8b7a71ea472f5080",
+        "policy": "e525ad82c1fb4172d7f98edaf52448b37fb293d63c3de87d2203b2743ba05089"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "TV_SUPERTREND@1",
+        "parameters": {},
+        "dataset": "real"
+      },
+      "trace": {
+        "result": "a97da28afa1ef3f7fa0d9fb1b9578ffc945da514a1409b0398655938bd622125",
+        "series": "ac87761cd3df96aecf507e6239d2f1d7cae87e16957d813e0454eff9a583fb33",
+        "policy": "e525ad82c1fb4172d7f98edaf52448b37fb293d63c3de87d2203b2743ba05089"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "TV_SUPERTREND@1",
+        "parameters": {},
+        "dataset": "synthetic"
+      },
+      "trace": {
+        "result": "ac66631f3c05404de08978020d81cd626b6bd44f131943ad08f85dffab01d6a2",
+        "series": "ac87761cd3df96aecf507e6239d2f1d7cae87e16957d813e0454eff9a583fb33",
+        "policy": "e525ad82c1fb4172d7f98edaf52448b37fb293d63c3de87d2203b2743ba05089"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "TV_TWO_MA_CROSS@1",
+        "parameters": {},
+        "dataset": "real"
+      },
+      "trace": {
+        "result": "efce6ee512106b93eafa871affa600711a6e6376e6bf866eda3603fbb4103bc4",
+        "series": "205fec90a802a89d488f6518bbd1d387bf4d95ad1d60b38166f9f8a58702a5e8",
+        "policy": "e525ad82c1fb4172d7f98edaf52448b37fb293d63c3de87d2203b2743ba05089"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "TV_TWO_MA_CROSS@1",
+        "parameters": {},
+        "dataset": "synthetic"
+      },
+      "trace": {
+        "result": "fcfb2e2cd0fe60086d4125e54111afb01048bbbf884a92d75758eacb30fca537",
+        "series": "205fec90a802a89d488f6518bbd1d387bf4d95ad1d60b38166f9f8a58702a5e8",
+        "policy": "e525ad82c1fb4172d7f98edaf52448b37fb293d63c3de87d2203b2743ba05089"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "TV_BOLLINGER_STOP@1",
+        "parameters": {},
+        "dataset": "real"
+      },
+      "trace": {
+        "result": "671103c4b66fa6f1a49d6359f0966b605f5ff8cffb30f5550b0ee2d927a8078f",
+        "series": "f31c209c3d91ab1492575e3394dc26f098c156fc8a4a1bc0cd1a006ffc1389eb",
+        "policy": "dec573a229212b2f44878a398317e2a7f9d584124b9a3b2b791b6cf02365cb75"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "TV_BOLLINGER_STOP@1",
+        "parameters": {},
+        "dataset": "synthetic"
+      },
+      "trace": {
+        "result": "2b5d62e7e3dc4994ee4f2a86a84b8173117a638b2bdda192717d5d6571627be4",
+        "series": "f31c209c3d91ab1492575e3394dc26f098c156fc8a4a1bc0cd1a006ffc1389eb",
+        "policy": "dec573a229212b2f44878a398317e2a7f9d584124b9a3b2b791b6cf02365cb75"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "TV_BOLLINGER_DIRECTED_STOP@1",
+        "parameters": {},
+        "dataset": "real"
+      },
+      "trace": {
+        "result": "eadcb09015dcc19f92a9673850bcb31a31c0b2ca55241f5b1fd1394879feb1b5",
+        "series": "f31c209c3d91ab1492575e3394dc26f098c156fc8a4a1bc0cd1a006ffc1389eb",
+        "policy": "dec573a229212b2f44878a398317e2a7f9d584124b9a3b2b791b6cf02365cb75"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "TV_BOLLINGER_DIRECTED_STOP@1",
+        "parameters": {},
+        "dataset": "synthetic"
+      },
+      "trace": {
+        "result": "2b10c15e48462bd124ef02df26c6d127bf0c548960c48090e69e8292be01b544",
+        "series": "f31c209c3d91ab1492575e3394dc26f098c156fc8a4a1bc0cd1a006ffc1389eb",
+        "policy": "dec573a229212b2f44878a398317e2a7f9d584124b9a3b2b791b6cf02365cb75"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "TV_CHANNEL_BREAKOUT@1",
+        "parameters": {},
+        "dataset": "real"
+      },
+      "trace": {
+        "result": "8704e395d599f088de39f090ae61a3b31f31bd00c2aaf05cd7886dd4fa365895",
+        "series": "a7a15ba2bf6a2e9836f7bc9e33d63df6a42fc1b5e63e2cbe3b8c0c9ef42dd904",
+        "policy": "dec573a229212b2f44878a398317e2a7f9d584124b9a3b2b791b6cf02365cb75"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "TV_CHANNEL_BREAKOUT@1",
+        "parameters": {},
+        "dataset": "synthetic"
+      },
+      "trace": {
+        "result": "f2baa9ef9a8cc33399f31a60dcb718cb7626500bbcd2e2cc5bb9be192c2a60c4",
+        "series": "a7a15ba2bf6a2e9836f7bc9e33d63df6a42fc1b5e63e2cbe3b8c0c9ef42dd904",
+        "policy": "dec573a229212b2f44878a398317e2a7f9d584124b9a3b2b791b6cf02365cb75"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "TV_MOMENTUM_STOP@1",
+        "parameters": {},
+        "dataset": "real"
+      },
+      "trace": {
+        "result": "3f62f11c5f96d5bfb36653c732740b46092fd197580f4d6ad67af58cffdf1dde",
+        "series": "4ebbc1ea8a895f2e2b79020c7122386546e77c08af3d265f3adc075510e1c9f4",
+        "policy": "dec573a229212b2f44878a398317e2a7f9d584124b9a3b2b791b6cf02365cb75"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "TV_MOMENTUM_STOP@1",
+        "parameters": {},
+        "dataset": "synthetic"
+      },
+      "trace": {
+        "result": "2da8c222e216d4ebddfca2ec77f98e9d79435f22589b6c4a82fd0c2c4acc735e",
+        "series": "4ebbc1ea8a895f2e2b79020c7122386546e77c08af3d265f3adc075510e1c9f4",
+        "policy": "dec573a229212b2f44878a398317e2a7f9d584124b9a3b2b791b6cf02365cb75"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "TV_PIVOT_REVERSAL@1",
+        "parameters": {},
+        "dataset": "real"
+      },
+      "trace": {
+        "result": "b924e240d356e6b1e7d96d8f94e6f88a4efb0fc44311f10df1d774aad0d4e656",
+        "series": "5954d67440b7bc19d318b028cd620c3afb2a629cbd577e70d5ed4f4c3b6ac48c",
+        "policy": "dec573a229212b2f44878a398317e2a7f9d584124b9a3b2b791b6cf02365cb75"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "TV_PIVOT_REVERSAL@1",
+        "parameters": {},
+        "dataset": "synthetic"
+      },
+      "trace": {
+        "result": "3c95d7df2716170b10877db170f5f86534b535ebeab51b195dccf5b402cfeb40",
+        "series": "5954d67440b7bc19d318b028cd620c3afb2a629cbd577e70d5ed4f4c3b6ac48c",
+        "policy": "dec573a229212b2f44878a398317e2a7f9d584124b9a3b2b791b6cf02365cb75"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "TV_PRICE_CHANNEL@1",
+        "parameters": {},
+        "dataset": "real"
+      },
+      "trace": {
+        "result": "1566053d5424bdcc23eaadba6d3dfd137ab47e2c9db08f3e2f34cab6226b753e",
+        "series": "a7a15ba2bf6a2e9836f7bc9e33d63df6a42fc1b5e63e2cbe3b8c0c9ef42dd904",
+        "policy": "dec573a229212b2f44878a398317e2a7f9d584124b9a3b2b791b6cf02365cb75"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "TV_PRICE_CHANNEL@1",
+        "parameters": {},
+        "dataset": "synthetic"
+      },
+      "trace": {
+        "result": "952e965e2bc471b83542bcaddaa8256cf543dbef6f1688f2e8fa716bc026c571",
+        "series": "a7a15ba2bf6a2e9836f7bc9e33d63df6a42fc1b5e63e2cbe3b8c0c9ef42dd904",
+        "policy": "dec573a229212b2f44878a398317e2a7f9d584124b9a3b2b791b6cf02365cb75"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "TV_VOLATILITY_EXPANSION@1",
+        "parameters": {},
+        "dataset": "real"
+      },
+      "trace": {
+        "result": "6c5e30fd7bc4f36ed1e965ec76203a1faadf47c0e623e35cfc94740dc0421db8",
+        "series": "9027ca4b25309fab8ecdf9aed23730b22d596e200046d93f10734763e0b05dc0",
+        "policy": "dec573a229212b2f44878a398317e2a7f9d584124b9a3b2b791b6cf02365cb75"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "TV_VOLATILITY_EXPANSION@1",
+        "parameters": {},
+        "dataset": "synthetic"
+      },
+      "trace": {
+        "result": "108198ce2fd103b4c8a8a35d92628cd8304592e8b21c81249e53f1edf3fa01a6",
+        "series": "9027ca4b25309fab8ecdf9aed23730b22d596e200046d93f10734763e0b05dc0",
+        "policy": "dec573a229212b2f44878a398317e2a7f9d584124b9a3b2b791b6cf02365cb75"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "TV_BAR_UP_DOWN@1",
+        "parameters": {},
+        "dataset": "real"
+      },
+      "trace": {
+        "result": "313a6b8d441a808a8dd6ad15b0d33bde877835c582984c54903759c6e93ad747",
+        "series": "09cb5f4ec66e1de32418579ea5f615656ff873201b884d4e5d860b9958522b96",
+        "policy": "e25846099bd9e4427f962f0700aa50df629e4cc2831453ac81b2427842f97b60"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "TV_BAR_UP_DOWN@1",
+        "parameters": {},
+        "dataset": "synthetic"
+      },
+      "trace": {
+        "result": "9690b8616616d5cfc4259d8c8e69c625818327642ec5af997c25d549bb505af8",
+        "series": "09cb5f4ec66e1de32418579ea5f615656ff873201b884d4e5d860b9958522b96",
+        "policy": "e25846099bd9e4427f962f0700aa50df629e4cc2831453ac81b2427842f97b60"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "TV_GREEDY@1",
+        "parameters": {},
+        "dataset": "real"
+      },
+      "trace": {
+        "result": "3869d24618a903f31e95aea45094d22954ac1802b2e2d1955476393cc3096c6d",
+        "series": "31fcdea80c3a797a4619ecfd21f9747273fcb2965fdc51f5de8b6c7d53fdf872",
+        "policy": "e25846099bd9e4427f962f0700aa50df629e4cc2831453ac81b2427842f97b60"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "TV_GREEDY@1",
+        "parameters": {},
+        "dataset": "synthetic"
+      },
+      "trace": {
+        "result": "923b08b05165fec749114b4ed535cf2c19643c0d7229bc83b492a5eea9ce0e6e",
+        "series": "31fcdea80c3a797a4619ecfd21f9747273fcb2965fdc51f5de8b6c7d53fdf872",
+        "policy": "e25846099bd9e4427f962f0700aa50df629e4cc2831453ac81b2427842f97b60"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "TV_ADX_BREAKOUT@1",
+        "parameters": {},
+        "dataset": "real"
+      },
+      "trace": {
+        "result": "b70549c81e4d872b08f004f3892281763dec99a423fc50425f10b64b78e4b4e4",
+        "series": "fa2c82fb680f7c8fd7bc21b57f673b3e93be3fc47ed5875fb710c1911ed1ac1c",
+        "policy": "e525ad82c1fb4172d7f98edaf52448b37fb293d63c3de87d2203b2743ba05089"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "TV_ADX_BREAKOUT@1",
+        "parameters": {},
+        "dataset": "synthetic"
+      },
+      "trace": {
+        "result": "0184723c53b427bd7ef61fc60157465758e9dbb2f0e376d04841fd7fdef6eff9",
+        "series": "fa2c82fb680f7c8fd7bc21b57f673b3e93be3fc47ed5875fb710c1911ed1ac1c",
+        "policy": "e525ad82c1fb4172d7f98edaf52448b37fb293d63c3de87d2203b2743ba05089"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "TV_TECHNICAL_RATINGS@1",
+        "parameters": {},
+        "dataset": "real"
+      },
+      "trace": {
+        "result": "6f4d142da533e1158cf8e651970ec08d923cddba329a7033e4ed17e0ce2f3629",
+        "series": "8ed3f6e9a7d19b7224493dfa2dca4674fe33c115e7874b6b0ccf1b62502a5fb1",
+        "policy": "e25846099bd9e4427f962f0700aa50df629e4cc2831453ac81b2427842f97b60"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "TV_TECHNICAL_RATINGS@1",
+        "parameters": {},
+        "dataset": "synthetic"
+      },
+      "trace": {
+        "result": "aa56742b148170ee947e634cd1e1320f04a165dadeb66a557ed62b07f9e8054b",
+        "series": "8ed3f6e9a7d19b7224493dfa2dca4674fe33c115e7874b6b0ccf1b62502a5fb1",
+        "policy": "e25846099bd9e4427f962f0700aa50df629e4cc2831453ac81b2427842f97b60"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "TV_TECHNICAL_RATINGS@2",
+        "parameters": {},
+        "dataset": "real"
+      },
+      "trace": {
+        "result": "775d99bb938cc2464d34074d56a08e4514329d4f9e0f2451f6e58fbc0aaa8fbb",
+        "series": "8ed3f6e9a7d19b7224493dfa2dca4674fe33c115e7874b6b0ccf1b62502a5fb1",
+        "policy": "e25846099bd9e4427f962f0700aa50df629e4cc2831453ac81b2427842f97b60"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "TV_TECHNICAL_RATINGS@2",
+        "parameters": {},
+        "dataset": "synthetic"
+      },
+      "trace": {
+        "result": "e0b493755ac9ec4fe54d98dded6fd2158a627f6e08022710b3ec3c34acaeb83f",
+        "series": "8ed3f6e9a7d19b7224493dfa2dca4674fe33c115e7874b6b0ccf1b62502a5fb1",
+        "policy": "e25846099bd9e4427f962f0700aa50df629e4cc2831453ac81b2427842f97b60"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "ORDER_COMBINATION@1",
+        "parameters": {},
+        "dataset": "real"
+      },
+      "trace": {
+        "result": "ab4d2375ee6a8b7d6899d103064a7da084ea6462559d7049c624cbe53108575b",
+        "series": "1f50616777040fdba88d799374818eab364c4643798a63f8fc6bdc4340a4af42",
+        "policy": "727a2a76602978be4147499cf712ca2142802d1737a93e32b12b38b3fe92e068"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "ORDER_COMBINATION@1",
+        "parameters": {},
+        "dataset": "synthetic"
+      },
+      "trace": {
+        "result": "4cb4644770bee58cac649e658abb7385fa9080fcb48a8d3544efe29ef844df91",
+        "series": "1f50616777040fdba88d799374818eab364c4643798a63f8fc6bdc4340a4af42",
+        "policy": "727a2a76602978be4147499cf712ca2142802d1737a93e32b12b38b3fe92e068"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "TV_BOLLINGER_STOP@1",
+        "parameters": {
+          "period": 2,
+          "deviations": "1.23456789",
+          "warmup_bars": 0
+        },
+        "dataset": "synthetic"
+      },
+      "trace": {
+        "result": "23fd697419a323fd7a4489a912745f8dbb7519c96c9211c7dbf2453545edbf73",
+        "series": "f31c209c3d91ab1492575e3394dc26f098c156fc8a4a1bc0cd1a006ffc1389eb",
+        "policy": "dec573a229212b2f44878a398317e2a7f9d584124b9a3b2b791b6cf02365cb75"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "TV_BOLLINGER_STOP@1",
+        "parameters": {
+          "period": 7,
+          "deviations": "1.23456789",
+          "warmup_bars": 0
+        },
+        "dataset": "synthetic"
+      },
+      "trace": {
+        "result": "c6f3bcd37afde5a1ae298f6cb68c4c2e3dfb91698ed7c8120bd89706c03ee163",
+        "series": "f31c209c3d91ab1492575e3394dc26f098c156fc8a4a1bc0cd1a006ffc1389eb",
+        "policy": "dec573a229212b2f44878a398317e2a7f9d584124b9a3b2b791b6cf02365cb75"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "TV_BOLLINGER_STOP@1",
+        "parameters": {
+          "period": 20,
+          "deviations": "1.23456789",
+          "warmup_bars": 0
+        },
+        "dataset": "synthetic"
+      },
+      "trace": {
+        "result": "01ee9d79b064cb5adc71c0ff16189b56e535c8173c0f311dd365c41234ce4395",
+        "series": "f31c209c3d91ab1492575e3394dc26f098c156fc8a4a1bc0cd1a006ffc1389eb",
+        "policy": "dec573a229212b2f44878a398317e2a7f9d584124b9a3b2b791b6cf02365cb75"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "TV_BOLLINGER_DIRECTED_STOP@1",
+        "parameters": {
+          "period": 2,
+          "deviations": "1.23456789",
+          "warmup_bars": 0
+        },
+        "dataset": "synthetic"
+      },
+      "trace": {
+        "result": "23fd697419a323fd7a4489a912745f8dbb7519c96c9211c7dbf2453545edbf73",
+        "series": "f31c209c3d91ab1492575e3394dc26f098c156fc8a4a1bc0cd1a006ffc1389eb",
+        "policy": "dec573a229212b2f44878a398317e2a7f9d584124b9a3b2b791b6cf02365cb75"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "TV_BOLLINGER_DIRECTED_STOP@1",
+        "parameters": {
+          "period": 7,
+          "deviations": "1.23456789",
+          "warmup_bars": 0
+        },
+        "dataset": "synthetic"
+      },
+      "trace": {
+        "result": "fa9a749f4eda7f502054b8784ea8421b097ca8ed54622d2f8b059bcd8f1f2b21",
+        "series": "f31c209c3d91ab1492575e3394dc26f098c156fc8a4a1bc0cd1a006ffc1389eb",
+        "policy": "dec573a229212b2f44878a398317e2a7f9d584124b9a3b2b791b6cf02365cb75"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "TV_BOLLINGER_DIRECTED_STOP@1",
+        "parameters": {
+          "period": 20,
+          "deviations": "1.23456789",
+          "warmup_bars": 0
+        },
+        "dataset": "synthetic"
+      },
+      "trace": {
+        "result": "969ae898a3bb76ae9becabf5198f9a9148e33d0583ab6761f116c29e9d2fb5f6",
+        "series": "f31c209c3d91ab1492575e3394dc26f098c156fc8a4a1bc0cd1a006ffc1389eb",
+        "policy": "dec573a229212b2f44878a398317e2a7f9d584124b9a3b2b791b6cf02365cb75"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "TV_CHANNEL_BREAKOUT@1",
+        "parameters": {
+          "lookback": 1,
+          "tick": "0",
+          "warmup_bars": 0
+        },
+        "dataset": "synthetic"
+      },
+      "trace": {
+        "result": "a7b81130826aab20a1d6e12fabe65d822a2f3ab2d81837e6c7b7426b8a796409",
+        "series": "a7a15ba2bf6a2e9836f7bc9e33d63df6a42fc1b5e63e2cbe3b8c0c9ef42dd904",
+        "policy": "dec573a229212b2f44878a398317e2a7f9d584124b9a3b2b791b6cf02365cb75"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "TV_CHANNEL_BREAKOUT@1",
+        "parameters": {
+          "lookback": 1,
+          "tick": "0.01",
+          "warmup_bars": 0
+        },
+        "dataset": "synthetic"
+      },
+      "trace": {
+        "result": "04ac3e88367c0c1998ca5a901fc73f31dc357353d77a9a9b063668d1608ac314",
+        "series": "a7a15ba2bf6a2e9836f7bc9e33d63df6a42fc1b5e63e2cbe3b8c0c9ef42dd904",
+        "policy": "dec573a229212b2f44878a398317e2a7f9d584124b9a3b2b791b6cf02365cb75"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "TV_CHANNEL_BREAKOUT@1",
+        "parameters": {
+          "lookback": 5,
+          "tick": "0",
+          "warmup_bars": 0
+        },
+        "dataset": "synthetic"
+      },
+      "trace": {
+        "result": "96477acc5ea8a7623ee8af21fa19fe272a15af70cd681dd8e8a65fcc23fcdc20",
+        "series": "a7a15ba2bf6a2e9836f7bc9e33d63df6a42fc1b5e63e2cbe3b8c0c9ef42dd904",
+        "policy": "dec573a229212b2f44878a398317e2a7f9d584124b9a3b2b791b6cf02365cb75"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "TV_CHANNEL_BREAKOUT@1",
+        "parameters": {
+          "lookback": 5,
+          "tick": "0.01",
+          "warmup_bars": 0
+        },
+        "dataset": "synthetic"
+      },
+      "trace": {
+        "result": "5258b65634f7a5567a81b8e2ab31e3a0ab4544753e27eb6ed38973a4f1df615c",
+        "series": "a7a15ba2bf6a2e9836f7bc9e33d63df6a42fc1b5e63e2cbe3b8c0c9ef42dd904",
+        "policy": "dec573a229212b2f44878a398317e2a7f9d584124b9a3b2b791b6cf02365cb75"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "TV_CHANNEL_BREAKOUT@1",
+        "parameters": {
+          "lookback": 20,
+          "tick": "0",
+          "warmup_bars": 0
+        },
+        "dataset": "synthetic"
+      },
+      "trace": {
+        "result": "6d4c8db58b08fde220330a1a3cde2cfe716afb1e1e08e01499646619707ce25b",
+        "series": "a7a15ba2bf6a2e9836f7bc9e33d63df6a42fc1b5e63e2cbe3b8c0c9ef42dd904",
+        "policy": "dec573a229212b2f44878a398317e2a7f9d584124b9a3b2b791b6cf02365cb75"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "TV_CHANNEL_BREAKOUT@1",
+        "parameters": {
+          "lookback": 20,
+          "tick": "0.01",
+          "warmup_bars": 0
+        },
+        "dataset": "synthetic"
+      },
+      "trace": {
+        "result": "b4e47d8bf7cc762c19b2207d3525a0cdc6656e5902fdd220862da572f3e32d25",
+        "series": "a7a15ba2bf6a2e9836f7bc9e33d63df6a42fc1b5e63e2cbe3b8c0c9ef42dd904",
+        "policy": "dec573a229212b2f44878a398317e2a7f9d584124b9a3b2b791b6cf02365cb75"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "TV_PRICE_CHANNEL@1",
+        "parameters": {
+          "lookback": 1,
+          "tick": "0",
+          "warmup_bars": 0
+        },
+        "dataset": "synthetic"
+      },
+      "trace": {
+        "result": "3150e7bd6bf8b074bde3c1fadd88346ecaf55964393817ba77802d8b66eca73e",
+        "series": "a7a15ba2bf6a2e9836f7bc9e33d63df6a42fc1b5e63e2cbe3b8c0c9ef42dd904",
+        "policy": "dec573a229212b2f44878a398317e2a7f9d584124b9a3b2b791b6cf02365cb75"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "TV_PRICE_CHANNEL@1",
+        "parameters": {
+          "lookback": 1,
+          "tick": "0.01",
+          "warmup_bars": 0
+        },
+        "dataset": "synthetic"
+      },
+      "trace": {
+        "result": "11666934bae5ed22723d5581760f8c286c47736dfa1cd0f6aee2fcce646a0ebd",
+        "series": "a7a15ba2bf6a2e9836f7bc9e33d63df6a42fc1b5e63e2cbe3b8c0c9ef42dd904",
+        "policy": "dec573a229212b2f44878a398317e2a7f9d584124b9a3b2b791b6cf02365cb75"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "TV_PRICE_CHANNEL@1",
+        "parameters": {
+          "lookback": 5,
+          "tick": "0",
+          "warmup_bars": 0
+        },
+        "dataset": "synthetic"
+      },
+      "trace": {
+        "result": "ad45f494317159717af6a610f2efa4cb065a0ea23107ddcbc1edac85caa3a11e",
+        "series": "a7a15ba2bf6a2e9836f7bc9e33d63df6a42fc1b5e63e2cbe3b8c0c9ef42dd904",
+        "policy": "dec573a229212b2f44878a398317e2a7f9d584124b9a3b2b791b6cf02365cb75"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "TV_PRICE_CHANNEL@1",
+        "parameters": {
+          "lookback": 5,
+          "tick": "0.01",
+          "warmup_bars": 0
+        },
+        "dataset": "synthetic"
+      },
+      "trace": {
+        "result": "0a9b1cb16972792830f88b6e658e783c4ce5143962cf0fa6585c427c0a992a80",
+        "series": "a7a15ba2bf6a2e9836f7bc9e33d63df6a42fc1b5e63e2cbe3b8c0c9ef42dd904",
+        "policy": "dec573a229212b2f44878a398317e2a7f9d584124b9a3b2b791b6cf02365cb75"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "TV_PRICE_CHANNEL@1",
+        "parameters": {
+          "lookback": 20,
+          "tick": "0",
+          "warmup_bars": 0
+        },
+        "dataset": "synthetic"
+      },
+      "trace": {
+        "result": "c25182e9936a7213f2e7391717538e87d5a5bb7b049c7230923dec3f74510170",
+        "series": "a7a15ba2bf6a2e9836f7bc9e33d63df6a42fc1b5e63e2cbe3b8c0c9ef42dd904",
+        "policy": "dec573a229212b2f44878a398317e2a7f9d584124b9a3b2b791b6cf02365cb75"
+      }
+    },
+    {
+      "spec": {
+        "identifier": "TV_PRICE_CHANNEL@1",
+        "parameters": {
+          "lookback": 20,
+          "tick": "0.01",
+          "warmup_bars": 0
+        },
+        "dataset": "synthetic"
+      },
+      "trace": {
+        "result": "fc97bf4a6269c640f6f6a77005807b998a004b3ea5d2d7cc2fbf52c4503b3c5c",
+        "series": "a7a15ba2bf6a2e9836f7bc9e33d63df6a42fc1b5e63e2cbe3b8c0c9ef42dd904",
+        "policy": "dec573a229212b2f44878a398317e2a7f9d584124b9a3b2b791b6cf02365cb75"
+      }
+    }
+  ]
+}

@@ -10,6 +10,7 @@ from candlelab.domain.indicators.runtime import IndicatorGraph
 from candlelab.domain.numbers import INDICATOR_CONTEXT, wire
 from candlelab.domain.report_strategies import TradingParameters, one, over, under
 from candlelab.domain.stop_orders import StopOrderIntent
+from candlelab.domain.strategy_rules import feature_values
 from candlelab.domain.strategy_types import Window, Evaluation, StrategySpec
 
 
@@ -159,16 +160,6 @@ SPECS = {
         BAND_OUTPUTS,
         "Cruzamento acima da banda inferior arma compra stop na banda; cruzamento abaixo da superior arma saída stop. Não sai na média e não acrescenta ADX/stop percentual.",
     ),
-    "TV_BOLLINGER_DIRECTED_STOP@1": StopSpec(
-        3,
-        "Bollinger Bands Directed — Spot comprado",
-        DirectedBandParameters,
-        bands,
-        band_plan,
-        BAND_OUTPUTS,
-        BAND_OUTPUTS,
-        "Mesmo cálculo e ordens da Bollinger 02 com direction=1. Outras direções são rejeitadas; não se simula short em Spot.",
-    ),
     "TV_CHANNEL_BREAKOUT@1": StopSpec(
         4,
         "Channel breakout — ordens stop",
@@ -206,16 +197,6 @@ SPECS = {
         ("pivot_high", "pivot_low", "pivot_buy_stop", "pivot_sell_stop"),
         (),
         "Topo confirmado arma compra +tick; fundo confirmado arma saída −tick. Níveis persistem, renovados por barra; uma ativação por pivô/lado, sem retroagir sinais.",
-    ),
-    "TV_PRICE_CHANNEL@1": StopSpec(
-        16,
-        "Price channel — ordens stop",
-        PriceChannelParameters,
-        channel,
-        channel_plan,
-        CHANNEL_OUTPUTS,
-        CHANNEL_OUTPUTS,
-        "Compra stop na máxima e saída stop na mínima da janela 20; tick adicional zero por padrão. Níveis calculados no fechamento anterior à execução.",
     ),
     "TV_VOLATILITY_EXPANSION@1": StopSpec(
         23,
@@ -256,10 +237,7 @@ class ReportStopStrategy:
                 level, token = self.active_sell
                 if token is not None and c.low <= level:
                     self.used_sell_token = token
-            values = {}
-            for feature in self.features:
-                result = self.indicator_graph.read(feature.indicator, feature.parameters, c)
-                values.update({key: result[source] for key, source in feature.fields.items()})
+            values = feature_values(self.features, self.indicator_graph, c)
             calculations_ready = all(values[k] is not None for k in self.spec.ready_fields)
             ready = self.count >= max(1, self.p.warmup_bars) and calculations_ready
             plan = (
@@ -319,7 +297,7 @@ class ReportStopStrategy:
 def register_report_stop_strategies(registry):
     for key, spec in SPECS.items():
         registry[key] = StrategySpec(
-            name=f"{spec.name} · relatório {spec.number:02d}",
+            name=spec.name,
             parameters=spec.parameters,
             factory=lambda p, s=spec: ReportStopStrategy(p, s),
             category="individual",
@@ -332,7 +310,7 @@ def stop_series(strategy_id):
     from candlelab.domain.series import SeriesDescriptor
 
     result = {}
-    for key in SPECS[strategy_id].outputs:
+    for key in stop_spec(strategy_id).outputs:
         pane = (
             "momentum"
             if key in ("momentum", "acceleration")
@@ -342,3 +320,17 @@ def stop_series(strategy_id):
         )
         result[key] = SeriesDescriptor(label=key, unit="price", pane=pane).model_dump(mode="json")
     return result
+
+
+def is_stop_strategy(identifier):
+    from candlelab.domain.strategy_aliases import canonical_strategy_id
+
+    return canonical_strategy_id(identifier) in SPECS
+
+
+def stop_spec(identifier):
+    if identifier in SPECS:
+        return SPECS[identifier]
+    from candlelab.domain.strategy_aliases import legacy_stop_spec
+
+    return legacy_stop_spec(identifier)

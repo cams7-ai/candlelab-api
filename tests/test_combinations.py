@@ -74,7 +74,7 @@ def test_invalid_definitions(client, changes):
 
 def test_catalog_and_preset_validation(client):
     items = client.get("/api/v1/strategies").json()["items"]
-    assert len(items) == 64
+    assert len(items) == 56
     by_id = {item["id"]: item for item in items}
     assert by_id["SMA_CROSS@1"]["combinable"]
     assert by_id["GRID_ADX_ATR@1"]["combinable"]

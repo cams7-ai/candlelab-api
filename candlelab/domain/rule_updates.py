@@ -15,7 +15,7 @@ def register_rule_updates(registry):
     from candlelab.domain.tutorial import TutorialStrategy
 
     for kind, rules in CORRECTED_RULES.items():
-        original = registry[kind + "@1"]
+        original = registry.pop(kind + "@1")
         components = []
         for component in original.components:
             component = dict(component)
@@ -30,8 +30,21 @@ def register_rule_updates(registry):
             rules=rules,
             components=components,
         )
-        registry[kind + "@1"] = replace(
-            original,
-            limitations=original.limitations
-            + f" Versão histórica @1; para novas análises use {kind}@2, que corrige a regra de entrada/seleção. Configurações antigas não são migradas automaticamente.",
-        )
+
+
+def historical_rule_spec(identifier, canonical):
+    """Project the old descriptor and fix its rule policy without registering it."""
+    from candlelab.domain.tutorial import TutorialStrategy
+    from candlelab.domain.tutorial_catalog import DEFINITIONS, COMPONENT_RULES, recipe_components
+
+    kind = identifier.split("@")[0]
+    rules = next((row[3] for row in DEFINITIONS if row[0] == kind), COMPONENT_RULES.get(kind))
+    return replace(
+        canonical,
+        name=canonical.name.removesuffix(" — corrigida (v2)"),
+        rules=rules,
+        limitations=canonical.limitations
+        + f" Versão histórica @1; para novas análises use {kind}@2, que corrige a regra de entrada/seleção. Configurações antigas não são migradas automaticamente.",
+        components=recipe_components(kind),
+        factory=lambda p: TutorialStrategy(p, kind, rule_version=1),
+    )

@@ -105,7 +105,7 @@ def test_corrected_bollinger_recipe_and_free_composition_have_financial_parity()
 
 def test_catalog_labels_historical_rules_and_corrected_components():
     items = {i["id"]: i for i in catalog()}
-    assert len(items) == 64
+    assert len(items) == 56
     for kind in [
         "BOLLINGER_RECOVERY",
         "MEAN_REVERSION",
@@ -113,7 +113,10 @@ def test_catalog_labels_historical_rules_and_corrected_components():
         "RANKING_CONFIRMATION",
         "MOMENTUM_RANKING",
     ]:
-        assert "Versão histórica" in items[kind + "@1"]["limitations"]
+        from candlelab.domain.strategies import strategy_definition
+
+        assert kind + "@1" not in items
+        assert "Versão histórica" in strategy_definition(kind + "@1")["limitations"]
         assert "corrigida (v2)" in items[kind + "@2"]["name"]
     assert items["RANKING_CONFIRMATION@2"]["combinable"]
     assert not items["MOMENTUM_RANKING@2"]["combinable"]
