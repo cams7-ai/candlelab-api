@@ -16,8 +16,24 @@ OI_URL = "https://fapi.binance.com/futures/data/openInterestHist"
 
 class ExternalProviders(BinanceClient):
     def open_interest(self, request):
+        replay = request.mode == "replay"
+        url = OI_URL
+        if replay:
+            url = self.settings.open_interest_replay_url
+            if not url or not url.startswith(("http://", "https://")):
+                raise AppError(
+                    "PROVIDER_NOT_CONFIGURED",
+                    "Configure CANDLELAB_OPEN_INTEREST_REPLAY_URL com o endpoint da reprodução histórica.",
+                    status=503,
+                )
+            if request.period != "1h" or request.symbol != "BTCUSDT":
+                raise invalid(
+                    "period", "A reprodução da ficha 074 aceita somente BTCUSDT e intervalo 1h."
+                )
         cutoff = self.now()
-        if request.start_time_ms < cutoff - 30 * 86400000 or request.end_time_ms > cutoff:
+        if not replay and (
+            request.start_time_ms < cutoff - 30 * 86400000 or request.end_time_ms > cutoff
+        ):
             raise invalid(
                 "period",
                 "A busca de Open Interest aceita somente os últimos 30 dias, até agora. Para períodos anteriores, importe um JSON histórico.",
@@ -31,7 +47,16 @@ class ExternalProviders(BinanceClient):
         }
         rows = []
         while True:
-            page = self.page(query, url=OI_URL)
+            try:
+                page = self.page(query, url=url)
+            except AppError as error:
+                if not replay:
+                    raise
+                raise AppError(
+                    "REPLAY_PROVIDER_ERROR",
+                    "Não foi possível consultar a fonte de demonstração. Verifique o serviço de reprodução histórica.",
+                    status=error.status,
+                ) from None
             if not page:
                 break
             if len(page) > 500:
@@ -76,8 +101,16 @@ class ExternalProviders(BinanceClient):
         return ExternalSourceRequest(
             indicator_id="OPEN_INTEREST@1",
             symbol=request.symbol,
-            name=f"Open Interest {request.symbol} · {request.period}",
-            source="Binance USD-M Futures — Open Interest Statistics",
+            name=(
+                f"Demonstração — reprodução histórica 074 · {request.symbol}"
+                if replay
+                else f"Open Interest {request.symbol} · {request.period}"
+            ),
+            source=(
+                "MOCK_OPEN_INTEREST@1 — reprodução histórica ficha 074"
+                if replay
+                else "Binance USD-M Futures — Open Interest Statistics"
+            ),
             snapshot_json=json.dumps(rows),
         )
 
@@ -86,7 +119,7 @@ class ExternalProviders(BinanceClient):
         if not url:
             raise AppError(
                 "PROVIDER_NOT_CONFIGURED",
-                "Configure CANDLELAB_ANALYST_MOCK_URL com a rota do exemplo Mockoon.",
+                "Configure CANDLELAB_ANALYST_MOCK_URL com a rota da fonte de demonstração.",
                 status=503,
             )
         params = {
@@ -99,7 +132,9 @@ class ExternalProviders(BinanceClient):
             with self.client.stream("GET", url, params=params) as response:
                 if response.status_code != 200:
                     raise AppError(
-                        "PROVIDER_RESPONSE_ERROR", "A API Mockoon rejeitou a consulta.", status=502
+                        "PROVIDER_RESPONSE_ERROR",
+                        "A fonte de demonstração rejeitou a consulta.",
+                        status=502,
                     )
                 data = bytearray()
                 for chunk in response.iter_bytes():
@@ -107,7 +142,7 @@ class ExternalProviders(BinanceClient):
                     if len(data) > 8 * 1024 * 1024:
                         raise AppError(
                             "PROVIDER_INVALID_RESPONSE",
-                            "Resposta Mockoon excede 8 MiB.",
+                            "Resposta da fonte de demonstração excede 8 MiB.",
                             status=502,
                         )
             rows = json.loads(data)
@@ -118,20 +153,20 @@ class ExternalProviders(BinanceClient):
                 indicator_id="ANALYST_PRICE_TARGET@1",
                 symbol=dataset["symbol"],
                 currency=currency,
-                name=f"MOCK — consenso fictício de {dataset['symbol']}",
-                source="MOCK_PRICE_TARGET@1 — Mockoon, sem consenso real",
+                name=f"Demonstração — consenso de analistas de {dataset['symbol']}",
+                source="MOCK_PRICE_TARGET@1 — demonstração, sem consenso real",
                 snapshot_json=json.dumps(rows),
             )
         except httpx.RequestError:
             raise AppError(
                 "PROVIDER_UNAVAILABLE",
-                "Mockoon indisponível. Inicie o exemplo e tente novamente.",
+                "Fonte de demonstração indisponível. Inicie o serviço de demonstração e tente novamente.",
                 status=503,
             ) from None
         except (ValueError, KeyError, TypeError, ValidationError):
             raise AppError(
                 "PROVIDER_INVALID_RESPONSE",
-                "Consenso fictício retornado pelo Mockoon é inválido.",
+                "Consenso simulado retornado pela fonte de demonstração é inválido.",
                 status=502,
             ) from None
 
@@ -140,11 +175,13 @@ class ExternalProviders(BinanceClient):
         if not url:
             raise AppError(
                 "PROVIDER_NOT_CONFIGURED",
-                "Configure CANDLELAB_OPEN_INTEREST_MOCK_URL com a rota do exemplo Mockoon de Open Interest.",
+                "Configure CANDLELAB_OPEN_INTEREST_MOCK_URL com a rota da fonte de demonstração de Open Interest.",
                 status=503,
             )
         if dataset["candle_count"] > 100000:
-            raise invalid("dataset", "O exemplo Mockoon aceita sessões com até 100000 candles.")
+            raise invalid(
+                "dataset", "A fonte de demonstração aceita sessões com até 100000 candles."
+            )
         params = {
             "symbol": dataset["symbol"],
             "start_time_ms": dataset["first_open_time_ms"],
@@ -157,7 +194,7 @@ class ExternalProviders(BinanceClient):
                 if response.status_code != 200:
                     raise AppError(
                         "PROVIDER_RESPONSE_ERROR",
-                        "A API Mockoon de Open Interest rejeitou a consulta.",
+                        "A fonte de demonstração de Open Interest rejeitou a consulta.",
                         status=502,
                     )
                 data = bytearray()
@@ -166,14 +203,14 @@ class ExternalProviders(BinanceClient):
                     if len(data) > 8 * 1024 * 1024:
                         raise AppError(
                             "PROVIDER_INVALID_RESPONSE",
-                            "Resposta Mockoon excede 8 MiB.",
+                            "Resposta da fonte de demonstração excede 8 MiB.",
                             status=502,
                         )
             normalized = ExternalSourceRequest(
                 indicator_id="OPEN_INTEREST@1",
                 symbol=dataset["symbol"],
-                name=f"MOCK — Open Interest fictício de {dataset['symbol']}",
-                source="MOCK_OPEN_INTEREST@1 — Mockoon, observações fictícias",
+                name=f"Demonstração — Open Interest de {dataset['symbol']}",
+                source="MOCK_OPEN_INTEREST@1 — fonte de demonstração",
                 snapshot_json=data.decode("utf-8"),
             )
             rows = json.loads(normalized.snapshot_json)
@@ -186,12 +223,12 @@ class ExternalProviders(BinanceClient):
         except httpx.RequestError:
             raise AppError(
                 "PROVIDER_UNAVAILABLE",
-                "Mockoon indisponível. Inicie o exemplo de Open Interest e tente novamente.",
+                "Fonte de demonstração indisponível. Inicie o serviço de demonstração de Open Interest e tente novamente.",
                 status=503,
             ) from None
         except (ValueError, TypeError, KeyError, ValidationError):
             raise AppError(
                 "PROVIDER_INVALID_RESPONSE",
-                "Observações fictícias retornadas pelo Mockoon são inválidas.",
+                "Observações retornadas pela fonte de demonstração são inválidas.",
                 status=502,
             ) from None

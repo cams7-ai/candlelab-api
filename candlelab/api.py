@@ -11,7 +11,12 @@ from starlette.exceptions import HTTPException
 
 from candlelab.application.service import Service
 from candlelab.application.external_sources import publish as publish_external, get_source
-from candlelab.domain.external_sources import ExternalSourceRequest, OpenInterestAcquisition, AnalystMockRequest, OpenInterestMockRequest
+from candlelab.domain.external_sources import (
+    ExternalSourceRequest,
+    OpenInterestAcquisition,
+    AnalystMockRequest,
+    OpenInterestMockRequest,
+)
 from candlelab.infrastructure.external_sources import ExternalProviders
 from candlelab.config import Settings
 from candlelab.domain.candles import MAX_TIME_MS, INTERVALS
@@ -227,7 +232,10 @@ def create_app(settings=None, store=None, binance=None, cache=None, queue=None, 
     def strategies():
         from candlelab.domain.strategy_aliases import ALIASES
 
-        return {"items": catalog(), "aliases": {key: alias.target for key, alias in ALIASES.items()}}
+        return {
+            "items": catalog(),
+            "aliases": {key: alias.target for key, alias in ALIASES.items()},
+        }
 
     @app.get(prefix + "/strategies/{strategy_id}", response_model=StrategyResponse)
     def strategy(strategy_id: str):
@@ -258,8 +266,14 @@ def create_app(settings=None, store=None, binance=None, cache=None, queue=None, 
         indicator_id: Literal["OPEN_INTEREST@1", "ANALYST_PRICE_TARGET@1"] | None = None,
         symbol: Annotated[str | None, Query(pattern=r"^[A-Z0-9]{2,30}$")] = None,
     ):
-        query = {k: v for k, v in {"indicator_id": indicator_id, "symbol": symbol}.items() if v is not None}
-        return store.page("external_sources", query, page.limit, page.cursor, projection={"snapshot_json": 0})
+        query = {
+            k: v
+            for k, v in {"indicator_id": indicator_id, "symbol": symbol}.items()
+            if v is not None
+        }
+        return store.page(
+            "external_sources", query, page.limit, page.cursor, projection={"snapshot_json": 0}
+        )
 
     @app.post(prefix + "/external-sources")
     def import_external_source(request: ExternalSourceRequest):
@@ -270,19 +284,35 @@ def create_app(settings=None, store=None, binance=None, cache=None, queue=None, 
     def acquire_open_interest(request: OpenInterestAcquisition):
         settings.instrument(request.symbol)
         normalized = external.open_interest(request)
-        return publish_external(store, normalized, {"mode": "BINANCE_FUTURES", "query": request.model_dump()})
+        return publish_external(
+            store,
+            normalized,
+            {
+                "mode": "BINANCE_FUTURES_REPLAY" if request.mode == "replay" else "BINANCE_FUTURES",
+                "query": request.model_dump(),
+                **(
+                    {"fixture": "REPORT_074", "data_kind": "historical_replay"}
+                    if request.mode == "replay"
+                    else {}
+                ),
+            },
+        )
 
     @app.post(prefix + "/external-sources/open-interest/mockoon")
     def acquire_open_interest_mock(request: OpenInterestMockRequest):
         dataset = store.dataset(request.dataset_id)
         normalized = external.open_interest_mock(dataset)
-        return publish_external(store, normalized, {"mode": "MOCKOON", "dataset_id": request.dataset_id})
+        return publish_external(
+            store, normalized, {"mode": "MOCKOON", "dataset_id": request.dataset_id}
+        )
 
     @app.post(prefix + "/external-sources/analyst-mock")
     def acquire_analyst_mock(request: AnalystMockRequest):
         dataset = store.dataset(request.dataset_id)
         normalized = external.analyst_mock(dataset, request.currency)
-        return publish_external(store, normalized, {"mode": "MOCKOON", "dataset_id": request.dataset_id})
+        return publish_external(
+            store, normalized, {"mode": "MOCKOON", "dataset_id": request.dataset_id}
+        )
 
     @app.get(prefix + "/external-sources/{source_id}")
     def external_source(source_id: str):

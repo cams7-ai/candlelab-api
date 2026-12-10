@@ -47,6 +47,7 @@ class ExternalSourceRequest(Parameters):
 
 
 class OpenInterestAcquisition(Parameters):
+    mode: Literal["official", "replay"] = "official"
     symbol: str = Field(pattern=r"^[A-Z0-9]{2,30}$")
     period: Literal["5m", "15m", "30m", "1h", "2h", "4h", "6h", "12h", "1d"] = "5m"
     start_time_ms: Annotated[StrictInt, Field(ge=0, le=8640000000000000)]
