@@ -57,6 +57,9 @@ class Settings(BaseSettings):
     poll_seconds: float = Field(default=1, ge=0.01)
     open_interest_replay_url: str | None = None
     open_interest_mock_url: str | None = None
+    scalping_spot_mock_rest_url: str | None = None
+    scalping_spot_mock_ws_url: str | None = None
+    scalping_mock_url: str | None = None
     analyst_mock_url: str | None = None
     binance_timeout: float = Field(default=10, gt=0)
     binance_retries: int = Field(default=3, ge=0, le=5)

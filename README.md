@@ -980,3 +980,12 @@ Predicados de cruzamento, sinais de recuperação RSI, contadores de confirmaç�
 
 
 A revisão dos cálculos de risco e execução compartilha trailing ATR, níveis percentuais, pico/drawdown, arredondamento de quantidades, slippage, orçamento, cobertura da perna vendida, votação e o envelope dos eventos. Contextos numéricos, relógios e prioridades continuam nos chamadores. `scripts/audit_strategy_logic.py` procura expressões e pares de instruções repetidos em 26 módulos, por critérios AST explícitos; `scripts/audit_strategy_reuse.py` verifica o catálogo. As 240 execuções congeladas adicionais em `tests/fixtures/execution_rule_reuse_reference.json` preservam resultados completos antes da extração. Esse teste se soma às 146 referências anteriores, que não foram regeneradas.
+
+
+### Coleta de fontes Scalping — Binance Spot e Mockoon
+
+O modal de Scalping pode iniciar uma coleta limitada de dados públicos ou carregar observações já coletadas. `POST /api/v1/external-sources/scalping/collection` aceita `symbol`, `mode` (`official`/`mock`) e `duration_seconds` de 120 a 3600, com padrão 180. GET no mesmo endpoint consulta o estado; POST em `/collection/stop` interrompe a coleta. `/external-sources/scalping/coverage?dataset_id=ID&mode=official` consulta a cobertura exata, e POST em `/external-sources/scalping/spot` publica a fonte para `dataset_id`/`mode`. A ausência de cobertura retorna 422; nenhuma abertura histórica é preenchida com dados atuais.
+
+O coletor usa snapshot REST, buffer de depth, aggTrades paginados e os três streams nativos. A metodologia versionada `SPOT_TOP_BOOK_FLOW60S@1` produz fluxo por volume agressor nos 60 segundos anteriores e capacidade estimada pela menor quantidade no topo dos dois lados. Há aquecimento de 60 segundos, verificação de sequência, descarte de observações indisponíveis/antigas, ressincronização e persistência imutável das aberturas de minuto. Coletas ativas são limitadas e encerradas no shutdown; o histórico persiste no MongoDB. Fontes oficiais/mock e identidades de endpoints permanecem isoladas.
+
+Instale as dependências com `uv sync --frozen` ou reconstrua a imagem Docker. A opção oficial não exige credenciais. Para o mock integrado, configure `CANDLELAB_SCALPING_SPOT_MOCK_REST_URL=http://127.0.0.1:3003` e `CANDLELAB_SCALPING_SPOT_MOCK_WS_URL=ws://127.0.0.1:3003`, usando host acessível pelo contêiner quando necessário. A demonstração histórica `/v1/scalping` continua separada, por `CANDLELAB_SCALPING_MOCK_URL`. Consulte [configuração e metodologia](../candlelab-web/docs/scalping_mockoon.md).

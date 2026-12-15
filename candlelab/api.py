@@ -9,13 +9,20 @@ from pymongo.errors import PyMongoError
 from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException
 
+from candlelab.application.spot_collection import SpotCollector
 from candlelab.application.service import Service
-from candlelab.application.external_sources import publish as publish_external, get_source
+from candlelab.application.external_sources import (
+    publish as publish_external,
+    get_source,
+)
 from candlelab.domain.external_sources import (
     ExternalSourceRequest,
     OpenInterestAcquisition,
     AnalystMockRequest,
     OpenInterestMockRequest,
+    ScalpingAcquisition,
+    SpotCollectionRequest,
+    SpotCollectionStop,
 )
 from candlelab.infrastructure.external_sources import ExternalProviders
 from candlelab.config import Settings
@@ -116,11 +123,13 @@ def create_app(settings=None, store=None, binance=None, cache=None, queue=None, 
     binance = binance if binance is not None else BinanceClient(settings)
     cache = cache if cache is not None else CandleCache(settings)
     service = Service(settings, store, binance, queue=queue)
+    spot = SpotCollector(settings, store)
 
     @asynccontextmanager
     async def lifespan(app):
         await run_in_threadpool(store.indexes)
         yield
+        await spot.close()
         if queue is None:
             service.queue.close()
         if owns_store:
@@ -138,6 +147,7 @@ def create_app(settings=None, store=None, binance=None, cache=None, queue=None, 
     )
     app.state.store = store
     app.state.service = service
+    app.state.spot_collection = spot
     app.add_middleware(BodyLimit, maximum=settings.max_upload_bytes + 65536)
     app.add_middleware(
         CORSMiddleware,
@@ -171,7 +181,13 @@ def create_app(settings=None, store=None, binance=None, cache=None, queue=None, 
         if exc.status_code == 422:
             return JSONResponse(invalid("body", str(exc.detail)).body(), 422)
         return JSONResponse(
-            {"error": {"code": "HTTP_ERROR", "message": str(exc.detail), "details": []}},
+            {
+                "error": {
+                    "code": "HTTP_ERROR",
+                    "message": str(exc.detail),
+                    "details": [],
+                }
+            },
             exc.status_code,
         )
 
@@ -246,12 +262,17 @@ def create_app(settings=None, store=None, binance=None, cache=None, queue=None, 
         return {"items": store.combinations(), "next_cursor": None}
 
     @app.post(
-        prefix + "/strategy-combinations", response_model=CombinationResponse, status_code=201
+        prefix + "/strategy-combinations",
+        response_model=CombinationResponse,
+        status_code=201,
     )
     def create_combination(request: CombinationDefinition):
         return store.save_combination(request.model_dump())
 
-    @app.put(prefix + "/strategy-combinations/{combination_id}", response_model=CombinationResponse)
+    @app.put(
+        prefix + "/strategy-combinations/{combination_id}",
+        response_model=CombinationResponse,
+    )
     def update_combination(combination_id: str, request: CombinationDefinition):
         return store.save_combination(request.model_dump(), combination_id)
 
@@ -263,7 +284,8 @@ def create_app(settings=None, store=None, binance=None, cache=None, queue=None, 
     @app.get(prefix + "/external-sources")
     def external_sources(
         page: Annotated[Pagination, Depends()],
-        indicator_id: Literal["OPEN_INTEREST@1", "ANALYST_PRICE_TARGET@1"] | None = None,
+        indicator_id: Literal["OPEN_INTEREST@1", "ANALYST_PRICE_TARGET@1", "SCALPING@1"]
+        | None = None,
         symbol: Annotated[str | None, Query(pattern=r"^[A-Z0-9]{2,30}$")] = None,
     ):
         query = {
@@ -272,7 +294,11 @@ def create_app(settings=None, store=None, binance=None, cache=None, queue=None, 
             if v is not None
         }
         return store.page(
-            "external_sources", query, page.limit, page.cursor, projection={"snapshot_json": 0}
+            "external_sources",
+            query,
+            page.limit,
+            page.cursor,
+            projection={"snapshot_json": 0},
         )
 
     @app.post(prefix + "/external-sources")
@@ -312,6 +338,50 @@ def create_app(settings=None, store=None, binance=None, cache=None, queue=None, 
         normalized = external.analyst_mock(dataset, request.currency)
         return publish_external(
             store, normalized, {"mode": "MOCKOON", "dataset_id": request.dataset_id}
+        )
+
+    @app.get(prefix + "/external-sources/scalping/collection")
+    def spot_collection_status(symbol: str, mode: Literal["official", "mock"] = "official"):
+        settings.instrument(symbol)
+        return spot.status(mode, symbol)
+
+    @app.post(prefix + "/external-sources/scalping/collection", status_code=202)
+    async def start_spot_collection(request: SpotCollectionRequest):
+        return await spot.start(request)
+
+    @app.post(prefix + "/external-sources/scalping/collection/stop")
+    def stop_spot_collection(request: SpotCollectionStop):
+        return spot.stop(request)
+
+    @app.get(prefix + "/external-sources/scalping/coverage")
+    def scalping_coverage(dataset_id: str, mode: Literal["official", "mock"] = "official"):
+        coverage, _ = spot.coverage(store.dataset(dataset_id), mode)
+        return coverage
+
+    @app.post(prefix + "/external-sources/scalping/spot")
+    def acquire_spot_scalping(request: ScalpingAcquisition):
+        return spot.acquire(store.dataset(request.dataset_id), request.mode)
+
+    @app.post(prefix + "/external-sources/scalping-mock")
+    def acquire_scalping_mock(request: OpenInterestMockRequest):
+        dataset = store.dataset(request.dataset_id)
+        normalized = external.scalping_mock(dataset)
+        from candlelab.domain.auxiliary_sources import validate_auxiliary_sources
+
+        validate_auxiliary_sources(
+            "SCALPING@1",
+            {"auxiliary_json": normalized.snapshot_json},
+            store.candles(request.dataset_id),
+            dataset["symbol"],
+        )
+        return publish_external(
+            store,
+            normalized,
+            {
+                "mode": "MOCKOON",
+                "dataset_id": request.dataset_id,
+                "fixture": "TUTORIAL_SCALPING_07",
+            },
         )
 
     @app.get(prefix + "/external-sources/{source_id}")
@@ -355,13 +425,22 @@ def create_app(settings=None, store=None, binance=None, cache=None, queue=None, 
     ):
         store.dataset(dataset_id)
         key = "candles:v1:" + digest(
-            {"id": dataset_id, "cursor": page.cursor, "limit": page.limit, "time": times.value}
+            {
+                "id": dataset_id,
+                "cursor": page.cursor,
+                "limit": page.limit,
+                "time": times.value,
+            }
         )
 
         # Project public fields before caching: IDs from Mongo never enter the cache.
         def load():
             result = store.page(
-                "candles", {"dataset_id": dataset_id}, page.limit, page.cursor, times.value
+                "candles",
+                {"dataset_id": dataset_id},
+                page.limit,
+                page.cursor,
+                times.value,
             )
             result["items"] = [
                 CandleResponse.model_validate(c).model_dump() for c in result["items"]
@@ -387,7 +466,10 @@ def create_app(settings=None, store=None, binance=None, cache=None, queue=None, 
     def session(session_id: str):
         return store.session(session_id)
 
-    @app.get(prefix + "/sessions/{session_id}/time-windows", response_model=Page[SessionTimeWindow])
+    @app.get(
+        prefix + "/sessions/{session_id}/time-windows",
+        response_model=Page[SessionTimeWindow],
+    )
     def time_windows(session_id: str, page: Annotated[Pagination, Depends()]):
         store.session(session_id)
         return store.page(
@@ -468,7 +550,9 @@ def create_app(settings=None, store=None, binance=None, cache=None, queue=None, 
         run = store.run(run_id)
         if run["status"] != "completed":
             raise AppError(
-                "SERIES_UNAVAILABLE", "Séries disponíveis somente após conclusão.", status=409
+                "SERIES_UNAVAILABLE",
+                "Séries disponíveis somente após conclusão.",
+                status=409,
             )
         key = "series:v1:" + digest(
             {
@@ -484,7 +568,11 @@ def create_app(settings=None, store=None, binance=None, cache=None, queue=None, 
             key,
             lambda: store.page(
                 "series",
-                {"run_id": run_id, "attempt_id": run["published_attempt_id"], "kind": kind},
+                {
+                    "run_id": run_id,
+                    "attempt_id": run["published_attempt_id"],
+                    "kind": kind,
+                },
                 page.limit,
                 page.cursor,
                 times.value,

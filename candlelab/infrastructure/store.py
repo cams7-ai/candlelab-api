@@ -43,6 +43,10 @@ class MongoStore:
         self.db = db if db is not None else self.client[settings.mongo_database]
 
     def indexes(self):
+        self.db.spot_observations.create_index(
+            [("mode", 1), ("symbol", 1), ("method", 1), ("provider_id", 1), ("open_time_ms", 1)],
+            unique=True,
+        )
         self.db.external_sources.create_index("id", unique=True)
         self.db.external_sources.create_index([("indicator_id", 1), ("symbol", 1), ("id", 1)])
         self.db.datasets.create_index(

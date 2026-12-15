@@ -6,11 +6,15 @@ from typing import Annotated, Literal
 from pydantic import Field, StrictInt, field_validator, model_validator
 
 from candlelab.domain.strategy_types import Parameters
-from candlelab.domain.indicators.external_snapshots import OpenInterestParameters, TargetParameters
+from candlelab.domain.tutorial_data import rows_from_json
+from candlelab.domain.indicators.external_snapshots import (
+    OpenInterestParameters,
+    TargetParameters,
+)
 
 
 class ExternalSourceRequest(Parameters):
-    indicator_id: Literal["OPEN_INTEREST@1", "ANALYST_PRICE_TARGET@1"]
+    indicator_id: Literal["OPEN_INTEREST@1", "ANALYST_PRICE_TARGET@1", "SCALPING@1"]
     symbol: str = Field(pattern=r"^[A-Z0-9]{2,30}$")
     currency: Literal["USD", "USDT"] | None = None
     name: str = Field(min_length=1, max_length=200)
@@ -31,14 +35,25 @@ class ExternalSourceRequest(Parameters):
                 raise ValueError("Open Interest USD-M usa valor em USDT.")
             self.currency = None
             p = OpenInterestParameters(
-                contract_symbol=self.symbol, source=self.source, snapshot_json=self.snapshot_json
+                contract_symbol=self.symbol,
+                source=self.source,
+                snapshot_json=self.snapshot_json,
             )
             if not json.loads(p.snapshot_json):
                 raise ValueError("Importe observações reais de Open Interest.")
+        elif self.indicator_id == "SCALPING@1":
+            if len(self.snapshot_json.encode("utf-8")) > 8 * 1024 * 1024:
+                raise ValueError("Arquivo auxiliar excede 8 MiB.")
+            rows = rows_from_json(self.snapshot_json, "SCALPING")
+            self.currency = self.currency or "USDT"
+            self.snapshot_json = json.dumps(list(rows.values()))
+            return self
         else:
             self.currency = self.currency or "USDT"
             p = TargetParameters(
-                quote_currency=self.currency, source=self.source, snapshot_json=self.snapshot_json
+                quote_currency=self.currency,
+                source=self.source,
+                snapshot_json=self.snapshot_json,
             )
             if any(row["symbol"] != self.symbol for row in json.loads(p.snapshot_json)):
                 raise ValueError("O consenso deve corresponder ao ativo declarado.")
@@ -67,3 +82,19 @@ class AnalystMockRequest(Parameters):
 
 class OpenInterestMockRequest(Parameters):
     dataset_id: str = Field(min_length=1, max_length=128)
+
+
+class ScalpingAcquisition(Parameters):
+    dataset_id: str = Field(min_length=1, max_length=128)
+    mode: Literal["official", "mock"] = "official"
+
+
+class SpotCollectionRequest(Parameters):
+    symbol: str = Field(pattern=r"^[A-Z0-9]{2,30}$")
+    mode: Literal["official", "mock"] = "official"
+    duration_seconds: Annotated[StrictInt, Field(ge=120, le=3600)] = 180
+
+
+class SpotCollectionStop(Parameters):
+    symbol: str = Field(pattern=r"^[A-Z0-9]{2,30}$")
+    mode: Literal["official", "mock"] = "official"

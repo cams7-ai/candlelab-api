@@ -28,7 +28,8 @@ class ExternalProviders(BinanceClient):
                 )
             if request.period != "1h" or request.symbol != "BTCUSDT":
                 raise invalid(
-                    "period", "A reprodução da ficha 074 aceita somente BTCUSDT e intervalo 1h."
+                    "period",
+                    "A reprodução da ficha 074 aceita somente BTCUSDT e intervalo 1h.",
                 )
         cutoff = self.now()
         if not replay and (
@@ -180,7 +181,8 @@ class ExternalProviders(BinanceClient):
             )
         if dataset["candle_count"] > 100000:
             raise invalid(
-                "dataset", "A fonte de demonstração aceita sessões com até 100000 candles."
+                "dataset",
+                "A fonte de demonstração aceita sessões com até 100000 candles.",
             )
         params = {
             "symbol": dataset["symbol"],
@@ -230,5 +232,52 @@ class ExternalProviders(BinanceClient):
             raise AppError(
                 "PROVIDER_INVALID_RESPONSE",
                 "Observações retornadas pela fonte de demonstração são inválidas.",
+                status=502,
+            ) from None
+
+    def scalping_mock(self, dataset):
+        url = self.settings.scalping_mock_url
+        if not url:
+            raise AppError(
+                "PROVIDER_NOT_CONFIGURED",
+                "Configure CANDLELAB_SCALPING_MOCK_URL com a rota de demonstração de Scalping.",
+                status=503,
+            )
+        if dataset["symbol"] != "BTCUSDT" or dataset["interval"] != "1h":
+            raise invalid(
+                "dataset_id",
+                "A demonstração Scalping 07 exige BTCUSDT/1h e os candles do tutorial.",
+            )
+        try:
+            with self.client.stream("GET", url) as response:
+                if response.status_code != 200:
+                    raise AppError(
+                        "PROVIDER_RESPONSE_ERROR",
+                        "A fonte de demonstração rejeitou a consulta.",
+                        status=502,
+                    )
+                data = bytearray()
+                for chunk in response.iter_bytes():
+                    data.extend(chunk)
+                    if len(data) > 8 * 1024 * 1024:
+                        raise ValueError("Resposta excede 8 MiB.")
+            return ExternalSourceRequest(
+                indicator_id="SCALPING@1",
+                symbol="BTCUSDT",
+                currency="USDT",
+                name="Demonstração — Scalping 07 · dados sintéticos",
+                source="MOCK_SCALPING@1 — tutorial 07, dados sintéticos",
+                snapshot_json=data.decode("utf-8"),
+            )
+        except httpx.RequestError:
+            raise AppError(
+                "PROVIDER_UNAVAILABLE",
+                "Fonte de demonstração indisponível. Inicie o Mockoon e tente novamente.",
+                status=503,
+            ) from None
+        except (ValueError, TypeError, ValidationError):
+            raise AppError(
+                "PROVIDER_INVALID_RESPONSE",
+                "Observações de Scalping inválidas na demonstração.",
                 status=502,
             ) from None

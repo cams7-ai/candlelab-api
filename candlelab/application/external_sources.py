@@ -8,6 +8,8 @@ from pymongo.errors import DuplicateKeyError
 def publish(store, request, provenance=None):
     rows = json.loads(request.snapshot_json)
     key = "observed_at_ms" if request.indicator_id == "OPEN_INTEREST@1" else "published_at_ms"
+    if request.indicator_id == "SCALPING@1":
+        key = "open_time_ms"
     # Canonical JSON handles whitespace/key order and duplicate concurrent imports.
     snapshot = json.dumps(rows, sort_keys=True, separators=(",", ":"))
     identity = {
@@ -29,7 +31,9 @@ def publish(store, request, provenance=None):
         "last_observed_at_ms": rows[-1][key] if rows else None,
         "created_at": now().isoformat(),
         "provenance": provenance or {"mode": "UPLOAD"},
-        "synthetic": request.source.startswith(("MOCK_PRICE_TARGET@1", "MOCK_OPEN_INTEREST@1")),
+        "synthetic": request.source.startswith(
+            ("MOCK_PRICE_TARGET@1", "MOCK_OPEN_INTEREST@1", "MOCK_SCALPING@1")
+        ),
     }
     try:
         store.db.external_sources.update_one(
