@@ -14,7 +14,7 @@ Foram acrescentados cinco IDs, mantendo os 34 anteriores. O catálogo passa a te
 | `RANKING_CONFIRMATION@2` | BTC precisa pertencer ao universo após o filtro de liquidez, além de satisfazer top N e ROC.         |
 | `MOMENTUM_RANKING@2`     | Usa a elegibilidade corrigida na receita de Momentum. A receita referencia `RANKING_CONFIRMATION@2`. |
 
-Os IDs `@1` continuam reproduzindo as regras anteriores. O catálogo os identifica como históricos em `limitations`, informando qual versão usar em novas análises. Configurações salvas, grupos, runs e tarefas antigas não são migrados automaticamente. As versões novas aparecem com “corrigida (v2)” no nome.
+Os IDs `@1` continuam reproduzindo as regras anteriores. O catálogo os identifica como históricos em `limitations`, informando qual versão usar em novas análises. Configurações salvas, grupos, runs e tarefas antigas não são migrados automaticamente. As versões novas mantêm o nome base da estratégia, sem o sufixo “— corrigida (v2)”; a versão continua identificada pelo ID `@2`.
 
 ## Semântica
 

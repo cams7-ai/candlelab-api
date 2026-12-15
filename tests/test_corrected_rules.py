@@ -117,7 +117,8 @@ def test_catalog_labels_historical_rules_and_corrected_components():
 
         assert kind + "@1" not in items
         assert "Versão histórica" in strategy_definition(kind + "@1")["limitations"]
-        assert "corrigida (v2)" in items[kind + "@2"]["name"]
+        assert items[kind + "@2"]["name"] == strategy_definition(kind + "@1")["name"]
+        assert " — corrigida" not in items[kind + "@2"]["name"]
     assert items["RANKING_CONFIRMATION@2"]["combinable"]
     assert not items["MOMENTUM_RANKING@2"]["combinable"]
     assert items["RSI_BOLLINGER@2"]["components"][0]["strategy_id"] == "BOLLINGER_RECOVERY@2"

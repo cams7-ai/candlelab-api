@@ -102,7 +102,7 @@ def test_full_financial_trace_preserved(index, reference, data):
 
 def published_descriptor(original):
     # The only intentional descriptor change is the requested display-name suffix.
-    return {**original, "name": re.sub(r" · relatório \d+$", "", original["name"])}
+    return {**original, "name": re.sub(r"(?: · relatório \d+| — corrigida \(v2\))$", "", original["name"])}
 
 
 def test_legacy_contracts_and_catalog_are_preserved(reference):

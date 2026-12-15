@@ -25,7 +25,6 @@ def register_rule_updates(registry):
             components.append(component)
         registry[kind + "@2"] = replace(
             original,
-            name=original.name + " — corrigida (v2)",
             factory=lambda p, k=kind: TutorialStrategy(p, k, rule_version=2),
             rules=rules,
             components=components,
@@ -41,7 +40,6 @@ def historical_rule_spec(identifier, canonical):
     rules = next((row[3] for row in DEFINITIONS if row[0] == kind), COMPONENT_RULES.get(kind))
     return replace(
         canonical,
-        name=canonical.name.removesuffix(" — corrigida (v2)"),
         rules=rules,
         limitations=canonical.limitations
         + f" Versão histórica @1; para novas análises use {kind}@2, que corrige a regra de entrada/seleção. Configurações antigas não são migradas automaticamente.",
