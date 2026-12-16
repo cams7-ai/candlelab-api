@@ -14,7 +14,7 @@ from candlelab.domain.indicators.external_snapshots import (
 
 
 class ExternalSourceRequest(Parameters):
-    indicator_id: Literal["OPEN_INTEREST@1", "ANALYST_PRICE_TARGET@1", "SCALPING@1"]
+    indicator_id: Literal["OPEN_INTEREST@1", "ANALYST_PRICE_TARGET@1", "SCALPING@1", "ARBITRAGE@1"]
     symbol: str = Field(pattern=r"^[A-Z0-9]{2,30}$")
     currency: Literal["USD", "USDT"] | None = None
     name: str = Field(min_length=1, max_length=200)
@@ -41,10 +41,10 @@ class ExternalSourceRequest(Parameters):
             )
             if not json.loads(p.snapshot_json):
                 raise ValueError("Importe observações reais de Open Interest.")
-        elif self.indicator_id == "SCALPING@1":
+        elif self.indicator_id in ("SCALPING@1", "ARBITRAGE@1"):
             if len(self.snapshot_json.encode("utf-8")) > 8 * 1024 * 1024:
                 raise ValueError("Arquivo auxiliar excede 8 MiB.")
-            rows = rows_from_json(self.snapshot_json, "SCALPING")
+            rows = rows_from_json(self.snapshot_json, self.indicator_id.split("@")[0])
             self.currency = self.currency or "USDT"
             self.snapshot_json = json.dumps(list(rows.values()))
             return self

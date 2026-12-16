@@ -9,6 +9,7 @@ from pymongo.errors import PyMongoError
 from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException
 
+from candlelab.application.arbitrage_collection import ArbitrageCollector
 from candlelab.application.spot_collection import SpotCollector
 from candlelab.application.service import Service
 from candlelab.application.external_sources import (
@@ -124,12 +125,14 @@ def create_app(settings=None, store=None, binance=None, cache=None, queue=None, 
     cache = cache if cache is not None else CandleCache(settings)
     service = Service(settings, store, binance, queue=queue)
     spot = SpotCollector(settings, store)
+    arbitrage = ArbitrageCollector(settings, store)
 
     @asynccontextmanager
     async def lifespan(app):
         await run_in_threadpool(store.indexes)
         yield
         await spot.close()
+        await arbitrage.close()
         if queue is None:
             service.queue.close()
         if owns_store:
@@ -148,6 +151,7 @@ def create_app(settings=None, store=None, binance=None, cache=None, queue=None, 
     app.state.store = store
     app.state.service = service
     app.state.spot_collection = spot
+    app.state.arbitrage_collection = arbitrage
     app.add_middleware(BodyLimit, maximum=settings.max_upload_bytes + 65536)
     app.add_middleware(
         CORSMiddleware,
@@ -361,6 +365,28 @@ def create_app(settings=None, store=None, binance=None, cache=None, queue=None, 
     @app.post(prefix + "/external-sources/scalping/spot")
     def acquire_spot_scalping(request: ScalpingAcquisition):
         return spot.acquire(store.dataset(request.dataset_id), request.mode)
+
+    @app.get(prefix + "/external-sources/arbitrage/collection")
+    def arbitrage_status(symbol: str, mode: Literal["official", "mock"] = "official"):
+        settings.instrument(symbol)
+        return arbitrage.status(mode, symbol)
+
+    @app.post(prefix + "/external-sources/arbitrage/collection", status_code=202)
+    async def start_arbitrage_collection(request: SpotCollectionRequest):
+        return await arbitrage.start(request)
+
+    @app.post(prefix + "/external-sources/arbitrage/collection/stop")
+    def stop_arbitrage_collection(request: SpotCollectionStop):
+        return arbitrage.stop(request)
+
+    @app.get(prefix + "/external-sources/arbitrage/coverage")
+    def arbitrage_coverage(dataset_id: str, mode: Literal["official", "mock"] = "official"):
+        coverage, _ = arbitrage.coverage(store.dataset(dataset_id), mode)
+        return coverage
+
+    @app.post(prefix + "/external-sources/arbitrage/spot")
+    def acquire_arbitrage(request: ScalpingAcquisition):
+        return arbitrage.acquire(store.dataset(request.dataset_id), request.mode)
 
     @app.get(prefix + "/external-sources/{source_id}")
     def external_source(source_id: str):

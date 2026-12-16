@@ -47,6 +47,10 @@ class MongoStore:
             [("mode", 1), ("symbol", 1), ("method", 1), ("provider_id", 1), ("open_time_ms", 1)],
             unique=True,
         )
+        self.db.arbitrage_observations.create_index(
+            [("mode", 1), ("symbol", 1), ("method", 1), ("provider_id", 1), ("open_time_ms", 1)],
+            unique=True,
+        )
         self.db.external_sources.create_index("id", unique=True)
         self.db.external_sources.create_index([("indicator_id", 1), ("symbol", 1), ("id", 1)])
         self.db.datasets.create_index(

@@ -29,6 +29,16 @@ def milliseconds():
 
 
 class SpotCollector:
+    method = METHOD
+
+    @property
+    def collections(self):
+        return self.store.db.spot_collections
+
+    @property
+    def observations(self):
+        return self.store.db.spot_observations
+
     def __init__(self, settings, store):
         self.settings, self.store = settings, store
         self.tasks = {}
@@ -54,10 +64,10 @@ class SpotCollector:
         return rest.rstrip("/"), ws.rstrip("/")
 
     def key(self, mode, symbol):
-        return f"{mode}:{symbol}:{METHOD}:{digest(self.endpoints(mode))}"
+        return f"{mode}:{symbol}:{self.method}:{digest(self.endpoints(mode))}"
 
     def status(self, mode, symbol):
-        row = self.store.db.spot_collections.find_one({"_id": self.key(mode, symbol)})
+        row = self.collections.find_one({"_id": self.key(mode, symbol)})
         if not row:
             return {"status": "IDLE", "mode": mode, "symbol": symbol, "observation_count": 0}
         result = clean(row)
@@ -85,7 +95,7 @@ class SpotCollector:
             "replay_sha256": None,
         }
         try:
-            row = self.store.db.spot_collections.find_one_and_update(
+            row = self.collections.find_one_and_update(
                 {
                     "_id": key,
                     "$or": [
@@ -110,7 +120,7 @@ class SpotCollector:
 
     def stop(self, request):
         self.settings.instrument(request.symbol)
-        self.store.db.spot_collections.update_one(
+        self.collections.update_one(
             {"_id": self.key(request.mode, request.symbol), "status": "RUNNING"},
             {"$set": {"status": "STOPPING"}},
         )
@@ -123,14 +133,14 @@ class SpotCollector:
             task.cancel()
         await asyncio.gather(*tasks, return_exceptions=True)
         if tokens:
-            self.store.db.spot_collections.update_many(
+            self.collections.update_many(
                 {"token": {"$in": tokens}, "status": {"$in": ["RUNNING", "STOPPING"]}},
                 {"$set": {"status": "STOPPED", "finished_at_ms": milliseconds()}},
             )
 
     def owned(self, key, job):
         return (
-            self.store.db.spot_collections.find_one(
+            self.collections.find_one(
                 {
                     "_id": key,
                     "token": job["token"],
@@ -276,11 +286,11 @@ class SpotCollector:
                             identity = {
                                 "mode": job["mode"],
                                 "symbol": job["symbol"],
-                                "method": METHOD,
+                                "method": self.method,
                                 "provider_id": digest(self.endpoints(job["mode"])),
                                 "open_time_ms": opening,
                             }
-                            self.store.db.spot_observations.update_one(
+                            self.observations.update_one(
                                 {"_id": digest(identity)},
                                 {
                                     "$setOnInsert": {
@@ -291,7 +301,7 @@ class SpotCollector:
                                 },
                                 upsert=True,
                             )
-                            self.store.db.spot_collections.update_one(
+                            self.collections.update_one(
                                 {"_id": key, "token": job["token"]},
                                 {
                                     "$inc": {"observation_count": 1},
@@ -334,7 +344,7 @@ class SpotCollector:
                         break
                     if attempt == 3:
                         raise
-                    self.store.db.spot_collections.update_one(
+                    self.collections.update_one(
                         {"_id": key, "token": job["token"]},
                         {
                             "$set": {
@@ -358,7 +368,7 @@ class SpotCollector:
             row = self.status(job["mode"], job["symbol"])
             if row.get("status") == "STOPPING":
                 status = "STOPPED"
-            self.store.db.spot_collections.update_one(
+            self.collections.update_one(
                 {"_id": key, "token": job["token"]},
                 {"$set": {"status": status, "error": message, "finished_at_ms": milliseconds()}},
             )
@@ -371,11 +381,11 @@ class SpotCollector:
         candles = list(self.store.candles(dataset["id"]))
         times = [c.open_time_ms for c in candles]
         rows = list(
-            self.store.db.spot_observations.find(
+            self.observations.find(
                 {
                     "mode": mode,
                     "symbol": dataset["symbol"],
-                    "method": METHOD,
+                    "method": self.method,
                     "provider_id": digest(self.endpoints(mode)),
                     "open_time_ms": {
                         "$gte": dataset["first_open_time_ms"],
@@ -393,7 +403,7 @@ class SpotCollector:
             "available": len(times) - len(missing),
             "missing": len(missing),
             "first_missing_open_time_ms": missing[0] if missing else None,
-            "method": METHOD,
+            "method": self.method,
         }, [by_time[t] for t in times if t in by_time]
 
     def acquire(self, dataset, mode):
@@ -433,7 +443,7 @@ class SpotCollector:
             source,
             {
                 "mode": "MOCKOON_SPOT" if mode == "mock" else "BINANCE_SPOT",
-                "method": METHOD,
+                "method": self.method,
                 "flow_window_ms": 60000,
                 "max_quote_age_ms": 2000,
                 "capacity": "min(best_bid_qty,best_ask_qty), estimated displayed liquidity",
