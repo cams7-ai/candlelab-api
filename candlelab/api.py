@@ -362,28 +362,6 @@ def create_app(settings=None, store=None, binance=None, cache=None, queue=None, 
     def acquire_spot_scalping(request: ScalpingAcquisition):
         return spot.acquire(store.dataset(request.dataset_id), request.mode)
 
-    @app.post(prefix + "/external-sources/scalping-mock")
-    def acquire_scalping_mock(request: OpenInterestMockRequest):
-        dataset = store.dataset(request.dataset_id)
-        normalized = external.scalping_mock(dataset)
-        from candlelab.domain.auxiliary_sources import validate_auxiliary_sources
-
-        validate_auxiliary_sources(
-            "SCALPING@1",
-            {"auxiliary_json": normalized.snapshot_json},
-            store.candles(request.dataset_id),
-            dataset["symbol"],
-        )
-        return publish_external(
-            store,
-            normalized,
-            {
-                "mode": "MOCKOON",
-                "dataset_id": request.dataset_id,
-                "fixture": "TUTORIAL_SCALPING_07",
-            },
-        )
-
     @app.get(prefix + "/external-sources/{source_id}")
     def external_source(source_id: str):
         return get_source(store, source_id)

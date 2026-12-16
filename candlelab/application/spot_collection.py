@@ -13,6 +13,7 @@ from pymongo.errors import DuplicateKeyError
 from websockets.asyncio.client import connect
 
 from candlelab.application.external_sources import publish
+from candlelab.application.spot_replay import collect_replay
 from candlelab.domain.errors import AppError
 from candlelab.domain.external_sources import ExternalSourceRequest
 from candlelab.domain.spot_observations import METHOD, SpotState
@@ -80,6 +81,8 @@ class SpotCollector:
             "lease_until_ms": stamp + (request.duration_seconds + 30) * 1000,
             "observation_count": 0,
             "error": None,
+            "replay_fixture": None,
+            "replay_sha256": None,
         }
         try:
             row = self.store.db.spot_collections.find_one_and_update(
@@ -203,6 +206,9 @@ class SpotCollector:
                         "O provedor mock deve declarar dados sintéticos.",
                         status=502,
                     )
+            if job["mode"] == "mock" and info.get("replay") is not None:
+                await collect_replay(self, client, info, key, job)
+                return
             try:
                 # Open depth first, buffer events while fetching the REST snapshot.
                 for name in ("depth", "aggTrade", "bookTicker"):
@@ -432,6 +438,7 @@ class SpotCollector:
                 "max_quote_age_ms": 2000,
                 "capacity": "min(best_bid_qty,best_ask_qty), estimated displayed liquidity",
                 "dataset_id": dataset["id"],
+                "replay": observations[0].get("evidence", {}).get("replay"),
                 "observations_hash": digest([clean(row) for row in observations]),
             },
         )
