@@ -9,6 +9,7 @@ from pymongo.errors import PyMongoError
 from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException
 
+from candlelab.application.market_making_source import MarketMakingProvider
 from candlelab.application.arbitrage_collection import ArbitrageCollector
 from candlelab.application.spot_collection import SpotCollector
 from candlelab.application.service import Service
@@ -22,6 +23,7 @@ from candlelab.domain.external_sources import (
     AnalystMockRequest,
     OpenInterestMockRequest,
     ScalpingAcquisition,
+    MarketMakingAcquisition,
     SpotCollectionRequest,
     SpotCollectionStop,
 )
@@ -126,6 +128,7 @@ def create_app(settings=None, store=None, binance=None, cache=None, queue=None, 
     service = Service(settings, store, binance, queue=queue)
     spot = SpotCollector(settings, store)
     arbitrage = ArbitrageCollector(settings, store)
+    market_making = MarketMakingProvider(settings, store)
 
     @asynccontextmanager
     async def lifespan(app):
@@ -387,6 +390,11 @@ def create_app(settings=None, store=None, binance=None, cache=None, queue=None, 
     @app.post(prefix + "/external-sources/arbitrage/spot")
     def acquire_arbitrage(request: ScalpingAcquisition):
         return arbitrage.acquire(store.dataset(request.dataset_id), request.mode)
+
+    @app.post(prefix + "/external-sources/market-making/mockoon")
+    async def acquire_market_making_mock(request: MarketMakingAcquisition):
+        dataset = store.dataset(request.dataset_id)
+        return await market_making.acquire(dataset)
 
     @app.get(prefix + "/external-sources/{source_id}")
     def external_source(source_id: str):

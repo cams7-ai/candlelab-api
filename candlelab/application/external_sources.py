@@ -8,7 +8,7 @@ from pymongo.errors import DuplicateKeyError
 def publish(store, request, provenance=None):
     rows = json.loads(request.snapshot_json)
     key = "observed_at_ms" if request.indicator_id == "OPEN_INTEREST@1" else "published_at_ms"
-    if request.indicator_id in ("SCALPING@1", "ARBITRAGE@1"):
+    if request.indicator_id in ("SCALPING@1", "ARBITRAGE@1", "MARKET_MAKING@1"):
         key = "open_time_ms"
     # Canonical JSON handles whitespace/key order and duplicate concurrent imports.
     snapshot = json.dumps(rows, sort_keys=True, separators=(",", ":"))
@@ -32,7 +32,13 @@ def publish(store, request, provenance=None):
         "created_at": now().isoformat(),
         "provenance": provenance or {"mode": "UPLOAD"},
         "synthetic": request.source.startswith(
-            ("MOCK_PRICE_TARGET@1", "MOCK_OPEN_INTEREST@1", "MOCK_SCALPING@1", "MOCK_ARBITRAGE@1")
+            (
+                "MOCK_PRICE_TARGET@1",
+                "MOCK_OPEN_INTEREST@1",
+                "MOCK_SCALPING@1",
+                "MOCK_ARBITRAGE@1",
+                "MOCK_MARKET_MAKING@1",
+            )
         ),
     }
     try:
