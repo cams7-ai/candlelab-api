@@ -9,6 +9,7 @@ from pymongo.errors import PyMongoError
 from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException
 
+from candlelab.application.pairs_trading_source import PairsTradingProvider
 from candlelab.application.market_making_source import MarketMakingProvider
 from candlelab.application.arbitrage_collection import ArbitrageCollector
 from candlelab.application.spot_collection import SpotCollector
@@ -24,6 +25,7 @@ from candlelab.domain.external_sources import (
     OpenInterestMockRequest,
     ScalpingAcquisition,
     MarketMakingAcquisition,
+    PairsTradingAcquisition,
     SpotCollectionRequest,
     SpotCollectionStop,
 )
@@ -129,6 +131,7 @@ def create_app(settings=None, store=None, binance=None, cache=None, queue=None, 
     spot = SpotCollector(settings, store)
     arbitrage = ArbitrageCollector(settings, store)
     market_making = MarketMakingProvider(settings, store)
+    pairs_trading = PairsTradingProvider(settings, store)
 
     @asynccontextmanager
     async def lifespan(app):
@@ -395,6 +398,14 @@ def create_app(settings=None, store=None, binance=None, cache=None, queue=None, 
     async def acquire_market_making_mock(request: MarketMakingAcquisition):
         dataset = store.dataset(request.dataset_id)
         return await market_making.acquire(dataset)
+
+    @app.post(prefix + "/external-sources/pairs-trading/binance")
+    async def acquire_pairs_trading_official(request: PairsTradingAcquisition):
+        return await pairs_trading.acquire(store.dataset(request.dataset_id), "official")
+
+    @app.post(prefix + "/external-sources/pairs-trading/mockoon")
+    async def acquire_pairs_trading_mock(request: PairsTradingAcquisition):
+        return await pairs_trading.acquire(store.dataset(request.dataset_id), "mock")
 
     @app.get(prefix + "/external-sources/{source_id}")
     def external_source(source_id: str):
