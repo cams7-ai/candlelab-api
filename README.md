@@ -1003,3 +1003,8 @@ Instale as dependências com `uv sync --frozen` ou reconstrua a imagem Docker. A
 ### Fontes de Pairs Trading — Binance oficial e Mockoon
 
 `POST /api/v1/external-sources/pairs-trading/binance` consulta candles ETHUSDT reais encerrados da Binance pública, com paginação e cobertura exata do dataset BTCUSDT. `POST /api/v1/external-sources/pairs-trading/mockoon` consulta o replay do exemplo 11 por HTTP e WebSocket e valida o hash antes de publicar. Ambas recebem `dataset_id` e retornam uma fonte `PAIRS_TRADING@1` da biblioteca, com `open_time_ms`, `eth_price` e `eth_close`. A fonte oficial usa somente HTTP histórico e não exige chave de API. Para o mock, configure `CANDLELAB_PAIRS_TRADING_MOCK_REST_URL=http://127.0.0.1:3006` e `CANDLELAB_PAIRS_TRADING_MOCK_WS_URL=ws://127.0.0.1:3006`; as variáveis são repassadas pelo Compose. Veja o [guia de configuração, curl e resultados](../candlelab-docs/docs/pairs_trading_mockoon.md).
+
+
+### Fontes de Machine Learning — Mockoon
+
+`POST /api/v1/external-sources/machine-learning/mockoon` recebe `dataset_id`, consulta previsões sintéticas do exemplo 12 por HTTP e confere cada observação via WebSocket antes de publicar na biblioteca. A fonte `MACHINE_LEARNING@1` preserva `probability`, `trained_until_ms` e `model_id` por abertura; o modelo do replay é explicitamente não treinado. Configure `CANDLELAB_MACHINE_LEARNING_MOCK_REST_URL=http://127.0.0.1:3007` e `CANDLELAB_MACHINE_LEARNING_MOCK_WS_URL=ws://127.0.0.1:3007`; ambas são repassadas pelo Compose. A biblioteca também aceita importação JSON. A opção oficial do formulário apresenta os requisitos e fica desativada até existir um provedor de previsões integrado. Consulte o [guia com comandos, curl e resultados](../candlelab-docs/docs/machine_learning_mockoon.md).

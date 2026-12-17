@@ -9,6 +9,7 @@ from pymongo.errors import PyMongoError
 from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException
 
+from candlelab.application.machine_learning_source import MachineLearningProvider
 from candlelab.application.pairs_trading_source import PairsTradingProvider
 from candlelab.application.market_making_source import MarketMakingProvider
 from candlelab.application.arbitrage_collection import ArbitrageCollector
@@ -26,6 +27,7 @@ from candlelab.domain.external_sources import (
     ScalpingAcquisition,
     MarketMakingAcquisition,
     PairsTradingAcquisition,
+    MachineLearningAcquisition,
     SpotCollectionRequest,
     SpotCollectionStop,
 )
@@ -132,6 +134,7 @@ def create_app(settings=None, store=None, binance=None, cache=None, queue=None, 
     arbitrage = ArbitrageCollector(settings, store)
     market_making = MarketMakingProvider(settings, store)
     pairs_trading = PairsTradingProvider(settings, store)
+    machine_learning = MachineLearningProvider(settings, store)
 
     @asynccontextmanager
     async def lifespan(app):
@@ -406,6 +409,10 @@ def create_app(settings=None, store=None, binance=None, cache=None, queue=None, 
     @app.post(prefix + "/external-sources/pairs-trading/mockoon")
     async def acquire_pairs_trading_mock(request: PairsTradingAcquisition):
         return await pairs_trading.acquire(store.dataset(request.dataset_id), "mock")
+
+    @app.post(prefix + "/external-sources/machine-learning/mockoon")
+    async def acquire_machine_learning_mock(request: MachineLearningAcquisition):
+        return await machine_learning.acquire(store.dataset(request.dataset_id))
 
     @app.get(prefix + "/external-sources/{source_id}")
     def external_source(source_id: str):

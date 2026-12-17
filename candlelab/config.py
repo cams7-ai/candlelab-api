@@ -65,6 +65,8 @@ class Settings(BaseSettings):
     market_making_mock_ws_url: str | None = None
     pairs_trading_mock_rest_url: str | None = None
     pairs_trading_mock_ws_url: str | None = None
+    machine_learning_mock_rest_url: str | None = None
+    machine_learning_mock_ws_url: str | None = None
     analyst_mock_url: str | None = None
     binance_timeout: float = Field(default=10, gt=0)
     binance_retries: int = Field(default=3, ge=0, le=5)

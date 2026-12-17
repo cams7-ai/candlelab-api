@@ -21,6 +21,7 @@ class ExternalSourceRequest(Parameters):
         "ARBITRAGE@1",
         "MARKET_MAKING@1",
         "PAIRS_TRADING@1",
+        "MACHINE_LEARNING@1",
     ]
     symbol: str = Field(pattern=r"^[A-Z0-9]{2,30}$")
     currency: Literal["USD", "USDT"] | None = None
@@ -53,6 +54,7 @@ class ExternalSourceRequest(Parameters):
             "ARBITRAGE@1",
             "MARKET_MAKING@1",
             "PAIRS_TRADING@1",
+            "MACHINE_LEARNING@1",
         ):
             if len(self.snapshot_json.encode("utf-8")) > 8 * 1024 * 1024:
                 raise ValueError("Arquivo auxiliar excede 8 MiB.")
@@ -61,6 +63,10 @@ class ExternalSourceRequest(Parameters):
             ):
                 raise ValueError("Pairs Trading exige BTCUSDT com perna auxiliar ETHUSDT.")
             rows = rows_from_json(self.snapshot_json, self.indicator_id.split("@")[0])
+            if self.indicator_id == "MACHINE_LEARNING@1" and any(
+                not row["model_id"].strip() for row in rows.values()
+            ):
+                raise ValueError("Informe a identificação do modelo em todas as previsões.")
             self.currency = self.currency or "USDT"
             self.snapshot_json = json.dumps(list(rows.values()))
             return self
@@ -121,4 +127,8 @@ class MarketMakingAcquisition(Parameters):
 
 
 class PairsTradingAcquisition(Parameters):
+    dataset_id: str = Field(min_length=1, max_length=128)
+
+
+class MachineLearningAcquisition(Parameters):
     dataset_id: str = Field(min_length=1, max_length=128)
