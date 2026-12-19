@@ -14,6 +14,7 @@ def publish(store, request, provenance=None):
         "MARKET_MAKING@1",
         "PAIRS_TRADING@1",
         "MACHINE_LEARNING@1",
+        "MOMENTUM_RANKING@2",
     ):
         key = "open_time_ms"
     # Canonical JSON handles whitespace/key order and duplicate concurrent imports.
@@ -46,6 +47,7 @@ def publish(store, request, provenance=None):
                 "MOCK_MARKET_MAKING@1",
                 "MOCK_PAIRS_TRADING@1",
                 "MOCK_MACHINE_LEARNING@1",
+                "MOCK_MOMENTUM_RANKING@2",
             )
         ),
     }

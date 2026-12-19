@@ -9,6 +9,7 @@ from pymongo.errors import PyMongoError
 from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException
 
+from candlelab.application.momentum_ranking_source import MomentumRankingProvider
 from candlelab.application.machine_learning_source import MachineLearningProvider
 from candlelab.application.pairs_trading_source import PairsTradingProvider
 from candlelab.application.market_making_source import MarketMakingProvider
@@ -28,6 +29,7 @@ from candlelab.domain.external_sources import (
     MarketMakingAcquisition,
     PairsTradingAcquisition,
     MachineLearningAcquisition,
+    MomentumRankingAcquisition,
     SpotCollectionRequest,
     SpotCollectionStop,
 )
@@ -135,6 +137,7 @@ def create_app(settings=None, store=None, binance=None, cache=None, queue=None, 
     market_making = MarketMakingProvider(settings, store)
     pairs_trading = PairsTradingProvider(settings, store)
     machine_learning = MachineLearningProvider(settings, store)
+    momentum_ranking = MomentumRankingProvider(settings, store)
 
     @asynccontextmanager
     async def lifespan(app):
@@ -413,6 +416,17 @@ def create_app(settings=None, store=None, binance=None, cache=None, queue=None, 
     @app.post(prefix + "/external-sources/machine-learning/mockoon")
     async def acquire_machine_learning_mock(request: MachineLearningAcquisition):
         return await machine_learning.acquire(store.dataset(request.dataset_id))
+
+    @app.post(prefix + "/external-sources/momentum-ranking/binance")
+    async def acquire_momentum_ranking_official(request: MomentumRankingAcquisition):
+        return await momentum_ranking.acquire(
+            store.dataset(request.dataset_id), "official",
+            request.roc_period, request.liquidity_period,
+        )
+
+    @app.post(prefix + "/external-sources/momentum-ranking/mockoon")
+    async def acquire_momentum_ranking_mock(request: MomentumRankingAcquisition):
+        return await momentum_ranking.acquire(store.dataset(request.dataset_id), "mock")
 
     @app.get(prefix + "/external-sources/{source_id}")
     def external_source(source_id: str):

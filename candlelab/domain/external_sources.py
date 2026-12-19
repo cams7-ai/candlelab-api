@@ -22,6 +22,7 @@ class ExternalSourceRequest(Parameters):
         "MARKET_MAKING@1",
         "PAIRS_TRADING@1",
         "MACHINE_LEARNING@1",
+        "MOMENTUM_RANKING@2",
     ]
     symbol: str = Field(pattern=r"^[A-Z0-9]{2,30}$")
     currency: Literal["USD", "USDT"] | None = None
@@ -55,13 +56,14 @@ class ExternalSourceRequest(Parameters):
             "MARKET_MAKING@1",
             "PAIRS_TRADING@1",
             "MACHINE_LEARNING@1",
+            "MOMENTUM_RANKING@2",
         ):
             if len(self.snapshot_json.encode("utf-8")) > 8 * 1024 * 1024:
                 raise ValueError("Arquivo auxiliar excede 8 MiB.")
-            if self.indicator_id == "PAIRS_TRADING@1" and (
+            if self.indicator_id in ("PAIRS_TRADING@1", "MOMENTUM_RANKING@2") and (
                 self.symbol != "BTCUSDT" or self.currency not in (None, "USDT")
             ):
-                raise ValueError("Pairs Trading exige BTCUSDT com perna auxiliar ETHUSDT.")
+                raise ValueError("A fonte relativa exige BTCUSDT em USDT.")
             rows = rows_from_json(self.snapshot_json, self.indicator_id.split("@")[0])
             if self.indicator_id == "MACHINE_LEARNING@1" and any(
                 not row["model_id"].strip() for row in rows.values()
@@ -132,3 +134,9 @@ class PairsTradingAcquisition(Parameters):
 
 class MachineLearningAcquisition(Parameters):
     dataset_id: str = Field(min_length=1, max_length=128)
+
+
+class MomentumRankingAcquisition(Parameters):
+    dataset_id: str = Field(min_length=1, max_length=128)
+    roc_period: Annotated[StrictInt, Field(ge=1, le=10000)] = 5
+    liquidity_period: Annotated[StrictInt, Field(ge=1, le=10000)] = 20
