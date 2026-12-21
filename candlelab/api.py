@@ -429,6 +429,10 @@ def create_app(settings=None, store=None, binance=None, cache=None, queue=None, 
     async def acquire_pairs_trading_mock(request: PairsTradingAcquisition):
         return await pairs_trading.acquire(store.dataset(request.dataset_id), "mock")
 
+    @app.get(prefix + "/external-sources/machine-learning/replay-context")
+    async def machine_learning_replay_context():
+        return await machine_learning.replay_context()
+
     @app.post(prefix + "/external-sources/machine-learning/mockoon")
     async def acquire_machine_learning_mock(request: MachineLearningAcquisition):
         return await machine_learning.acquire(store.dataset(request.dataset_id))
