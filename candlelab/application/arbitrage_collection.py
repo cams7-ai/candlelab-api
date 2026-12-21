@@ -15,7 +15,7 @@ from candlelab.application.spot_collection import (
     OFFICIAL_REST,
     OFFICIAL_WS,
 )
-from candlelab.application.arbitrage_replay import collect_replay
+from candlelab.application.arbitrage_replay import collect_replay, manifest
 from candlelab.domain.arbitrage_observations import METHOD, observation
 from candlelab.domain.auxiliary_sources import validate_auxiliary_sources
 from candlelab.domain.errors import AppError
@@ -31,6 +31,9 @@ OKX_WS = "wss://ws.okx.com/ws/v5/public"
 
 class ArbitrageCollector(SpotCollector):
     method = METHOD
+    replay_manifest = staticmethod(manifest)
+    replay_error_code = "ARBITRAGE_INVALID_REPLAY"
+    replay_source_name = "Arbitragem"
 
     @property
     def collections(self):

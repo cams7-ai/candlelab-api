@@ -1019,3 +1019,6 @@ Os snapshots da biblioteca `MOMENTUM_RANKING@2` também podem preencher `paramet
 
 
 `GET /api/v1/external-sources/scalping/replay-context` consulta o manifesto do mock configurado e retorna os metadados validados de `SCALPING_07` para preencher a configuração personalizada sem sessão. O resultado inclui símbolo, intervalo, primeira/última abertura e quantidade de observações; um mock ao vivo sem replay retorna `available=false`. A consulta não inicia coleta nem publica fontes. São usadas as variáveis de Scalping existentes.
+
+
+`GET /api/v1/external-sources/arbitrage/replay-context` fornece o período validado do replay `ARBITRAGE_08` para as configurações personalizadas, reutilizando as variáveis de Arbitragem existentes. O validador é específico de Arbitragem e rejeita manifestos de Scalping. A consulta de metadados não inicia coleta nem publica fontes; aquisição e cobertura continuam nas rotas existentes.

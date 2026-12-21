@@ -382,6 +382,10 @@ def create_app(settings=None, store=None, binance=None, cache=None, queue=None, 
     def acquire_spot_scalping(request: ScalpingAcquisition):
         return spot.acquire(store.dataset(request.dataset_id), request.mode)
 
+    @app.get(prefix + "/external-sources/arbitrage/replay-context")
+    async def arbitrage_replay_context():
+        return await arbitrage.replay_context()
+
     @app.get(prefix + "/external-sources/arbitrage/collection")
     def arbitrage_status(symbol: str, mode: Literal["official", "mock"] = "official"):
         settings.instrument(symbol)

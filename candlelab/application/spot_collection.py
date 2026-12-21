@@ -30,6 +30,9 @@ def milliseconds():
 
 class SpotCollector:
     method = METHOD
+    replay_manifest = staticmethod(manifest)
+    replay_error_code = "SPOT_INVALID_REPLAY"
+    replay_source_name = "Scalping"
 
     @property
     def collections(self):
@@ -203,7 +206,7 @@ class SpotCollector:
                 raise ValueError("invalid manifest")
             if info.get("replay") is None:
                 return {"available": False, "reason": "LIVE_MOCK"}
-            replay = manifest(info, "BTCUSDT")
+            replay = self.replay_manifest(info, "BTCUSDT")
             times = replay["open_times_ms"]
             if any(t > 253402300799999 for t in times):
                 raise ValueError("invalid timestamp")
@@ -219,7 +222,7 @@ class SpotCollector:
             }
         except (ValueError, TypeError, KeyError):
             raise AppError(
-                "SPOT_INVALID_REPLAY", "Manifesto do replay Scalping inválido.", status=502
+                self.replay_error_code, f"Manifesto do replay {self.replay_source_name} inválido.", status=502
             ) from None
 
     async def read(self, socket, name, queue):
