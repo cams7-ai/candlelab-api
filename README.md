@@ -1016,3 +1016,6 @@ Instale as dependências com `uv sync --frozen` ou reconstrua a imagem Docker. A
 
 
 Os snapshots da biblioteca `MOMENTUM_RANKING@2` também podem preencher `parameters.auxiliary_json` do membro `RANKING_CONFIRMATION@2` nas combinações, com o nome em `auxiliary_filename`. As rotas oficiais/Mockoon e as variáveis de ranking existentes são reutilizadas. O motor valida cobertura e instrumento antes de enfileirar e preserva os snapshots de grupos internos. O componente continua filtrando compras, sem gerar venda por perda de elegibilidade.
+
+
+`GET /api/v1/external-sources/scalping/replay-context` consulta o manifesto do mock configurado e retorna os metadados validados de `SCALPING_07` para preencher a configuração personalizada sem sessão. O resultado inclui símbolo, intervalo, primeira/última abertura e quantidade de observações; um mock ao vivo sem replay retorna `available=false`. A consulta não inicia coleta nem publica fontes. São usadas as variáveis de Scalping existentes.

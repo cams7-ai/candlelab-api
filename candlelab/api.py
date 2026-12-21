@@ -356,6 +356,10 @@ def create_app(settings=None, store=None, binance=None, cache=None, queue=None, 
             store, normalized, {"mode": "MOCKOON", "dataset_id": request.dataset_id}
         )
 
+    @app.get(prefix + "/external-sources/scalping/replay-context")
+    async def scalping_replay_context():
+        return await spot.replay_context()
+
     @app.get(prefix + "/external-sources/scalping/collection")
     def spot_collection_status(symbol: str, mode: Literal["official", "mock"] = "official"):
         settings.instrument(symbol)

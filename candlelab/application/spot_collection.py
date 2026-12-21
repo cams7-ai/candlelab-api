@@ -13,7 +13,7 @@ from pymongo.errors import DuplicateKeyError
 from websockets.asyncio.client import connect
 
 from candlelab.application.external_sources import publish
-from candlelab.application.spot_replay import collect_replay
+from candlelab.application.spot_replay import collect_replay, manifest
 from candlelab.domain.errors import AppError
 from candlelab.domain.external_sources import ExternalSourceRequest
 from candlelab.domain.spot_observations import METHOD, SpotState
@@ -191,6 +191,36 @@ class SpotCollector:
                     ) from None
                 await asyncio.sleep(min(2**attempt, self.settings.max_retry_after))
         raise AssertionError("unreachable")
+
+    async def replay_context(self):
+        rest, _ = self.endpoints("mock")
+        try:
+            async with httpx.AsyncClient(
+                timeout=self.settings.binance_timeout, follow_redirects=False
+            ) as client:
+                info = await self.rest(client, rest, "/v1/mock-info")
+            if not isinstance(info, dict) or info.get("synthetic") is not True:
+                raise ValueError("invalid manifest")
+            if info.get("replay") is None:
+                return {"available": False, "reason": "LIVE_MOCK"}
+            replay = manifest(info, "BTCUSDT")
+            times = replay["open_times_ms"]
+            if any(t > 253402300799999 for t in times):
+                raise ValueError("invalid timestamp")
+            return {
+                "available": True,
+                "synthetic": True,
+                "symbol": "BTCUSDT",
+                "interval": "1h",
+                "fixture": replay["fixture"],
+                "first_open_time_ms": times[0],
+                "last_open_time_ms": times[-1],
+                "candle_count": len(times),
+            }
+        except (ValueError, TypeError, KeyError):
+            raise AppError(
+                "SPOT_INVALID_REPLAY", "Manifesto do replay Scalping inválido.", status=502
+            ) from None
 
     async def read(self, socket, name, queue):
         async for payload in socket:
