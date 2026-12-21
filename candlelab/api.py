@@ -408,6 +408,10 @@ def create_app(settings=None, store=None, binance=None, cache=None, queue=None, 
     def acquire_arbitrage(request: ScalpingAcquisition):
         return arbitrage.acquire(store.dataset(request.dataset_id), request.mode)
 
+    @app.get(prefix + "/external-sources/market-making/replay-context")
+    async def market_making_replay_context():
+        return await market_making.replay_context()
+
     @app.post(prefix + "/external-sources/market-making/mockoon")
     async def acquire_market_making_mock(request: MarketMakingAcquisition):
         dataset = store.dataset(request.dataset_id)

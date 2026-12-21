@@ -1022,3 +1022,5 @@ Os snapshots da biblioteca `MOMENTUM_RANKING@2` também podem preencher `paramet
 
 
 `GET /api/v1/external-sources/arbitrage/replay-context` fornece o período validado do replay `ARBITRAGE_08` para as configurações personalizadas, reutilizando as variáveis de Arbitragem existentes. O validador é específico de Arbitragem e rejeita manifestos de Scalping. A consulta de metadados não inicia coleta nem publica fontes; aquisição e cobertura continuam nas rotas existentes.
+
+`GET /api/v1/external-sources/market-making/replay-context` retorna símbolo, intervalo, período e quantidade de observações do manifesto validado `MARKET_MAKING_10`, para preencher configurações personalizadas sem sessão. Reutiliza as variáveis de Market Making existentes e consulta somente `/v1/mock-info`, sem abrir WebSocket, acessar execuções de conta ou publicar fontes. Protocolo, parâmetros, ordens e aberturas são validados antes da resposta. A aquisição HTTP/WebSocket continua na rota Mockoon existente; a integração autenticada à conta Binance ainda não foi implementada.

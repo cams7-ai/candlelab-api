@@ -55,6 +55,37 @@ class MarketMakingProvider:
                     raise invalid("A resposta do provedor excede 8 MiB.")
             return json.loads(body)
 
+    async def replay_context(self):
+        rest, _ = self.endpoints()
+        try:
+            async with httpx.AsyncClient(
+                timeout=self.settings.binance_timeout, follow_redirects=False
+            ) as client:
+                info = await self.get(client, rest + "/v1/mock-info")
+            times = replay_times(info)
+            if any(t % 3600000 for t in times):
+                raise invalid("As aberturas do replay devem estar alinhadas em 1h UTC.")
+            return {
+                "available": True,
+                "synthetic": True,
+                "symbol": "BTCUSDT",
+                "interval": "1h",
+                "fixture": "MARKET_MAKING_10",
+                "candle_count": len(times),
+                "first_open_time_ms": times[0],
+                "last_open_time_ms": times[-1],
+            }
+        except AppError:
+            raise
+        except (httpx.HTTPError, OSError, TimeoutError):
+            raise AppError(
+                "MARKET_MAKING_PROVIDER_UNAVAILABLE",
+                "Não foi possível consultar o período do replay Market Making 10.",
+                status=503,
+            ) from None
+        except (KeyError, TypeError, ValueError):
+            raise invalid() from None
+
     async def reports(self, ws_url):
         async with asyncio.timeout(self.settings.binance_timeout + 3):
             async with connect(
