@@ -417,6 +417,10 @@ def create_app(settings=None, store=None, binance=None, cache=None, queue=None, 
         dataset = store.dataset(request.dataset_id)
         return await market_making.acquire(dataset)
 
+    @app.get(prefix + "/external-sources/pairs-trading/replay-context")
+    async def pairs_trading_replay_context():
+        return await pairs_trading.replay_context()
+
     @app.post(prefix + "/external-sources/pairs-trading/binance")
     async def acquire_pairs_trading_official(request: PairsTradingAcquisition):
         return await pairs_trading.acquire(store.dataset(request.dataset_id), "official")

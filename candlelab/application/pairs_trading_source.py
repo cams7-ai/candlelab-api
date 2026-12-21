@@ -111,6 +111,36 @@ class PairsTradingProvider:
         except (KeyError, TypeError, ValueError):
             raise bad("Manifesto Pairs Trading 11 inválido.") from None
 
+    async def replay_context(self):
+        rest, _ = self.endpoints("mock")
+        try:
+            async with httpx.AsyncClient(
+                timeout=self.settings.binance_timeout, follow_redirects=False
+            ) as client:
+                replay = self.manifest(await self.get(client, rest + "/v1/mock-info"))
+            times = replay["open_times_ms"]
+            return {
+                "available": True,
+                "synthetic": True,
+                "symbol": "BTCUSDT",
+                "auxiliary_symbol": "ETHUSDT",
+                "interval": "1h",
+                "fixture": "PAIRS_TRADING_11",
+                "candle_count": len(times),
+                "first_open_time_ms": times[0],
+                "last_open_time_ms": times[-1],
+            }
+        except AppError:
+            raise
+        except (httpx.HTTPError, OSError, TimeoutError):
+            raise AppError(
+                "PAIRS_TRADING_PROVIDER_UNAVAILABLE",
+                "Não foi possível consultar o período do replay Pairs Trading 11.",
+                status=503,
+            ) from None
+        except (KeyError, TypeError, ValueError):
+            raise bad("Manifesto Pairs Trading 11 inválido.") from None
+
     async def candles(self, client, base, interval, times, *, official):
         following, last = times[0], times[-1]
         duration = INTERVALS[interval]
