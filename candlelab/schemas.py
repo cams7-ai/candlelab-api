@@ -1,5 +1,6 @@
 from candlelab.domain.candles import MAX_TIME_MS
 from candlelab.domain.execution_profile import ExecutionProfile
+from candlelab.domain.secondary_signals import SecondarySignals
 from candlelab.domain.series import SeriesDescriptor
 import re
 from datetime import datetime, timezone
@@ -52,9 +53,15 @@ class BinanceRequest(Input):
         return self
 
 
+class VisualSourceRequest(Input):
+    dataset_id: str = Field(min_length=1, max_length=128)
+    reused: bool | None = None
+
+
 class SessionRequest(Input):
     name: str = Field(min_length=1, max_length=200)
     dataset_id: str = Field(min_length=1, max_length=128)
+    visual_dataset_id: str | None = Field(default=None, min_length=1, max_length=128)
     initial_cash: DecimalString
     fee_rate: DecimalString
 
@@ -96,6 +103,7 @@ class SessionTimeWindow(TimeWindowRequest):
 
 
 class RunRequest(Input):
+    secondary_signals: SecondarySignals | None = None
     execution: ExecutionProfile | None = None
     auxiliary_filename: str | None = Field(default=None, min_length=1, max_length=255)
     strategy_id: str | None = Field(default=None, min_length=1, max_length=100)
@@ -150,6 +158,11 @@ class Dataset(BaseModel):
                 ),
             }
         return data
+
+
+class DatasetCatalogEntry(Dataset):
+    secondary_source_ids: list[str] | None = None
+    is_secondary: bool | None = None
 
 
 class CandleResponse(BaseModel):

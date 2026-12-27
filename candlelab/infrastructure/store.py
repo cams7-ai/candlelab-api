@@ -10,6 +10,7 @@ from uuid import uuid4
 from pymongo import ASCENDING, MongoClient, ReturnDocument
 from pymongo.errors import DuplicateKeyError
 
+from candlelab.domain.secondary_snapshot import SecondarySnapshot
 from candlelab.domain.candles import MAX_TIME_MS, Candle, content_hash
 from candlelab.domain.errors import AppError, invalid
 from candlelab.domain.configuration_usage import configuration_usage
@@ -43,6 +44,9 @@ class MongoStore:
         self.db = db if db is not None else self.client[settings.mongo_database]
 
     def indexes(self):
+        self.db.visual_sources.create_index("main_id")
+        self.db.visual_sources.create_index("auxiliary_id")
+        self.db.sessions.create_index("visual_dataset_id")
         self.db.spot_observations.create_index(
             [("mode", 1), ("symbol", 1), ("method", 1), ("provider_id", 1), ("open_time_ms", 1)],
             unique=True,
@@ -175,7 +179,93 @@ class MongoStore:
             raise AppError("NOT_FOUND", "Dataset não encontrado.", status=404)
         return clean(doc)
 
-    def _assert_dataset_unused(self, dataset_id):
+    def dataset_page(self, limit, cursor=None, *, include_links=False):
+        page = self.page("datasets", {"status": "published"}, limit, cursor)
+        if not include_links or not page["items"]:
+            return page
+        ids = [item["id"] for item in page["items"]]
+        links = list(
+            self.db.visual_sources.find(
+                {
+                    "$or": [
+                        {"main_id": {"$in": ids}},
+                        {"auxiliary_id": {"$in": ids}},
+                    ]
+                }
+            )
+        )
+        endpoints = {link[key] for link in links for key in ("main_id", "auxiliary_id")}
+        published = {
+            item["id"]
+            for item in self.db.datasets.find(
+                {"id": {"$in": list(endpoints)}, "status": "published"}, {"id": 1}
+            )
+        }
+        sources = {}
+        secondary_ids = set()
+        for link in links:
+            if link["main_id"] in published and link["auxiliary_id"] in published:
+                sources.setdefault(link["main_id"], set()).add(link["auxiliary_id"])
+                secondary_ids.add(link["auxiliary_id"])
+        page["items"] = [
+            dict(
+                item,
+                secondary_source_ids=sorted(sources.get(item["id"], set())),
+                is_secondary=item["id"] in secondary_ids,
+            )
+            for item in page["items"]
+        ]
+        return page
+
+    def secondary_dataset_usage(self, dataset_id):
+        sessions = list(
+            self.db.sessions.find(
+                {"$or": [{"dataset_id": dataset_id}, {"visual_dataset_id": dataset_id}]}
+            )
+        )
+        session_ids = [item["id"] for item in sessions]
+        runs = {
+            item["id"]: item
+            for item in self.db.runs.find(
+                {
+                    "$or": [
+                        {"session_id": {"$in": session_ids}},
+                        {"dataset_snapshot.id": dataset_id},
+                        {"session_snapshot.dataset_id": dataset_id},
+                        {"session_snapshot.visual_dataset_id": dataset_id},
+                        {"policy.intrabar_dataset_id": dataset_id},
+                        {"policy.secondary_dataset_id": dataset_id},
+                    ]
+                }
+            )
+        }
+        for run in self.db.runs.find({"policy.analysis_sources": {"$exists": True}}):
+            snapshots = json.loads(run["policy"]["analysis_sources"])
+            if any(
+                source["id"] == dataset_id
+                for sources in snapshots.values()
+                for source in sources.values()
+            ):
+                runs[run["id"]] = run
+        return {
+            "runs": [
+                {key: run.get(key) for key in ("id", "session_id", "status")}
+                for run in runs.values()
+            ],
+            "primary_sessions": [
+                {"id": item["id"], "name": item["name"]}
+                for item in sessions
+                if item["dataset_id"] == dataset_id
+            ],
+        }
+
+    def _assert_dataset_unused(self, dataset_id, *, allow_visual_sessions=False):
+        if allow_visual_sessions and self.secondary_dataset_usage(dataset_id)["runs"]:
+            raise AppError(
+                "DATASET_IN_USE",
+                "Candles secundários vinculados a processamentos não podem ser excluídos.",
+                status=409,
+            )
         for run in self.db.runs.find(
             {"policy.analysis_sources": {"$exists": True}}, {"policy.analysis_sources": 1}
         ):
@@ -190,14 +280,28 @@ class MongoStore:
                     "Fontes auxiliares vinculadas a análises não podem ser excluídas.",
                     status=409,
                 )
-        if self.db.runs.find_one({"policy.intrabar_dataset_id": dataset_id}):
+        if self.db.runs.find_one(
+            {
+                "$or": [
+                    {"policy.intrabar_dataset_id": dataset_id},
+                    {"policy.secondary_dataset_id": dataset_id},
+                ]
+            }
+        ):
             raise AppError(
                 "DATASET_IN_USE",
                 "Intrabarras vinculadas a processamentos não podem ser excluídas.",
                 status=409,
             )
         sessions = list(
-            self.db.sessions.find({"dataset_id": dataset_id}, {"_id": 0, "id": 1, "name": 1})
+            self.db.sessions.find(
+                (
+                    {"dataset_id": dataset_id}
+                    if allow_visual_sessions
+                    else {"$or": [{"dataset_id": dataset_id}, {"visual_dataset_id": dataset_id}]}
+                ),
+                {"_id": 0, "id": 1, "name": 1},
+            )
         )
         if sessions:
             raise AppError(
@@ -213,10 +317,10 @@ class MongoStore:
                 status=409,
             )
 
-    def delete_dataset(self, dataset_id):
+    def delete_dataset(self, dataset_id, *, allow_visual_sessions=False):
         if not self.db.datasets.find_one({"id": dataset_id}):
             raise AppError("NOT_FOUND", "Dataset não encontrado.", status=404)
-        self._assert_dataset_unused(dataset_id)
+        self._assert_dataset_unused(dataset_id, allow_visual_sessions=allow_visual_sessions)
         dataset = self.db.datasets.find_one_and_update(
             {"id": dataset_id}, {"$set": {"status": "deleting"}}
         )
@@ -224,15 +328,22 @@ class MongoStore:
             raise AppError("NOT_FOUND", "Dataset não encontrado.", status=404)
         try:
             # Fence new sessions, then recheck sessions that raced with the first check.
-            self._assert_dataset_unused(dataset_id)
+            self._assert_dataset_unused(dataset_id, allow_visual_sessions=allow_visual_sessions)
         except Exception:
             self.db.datasets.update_one(
                 {"id": dataset_id, "status": "deleting"},
                 {"$set": {"status": dataset["status"]}},
             )
             raise
+        if allow_visual_sessions:
+            self.db.sessions.update_many(
+                {"visual_dataset_id": dataset_id}, {"$set": {"visual_dataset_id": None}}
+            )
         self.db.candles.delete_many({"dataset_id": dataset_id})
         self.db.acquisitions.delete_many({"dataset_id": dataset_id})
+        self.db.visual_sources.delete_many(
+            {"$or": [{"main_id": dataset_id}, {"auxiliary_id": dataset_id}]}
+        )
         self.db.datasets.delete_one({"id": dataset_id, "status": "deleting"})
 
     def candles(self, dataset_id, start_time_ms=None, end_time_ms=None):
@@ -408,8 +519,90 @@ class MongoStore:
         ).deleted_count:
             raise AppError("NOT_FOUND", "Janela de tempo não encontrada nesta sessão.", status=404)
 
+    def validate_visual_source(self, main_id, auxiliary_id):
+        from candlelab.domain.visual_candles import validate_visual_candles
+
+        main, auxiliary = self.dataset(main_id), self.dataset(auxiliary_id)
+        validate_visual_candles(main, auxiliary, self.candles(main_id), self.candles(auxiliary_id))
+        return auxiliary
+
+    def _visual_source_reused(self, main_id, auxiliary_id, link):
+        if "reused" in link:
+            return link["reused"]
+        from candlelab.domain.candles import INTERVALS
+
+        main, auxiliary = self.dataset(main_id), self.dataset(auxiliary_id)
+        if (
+            auxiliary["first_open_time_ms"] < main["first_open_time_ms"]
+            or auxiliary["last_open_time_ms"] + INTERVALS[auxiliary["interval"]]
+            > main["last_open_time_ms"] + INTERVALS[main["interval"]]
+            or auxiliary.get("imported_at", "") < main.get("imported_at", "")
+        ):
+            return True
+        # Old links without provenance cannot safely authorize physical deletion.
+        return None
+
+    def link_visual_source(self, main_id, auxiliary_id, reused=None):
+        auxiliary = self.validate_visual_source(main_id, auxiliary_id)
+        key = digest({"main": main_id, "auxiliary": auxiliary_id})
+        self.db.visual_sources.update_one(
+            {"_id": key},
+            {
+                "$setOnInsert": {
+                    "main_id": main_id,
+                    "auxiliary_id": auxiliary_id,
+                    "reused": reused
+                    if reused is not None
+                    else bool(self._visual_source_reused(main_id, auxiliary_id, {})),
+                    "linked_at": now().isoformat(),
+                }
+            },
+            upsert=True,
+        )
+        try:
+            self.dataset(main_id)
+            self.dataset(auxiliary_id)
+        except AppError:
+            self.db.visual_sources.delete_one({"_id": key})
+            raise
+        return auxiliary
+
+    def visual_source_usage(self, main_id, auxiliary_id):
+        self.dataset(main_id)
+        self.dataset(auxiliary_id)
+        link = self.db.visual_sources.find_one({"main_id": main_id, "auxiliary_id": auxiliary_id})
+        if not link:
+            raise AppError("NOT_FOUND", "Vínculo secundário não encontrado.", status=404)
+        reused = self._visual_source_reused(main_id, auxiliary_id, link)
+        shared = bool(
+            self.db.visual_sources.find_one(
+                {"auxiliary_id": auxiliary_id, "main_id": {"$ne": main_id}}
+            )
+        )
+        return {
+            **self.secondary_dataset_usage(auxiliary_id),
+            "reused": reused,
+            "unlink_only": reused is not False or shared,
+            "shared": shared,
+        }
+
+    def delete_visual_source(self, main_id, auxiliary_id):
+        usage = self.visual_source_usage(main_id, auxiliary_id)
+        if usage["unlink_only"]:
+            self.db.visual_sources.delete_one({"main_id": main_id, "auxiliary_id": auxiliary_id})
+            return
+        self.delete_dataset(auxiliary_id, allow_visual_sessions=True)
+
+    def visual_sources(self, main_id):
+        ids = [s["auxiliary_id"] for s in self.db.visual_sources.find({"main_id": main_id})]
+        return [
+            clean(d) for d in self.db.datasets.find({"id": {"$in": ids}, "status": "published"})
+        ]
+
     def create_session(self, data, identifier=None):
         self.dataset(data["dataset_id"])
+        if data.get("visual_dataset_id"):
+            self.validate_visual_source(data["dataset_id"], data["visual_dataset_id"])
         doc = {"id": identifier or uuid4().hex, **data}
         try:
             self.db.sessions.insert_one(doc.copy())
@@ -424,6 +617,8 @@ class MongoStore:
             return existing
         try:
             self.dataset(data["dataset_id"])
+            if data.get("visual_dataset_id"):
+                self.dataset(data["visual_dataset_id"])
         except AppError:
             # Dataset deletion may race with insertion after the initial check.
             if self.db.sessions.find_one({"id": doc["id"]}):
@@ -538,7 +733,17 @@ class MongoStore:
     ):
         session = self.session(session_id)
         dataset = self.dataset(session["dataset_id"])
+        if session.get("visual_dataset_id"):
+            self.dataset(session["visual_dataset_id"])
         request_data = {"strategy_id": strategy_id, "parameters": parameters}
+        if policy.get("secondary_signals"):
+            source = self.dataset(policy["secondary_dataset_id"])
+            SecondarySnapshot.from_policy(policy).validate_source(source)
+            request_data["secondary_signals"] = policy["secondary_signals"]
+            request_data["secondary_content_hash"] = policy["secondary_content_hash"]
+            # Preserve @1 hashes; a new clock must not reuse a legacy idempotency key.
+            if policy["secondary_contract"] != "SECONDARY_SIGNALS@1":
+                request_data["secondary_contract"] = policy["secondary_contract"]
         if policy.get("forced_end_policy"):
             request_data["forced_end_policy"] = policy["forced_end_policy"]
         if policy.get("execution_profile"):
@@ -588,6 +793,15 @@ class MongoStore:
         try:
             self.session(session_id)
             self.dataset(session["dataset_id"])
+            if session.get("visual_dataset_id"):
+                self.dataset(session["visual_dataset_id"])
+            if policy.get("analysis_sources"):
+                for sources in json.loads(policy["analysis_sources"]).values():
+                    for source in sources.values():
+                        self.dataset(source["id"])
+            if policy.get("secondary_dataset_id"):
+                source = self.dataset(policy["secondary_dataset_id"])
+                SecondarySnapshot.from_policy(policy).validate_source(source)
             linked = policy.get("intrabar_dataset_snapshot")
             if linked:
                 source = self.dataset(linked["id"])

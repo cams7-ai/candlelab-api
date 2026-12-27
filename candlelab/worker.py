@@ -175,6 +175,21 @@ class Worker:
                         extra["intrabars"] = measurements.candles(
                             self.store.candles(linked), check, intrabar=True
                         )
+                if job["policy"].get("secondary_dataset_id"):
+                    from candlelab.domain.secondary_signals import simulate_secondary
+                    from candlelab.domain.secondary_snapshot import SecondarySnapshot
+
+                    snapshot = SecondarySnapshot.from_policy(job["policy"])
+                    source = self.store.dataset(snapshot.config.dataset_id)
+                    snapshot.validate_source(source)
+                    extra["base_runner"] = runner
+                    extra["secondary_config"] = snapshot.config.model_dump()
+                    extra["secondary_contract"] = snapshot.contract
+                    extra["secondary_candles"] = measurements.candles(
+                        self.store.candles(source["id"]), check, intrabar=True
+                    )
+                    reports.total = source["candle_count"]
+                    runner = simulate_secondary
             log.info(
                 "Lendo candles e calculando indicadores%s; motor=%s.",
                 " com avaliação da estratégia" if job.get("kind") != "analysis" else " da análise",

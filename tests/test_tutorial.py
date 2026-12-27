@@ -269,7 +269,7 @@ def test_auxiliary_http_validation_and_worker_snapshot(client, store, rows):
     final = client.get(f"/api/v1/runs/{response.json()['id']}").json()
     assert final["status"] == "completed"
     assert final["auxiliary_filename"] == "previsões-btc.json"
-    assert client.get("/openapi.json").json()["info"]["version"] == "0.4.0"
+    assert client.get("/openapi.json").json()["info"]["version"] == "0.5.0"
 
 
 def test_hourly_candles_supported():

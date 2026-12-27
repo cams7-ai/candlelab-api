@@ -1,12 +1,21 @@
-# CandleLab API 0.4.0
+# CandleLab API 0.5.0
+
+[Uso dos candles auxiliares e gráfico secundário](docs/candles_auxiliares.md).
 
 [Organização e manutenção do código](docs/manutencao_codigo.md).
 
-Estado atual: [fechamento das pendências 0.4.0](docs/fechamento_pendencias_v0.4.0.md).
+Referência histórica: [fechamento das pendências 0.4.0](docs/fechamento_pendencias_v0.4.0.md).
 
-Entrega atual: [cobertura consolidada 0.4.0](docs/entrega_consolidada_v0.4.0.md) — **126 cálculos canônicos, 16 aliases de indicadores, 56 estratégias/componentes canônicos e oito aliases de estratégias**, suporte às 127 fichas e executores das 23 estratégias; consenso real de analistas depende de fonte externa.
+Cobertura de referência da 0.4.0: [entrega consolidada](docs/entrega_consolidada_v0.4.0.md) — **126 cálculos canônicos, 16 aliases de indicadores, 56 estratégias/componentes canônicos e oito aliases de estratégias**, suporte às 127 fichas e executores das 23 estratégias; consenso real de analistas depende de fonte externa.
 
-Versão atual: **0.4.0**. [histórico de análise independente e validação da expansão](docs/geometria_causal_v0.4.0.md).
+Versão atual: **0.5.0**. [histórico de análise independente e validação da expansão](docs/geometria_causal_v0.4.0.md).
+
+A versão **0.5.0** inclui gestão de candles secundários, gráficos com controles
+compartilhados e processamento opcional no intervalo secundário, com filtros e snapshot
+por processamento. Consulte o [guia atual](../candlelab-docs/docs/candles_auxiliares.md)
+e as [evidências de validação](../candlelab-docs/docs/validacao_candles_auxiliares.md).
+Não exige migração obrigatória do banco nem reescrita de resultados antigos. Os documentos
+e contratos versionados conservam seus identificadores e referências históricos.
 
 Documentação revisada em **26/11/2026**. As seções identificadas como histórico
 registram o estado de cada entrega; suas contagens e validações são referentes
@@ -816,7 +825,7 @@ DELETE `/api/v1/sessions/{id}` retorna HTTP 409 com `SESSION_IN_USE` enquanto ho
 A proteção é aplicada na camada de armazenamento, com nova verificação após bloquear a criação de processamentos. Vínculos criados durante a validação ou falhas na consulta mantêm a sessão e seus dados disponíveis.
 
 
-Verificação da atualização de exclusão (21/11/2026): os testes HTTP/armazenamento abrangem os três tipos de cadastro e todos os estados de processamento, grupos aninhados, cópias ambíguas, snapshots históricos, consultas sem limite de página e falhas do banco. O formato de erro e os endpoints existentes foram preservados; aquela entrega não exigiu migração de dados e manteve a versão 0.3.0. A versão atual do projeto é 0.4.0.
+Verificação da atualização de exclusão (21/11/2026): os testes HTTP/armazenamento abrangem os três tipos de cadastro e todos os estados de processamento, grupos aninhados, cópias ambíguas, snapshots históricos, consultas sem limite de página e falhas do banco. O formato de erro e os endpoints existentes foram preservados; aquela entrega não exigiu migração de dados e manteve a versão 0.3.0. A versão atual do projeto é 0.5.0.
 
 
 ### Paridade entre receitas e componentes
@@ -840,7 +849,7 @@ Consulte [correções e testes com MongoDB/Redis reais](docs/correcoes_regras_v0
 
 Estado histórico da entrega: [0.4.0 — validações e pendências](docs/estado_v0.4.0.md).
 
-## Recursos adicionais da versão atual — 0.4.0
+## Recursos incorporados na versão 0.4.0
 
 ### Sazonalidade mensal UTC — 0.4.0
 

@@ -98,7 +98,13 @@ def test_errors_and_catalog_openapi(client, rows):
     assert catalog[0]["parameters_schema"]["properties"]["short_window"]["type"] == "integer"
     assert "5m" in client.get("/api/v1/instruments").json()["items"][0]["intervals"]
     schema = client.get("/openapi.json").json()
-    assert len(schema["paths"]) == 28
+    assert (
+        "delete" in schema["paths"]["/api/v1/datasets/{dataset_id}/visual-sources/{auxiliary_id}"]
+    )
+    assert (
+        "get"
+        in schema["paths"]["/api/v1/datasets/{dataset_id}/visual-sources/{auxiliary_id}/usage"]
+    )
     assert "/api/v1/strategies/{strategy_id}" in schema["paths"]
     assert "/api/v1/indicators/{indicator_id}" in schema["paths"]
     assert "/api/v1/sessions/{session_id}/time-windows" in schema["paths"]

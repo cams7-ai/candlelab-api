@@ -52,6 +52,7 @@ from candlelab.schemas import (
     BinanceRequest,
     CandleResponse,
     Dataset,
+    DatasetCatalogEntry,
     EquityPoint,
     ErrorResponse,
     EventPoint,
@@ -62,6 +63,7 @@ from candlelab.schemas import (
     RunRequest,
     Session,
     SessionRequest,
+    VisualSourceRequest,
     TimeWindowRequest,
     SessionTimeWindow,
 )
@@ -156,7 +158,7 @@ def create_app(settings=None, store=None, binance=None, cache=None, queue=None, 
 
     app = FastAPI(
         title="CandleLab API",
-        version="0.4.0",
+        version="0.5.0",
         lifespan=lifespan,
         responses={status: {"model": ErrorResponse} for status in (404, 409, 422, 502, 503)},
     )
@@ -440,8 +442,10 @@ def create_app(settings=None, store=None, binance=None, cache=None, queue=None, 
     @app.post(prefix + "/external-sources/momentum-ranking/binance")
     async def acquire_momentum_ranking_official(request: MomentumRankingAcquisition):
         return await momentum_ranking.acquire(
-            store.dataset(request.dataset_id), "official",
-            request.roc_period, request.liquidity_period,
+            store.dataset(request.dataset_id),
+            "official",
+            request.roc_period,
+            request.liquidity_period,
         )
 
     @app.post(prefix + "/external-sources/momentum-ranking/mockoon")
@@ -468,9 +472,13 @@ def create_app(settings=None, store=None, binance=None, cache=None, queue=None, 
     def acquire(request: BinanceRequest):
         return service.acquire(request)
 
-    @app.get(prefix + "/datasets", response_model=Page[Dataset])
-    def datasets(page: Annotated[Pagination, Depends()]):
-        return store.page("datasets", {"status": "published"}, page.limit, page.cursor)
+    @app.get(
+        prefix + "/datasets",
+        response_model=Page[DatasetCatalogEntry],
+        response_model_exclude_unset=True,
+    )
+    def datasets(page: Annotated[Pagination, Depends()], include_links: bool = False):
+        return store.dataset_page(page.limit, page.cursor, include_links=include_links)
 
     @app.delete(prefix + "/datasets/{dataset_id}", status_code=204)
     def delete_dataset(dataset_id: str):
@@ -512,6 +520,24 @@ def create_app(settings=None, store=None, binance=None, cache=None, queue=None, 
             return result
 
         return cache.read(key, load)
+
+    @app.get(prefix + "/datasets/{dataset_id}/visual-sources")
+    def visual_sources(dataset_id: str):
+        store.dataset(dataset_id)
+        return {"items": store.visual_sources(dataset_id)}
+
+    @app.post(prefix + "/datasets/{dataset_id}/visual-sources", response_model=Dataset)
+    def link_visual_source(dataset_id: str, request: VisualSourceRequest):
+        return store.link_visual_source(dataset_id, request.dataset_id, reused=request.reused)
+
+    @app.get(prefix + "/datasets/{dataset_id}/visual-sources/{auxiliary_id}/usage")
+    def visual_source_usage(dataset_id: str, auxiliary_id: str):
+        return store.visual_source_usage(dataset_id, auxiliary_id)
+
+    @app.delete(prefix + "/datasets/{dataset_id}/visual-sources/{auxiliary_id}", status_code=204)
+    def delete_visual_source(dataset_id: str, auxiliary_id: str):
+        store.delete_visual_source(dataset_id, auxiliary_id)
+        return Response(status_code=204)
 
     @app.post(prefix + "/sessions", status_code=201, response_model=Session)
     def create_session(request: SessionRequest):

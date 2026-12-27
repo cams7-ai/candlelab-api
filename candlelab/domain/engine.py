@@ -25,6 +25,7 @@ def simulate(
     heartbeat=None,
     end_policy="keep_open",
     analysis_sources=None,
+    signal_context=None,
 ):
     from candlelab.domain.analysis import ANALYSIS_ID, simulate_analysis
 
@@ -37,6 +38,10 @@ def simulate(
     from candlelab.domain.indicators.runtime import bind_indicators
 
     bind_indicators(strategy)
+    if signal_context is not None:
+        from candlelab.domain.secondary_signals import SecondarySignalFilter
+
+        strategy = SecondarySignalFilter(strategy, *signal_context)
     from candlelab.domain.report_stop_strategies import is_stop_strategy
     from candlelab.domain.stop_orders import StopOrderIntent
 

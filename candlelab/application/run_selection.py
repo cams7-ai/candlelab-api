@@ -52,3 +52,30 @@ def load_intrabar_source(store, primary_dataset, source_id, *, message) -> Intra
     candles = list(store.candles(source_id))
     validate_intrabar(store.candles(primary_dataset["id"]), candles)
     return IntrabarSource(dataset, candles)
+
+
+def prepare_secondary_source(store, dataset, config, spec, execution=None):
+    if spec.required_data or spec.composition_role == "filter":
+        raise invalid("secondary_signals", "Este modo exige estratégia OHLCV sem fontes externas.")
+    if execution is not None and execution.intrabar_dataset_id:
+        raise invalid(
+            "secondary_signals",
+            "Escolha o relógio secundário ou intrabarras de execução, exclusivamente.",
+        )
+    if not any(item["id"] == config.dataset_id for item in store.visual_sources(dataset["id"])):
+        raise invalid(
+            "secondary_signals", "Selecione uma fonte secundária vinculada a este principal."
+        )
+    source = store.validate_visual_source(dataset["id"], config.dataset_id)
+    if source["interval"] != config.interval:
+        raise invalid("secondary_signals", "O intervalo selecionado difere da fonte secundária.")
+    from candlelab.domain.secondary_signals import validate_secondary_prices
+    from candlelab.domain.candles import INTERVALS
+
+    validate_secondary_prices(
+        list(store.candles(dataset["id"])),
+        list(store.candles(source["id"])),
+        INTERVALS[dataset["interval"]],
+        INTERVALS[source["interval"]],
+    )
+    return source

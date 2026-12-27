@@ -3,6 +3,7 @@
 from decimal import Decimal as D, localcontext, Inexact
 from typing import Literal
 from pydantic import Field, model_validator
+from candlelab.domain.candle_aggregation import aggregate_ohlc, candle_ohlc, contiguous_bar
 from candlelab.domain.strategy_types import Parameters
 from candlelab.domain.observation import observe, observe_candle
 from candlelab.domain.errors import invalid
@@ -63,21 +64,12 @@ def validate_intrabar(primary, minutes):
             )
         count = duration // 60000
         part, index = _take_minutes(minutes, index, count)
-        if len(part) != count or any(
-            m.open_time_ms != c.open_time_ms + i * 60000
-            or m.close_time_ms != m.open_time_ms + 59999
-            for i, m in enumerate(part)
-        ):
+        if len(part) != count or not contiguous_bar(part, c.open_time_ms, 60000):
             raise invalid(
                 "intrabar_dataset_id",
                 "As intrabarras devem cobrir exatamente cada candle principal, sem lacunas.",
             )
-        if (part[0].open, max(m.high for m in part), min(m.low for m in part), part[-1].close) != (
-            c.open,
-            c.high,
-            c.low,
-            c.close,
-        ):
+        if aggregate_ohlc(part) != candle_ohlc(c):
             raise invalid(
                 "intrabar_dataset_id", "OHLC agregado das intrabarras diverge do dataset principal."
             )
@@ -104,6 +96,7 @@ def simulate_profile(
     heartbeat=None,
     intrabars=None,
     apply_daily_risk=True,
+    signal_context=None,
 ):
     from candlelab.domain.strategies import resolve
     from candlelab.domain.indicators.runtime import bind_indicators
@@ -112,6 +105,10 @@ def simulate_profile(
     validate_profile_strategy(spec)
     strategy = spec.factory(p)
     bind_indicators(strategy)
+    if signal_context is not None:
+        from candlelab.domain.secondary_signals import SecondarySignalFilter
+
+        strategy = SecondarySignalFilter(strategy, *signal_context)
     from candlelab.domain.series import strategy_series
 
     metadata = strategy_series(strategy_id, p.model_dump())

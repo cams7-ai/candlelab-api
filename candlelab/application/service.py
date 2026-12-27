@@ -104,6 +104,35 @@ class Service:
             )
             policy["intrabar_dataset_id"] = source.dataset["id"]
             policy["intrabar_content_hash"] = source.dataset["content_hash"]
+        if request.secondary_signals is not None:
+            from candlelab.application.run_selection import prepare_secondary_source
+            from candlelab.domain.secondary_signals import CONTRACT
+            from candlelab.domain.secondary_snapshot import EXECUTION_CONTRACT, SecondarySnapshot
+
+            source = prepare_secondary_source(
+                self.store, dataset, request.secondary_signals, spec, request.execution
+            )
+            from candlelab.domain.candles import INTERVALS
+
+            effective_warmup = parameters.model_dump().get("warmup_bars")
+            if effective_warmup is not None and request.secondary_signals.warmup_basis == "primary":
+                effective_warmup *= INTERVALS[dataset["interval"]] // INTERVALS[source["interval"]]
+            policy.update(
+                {
+                    **SecondarySnapshot.capture(source, request.secondary_signals).policy_fields(),
+                    "secondary_warmup_basis": request.secondary_signals.warmup_basis,
+                    **(
+                        {"secondary_effective_warmup_bars": str(effective_warmup)}
+                        if effective_warmup is not None
+                        else {}
+                    ),
+                    "secondary_execution_interval": dataset["interval"],
+                    "secondary_pending_policy": "FIRST_SIGNAL_OPPOSITE_CANCEL_RISK_FIRST@1",
+                    "secondary_end_policy": "LIQUIDATE_FINAL_PRIMARY_OPEN@1",
+                    "engine_version": policy["engine_version"] + "+" + CONTRACT,
+                    "execution_policy": policy["execution_policy"] + "+" + EXECUTION_CONTRACT,
+                }
+            )
         return self._enqueue(
             session_id,
             strategy_id,

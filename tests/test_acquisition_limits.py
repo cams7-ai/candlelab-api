@@ -22,7 +22,14 @@ def test_default_capacity_and_instrument_metadata(client, settings):
     assert result["acquisition_limits"] == {
         "max_candles": 250000,
         "max_per_request": 1000,
-        "interval_ms": {"1m": 60000, "5m": 300000, "1h": 3600000},
+        "interval_ms": {
+            "1m": 60000,
+            "3m": 180000,
+            "5m": 300000,
+            "15m": 900000,
+            "30m": 1800000,
+            "1h": 3600000,
+        },
     }
 
 
