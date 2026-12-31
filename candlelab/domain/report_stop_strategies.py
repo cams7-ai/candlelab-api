@@ -11,7 +11,12 @@ from candlelab.domain.numbers import INDICATOR_CONTEXT, wire
 from candlelab.domain.report_strategies import TradingParameters, one, over, under
 from candlelab.domain.stop_orders import StopOrderIntent
 from candlelab.domain.strategy_rules import feature_values
-from candlelab.domain.strategy_types import Window, Evaluation, StrategySpec
+from candlelab.domain.strategy_types import (
+    Window,
+    Evaluation,
+    StrategySpec,
+    OrderContext,
+)
 
 
 class OffsetParameters(TradingParameters):
@@ -81,7 +86,8 @@ class StopPlan:
 
 def channel_plan(strategy, c, values, previous):
     return StopPlan(
-        values["channel_upper"] + D(strategy.p.tick), values["channel_lower"] - D(strategy.p.tick)
+        values["channel_upper"] + D(strategy.p.tick),
+        values["channel_lower"] - D(strategy.p.tick),
     )
 
 
@@ -96,7 +102,8 @@ def momentum_plan(strategy, c, v, old):
     buy = v["momentum"] > 0 and v["acceleration"] > 0
     sell = v["momentum"] < 0 and v["acceleration"] < 0
     return StopPlan(
-        c.high + D(strategy.p.tick) if buy else None, c.low - D(strategy.p.tick) if sell else None
+        c.high + D(strategy.p.tick) if buy else None,
+        c.low - D(strategy.p.tick) if sell else None,
     )
 
 
@@ -220,6 +227,18 @@ class ReportStopStrategy:
         self.buy_level = self.sell_level = self.buy_token = self.sell_token = None
         self.used_buy_token = self.used_sell_token = self.pending_token = None
         self.active_sell = None
+        self.primary_open_execution = False
+
+    def configure_primary_execution(self):
+        self.primary_open_execution = True
+
+    def on_order_fill(self, side, price, context):
+        self.in_position = side == "BUY"
+        if context is not None and context.pivot_token is not None:
+            if side == "BUY":
+                self.used_buy_token = context.pivot_token
+            else:
+                self.used_sell_token = context.pivot_token
 
     def on_fill(self, side, price):
         self.in_position = side == "BUY"
@@ -233,7 +252,9 @@ class ReportStopStrategy:
             self.count += 1
             # The report consumes a touched pivot sell level even while flat.
             # Observe that touch only now, after this bar's eligible orders were evaluated.
-            if self.active_sell is not None:
+            if self.active_sell is not None and not (
+                self.primary_open_execution and self.in_position
+            ):
                 level, token = self.active_sell
                 if token is not None and c.low <= level:
                     self.used_sell_token = token
@@ -291,6 +312,7 @@ class ReportStopStrategy:
                 if side
                 else "NO_STOP_ORDER",
                 order=order,
+                order_context=OrderContext(self.pending_token) if order else None,
             )
 
 

@@ -294,6 +294,7 @@ def register_final_strategies(registry):
             parameters=spec.parameters,
             factory=lambda p, s=spec: ReportStrategy(p, s),
             category="individual",
+            allows_position_additions=key == "TV_GREEDY@1",
             rules=spec.rules,
             limitations=(
                 "Política de risco versionada: slippage, orçamento e nocional são explícitos. Proteções podem vender na barra de entrada; alvo favorável novo só vale na próxima. Stop tem prioridade sobre alvo em ambiguidade; não recompra após saída na mesma barra. Não disponível em grupos por votos."

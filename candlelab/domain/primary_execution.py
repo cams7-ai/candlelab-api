@@ -1,4 +1,4 @@
-"""Secondary close decisions, primary open fills (SECONDARY_SIGNALS@2/@3).
+"""Secondary close decisions with versioned primary or secondary opening fills.
 
 One pending intention, first accepted signal retained until a primary opening.
 An opposing strategy signal cancels it; risk exits cannot be cancelled by entries.
@@ -19,7 +19,12 @@ from candlelab.domain.orders import allocation_budget, slippage_price
 from candlelab.domain.portfolio import Portfolio
 from candlelab.domain.protected_engine import RiskState
 from candlelab.domain.risk import percentage_stop_price, percentage_target_price
-from candlelab.domain.secondary_signals import SecondarySignalFilter
+from candlelab.domain.secondary_signals import (
+    SecondarySignalFilter,
+    CONTRACT,
+    FAST_CONTRACT,
+    MODERN_CONTRACTS,
+)
 from candlelab.domain.strategies import resolve
 
 
@@ -46,6 +51,7 @@ def simulate_primary_execution(
     profile=None,
     end_policy="keep_open",
     apply_daily_risk=True,
+    secondary_contract=CONTRACT,
 ):
     spec, p = resolve(strategy_id, parameters)
     if config.warmup_basis == "primary" and hasattr(p, "warmup_bars"):
@@ -55,8 +61,20 @@ def simulate_primary_execution(
         # Do not mutate the original parameters persisted in the run snapshot.
         p = p.model_copy(update={"warmup_bars": p.warmup_bars * (primary_ms // secondary_ms)})
     strategy = spec.factory(p)
+    modern = secondary_contract in MODERN_CONTRACTS
+    fast = secondary_contract == FAST_CONTRACT
+    if fast != config.execute_on_secondary:
+        raise invalid("secondary_signals", "O relógio de execução diverge do contrato secundário.")
+    if modern and hasattr(strategy, "configure_primary_execution"):
+        strategy.configure_primary_execution()
     bind_indicators(strategy)
-    strategy = SecondarySignalFilter(strategy, primary, config)
+    strategy = SecondarySignalFilter(
+        strategy,
+        primary,
+        config,
+        execution_contract=secondary_contract,
+        allow_additions=getattr(spec, "allows_position_additions", False),
+    )
     options = ExecutionProfile.model_validate(profile) if profile is not None else None
     kinds = {
         "TV_BAR_UP_DOWN@1": "daily",
@@ -78,8 +96,9 @@ def simulate_primary_execution(
     slip = D(costs.slippage_bps) / 10000 if costs else D(0)
     minimum = D(costs.min_notional) if costs else D(0)
     terminal = end_policy == "liquidate" or getattr(options or p, "end_policy", None) == "liquidate"
-    opens = [c.open_time_ms for c in primary]
-    main_by_open = {c.open_time_ms: c for c in primary}
+    execution_bars = rows if fast else primary
+    opens = [c.open_time_ms for c in execution_bars]
+    main_by_open = {c.open_time_ms: c for c in execution_bars}
     portfolio = Portfolio(initial_cash, fee_rate, quantity_step)
     events, indicators, equity, evaluations = [], [], [], []
     pending, entry = None, None
@@ -87,7 +106,7 @@ def simulate_primary_execution(
 
     def next_open(c):
         i = bisect_right(opens, c.close_time_ms)
-        return opens[i] if i < len(opens) else primary[-1].close_time_ms + 1
+        return opens[i] if i < len(opens) else execution_bars[-1].close_time_ms + 1
 
     def event(kind, side, c, at, **extra):
         return append_event(events, kind, side, c.open_time_ms, at, **extra)
@@ -104,7 +123,7 @@ def simulate_primary_execution(
             valid_open_time_ms=ticket["valid_open_time_ms"],
         )
 
-    def signal(side, c, reason, order=None, priority=False, values=None):
+    def signal(side, c, reason, order=None, priority=False, values=None, order_context=None):
         order = order or {}
         ticket = event(
             "signal",
@@ -124,7 +143,13 @@ def simulate_primary_execution(
                 else {}
             ),
         )
-        return dict(ticket, order=order, priority=priority, entry_atr=(values or {}).get("atr"))
+        return dict(
+            ticket,
+            order=order,
+            priority=priority,
+            entry_atr=(values or {}).get("atr"),
+            order_context=order_context,
+        )
 
     def execute(ticket, c):
         nonlocal entry
@@ -134,8 +159,19 @@ def simulate_primary_execution(
             reason = (
                 risk.buy_block(portfolio)
                 if risk
-                else ("POSITION_ALREADY_OPEN" if portfolio.qty and strategy_id != "DCA@1" else None)
+                else (
+                    "POSITION_ALREADY_OPEN"
+                    if portfolio.qty
+                    and not (
+                        getattr(spec, "allows_position_additions", False)
+                        if modern
+                        else strategy_id == "DCA@1"
+                    )
+                    else None
+                )
             )
+            if not reason and modern:
+                reason = strategy.entry_block_at(c.open_time_ms)
             if not reason and native == "ratings" and ticket["entry_atr"] is None:
                 reason = "INSUFFICIENT_ENTRY_ATR"
         elif not portfolio.qty:
@@ -148,12 +184,14 @@ def simulate_primary_execution(
         if not reason and trigger is not None:
             touched = c.open >= D(trigger) if side == "BUY" else c.open <= D(trigger)
             if not touched:
-                reason = "PRIMARY_OPEN_TRIGGER_NOT_MET"
+                reason = (
+                    "SECONDARY_OPEN_TRIGGER_NOT_MET" if fast else "PRIMARY_OPEN_TRIGGER_NOT_MET"
+                )
         price = slippage_price(c.open, slip, side)
         if not reason and limit is not None:
             allowed = price <= D(limit) if side == "BUY" else price >= D(limit)
             if not allowed:
-                reason = "PRIMARY_OPEN_LIMIT_NOT_MET"
+                reason = "SECONDARY_OPEN_LIMIT_NOT_MET" if fast else "PRIMARY_OPEN_LIMIT_NOT_MET"
         if reason:
             skip(ticket, c, reason, c.open_time_ms)
             return
@@ -202,7 +240,15 @@ def simulate_primary_execution(
         if reason:
             skip(ticket, c, reason, c.open_time_ms)
         else:
-            strategy.on_fill(side, price)
+            if modern:
+                strategy.on_execution(
+                    side,
+                    price,
+                    at_ms=c.open_time_ms,
+                    order_context=ticket["order_context"],
+                )
+            else:
+                strategy.on_fill(side, price)
 
     with localcontext(MONEY_CONTEXT) as ctx:
         ctx.traps[Inexact] = True
@@ -240,14 +286,19 @@ def simulate_primary_execution(
                 risk.close_bar(c, portfolio)
                 if risk.exit_pending and portfolio.qty:
                     priority_reason = "DAILY_LOSS_EXIT"
-            # Explicit end liquidation is scheduled at the final primary opening.
+            # Explicit end liquidation follows the selected opening clock.
             # No artificial close fill or missing future open is manufactured.
             terminal_window = terminal and next_open(c) >= opens[-1]
             if terminal_window:
                 if portfolio.qty and priority_reason is None:
                     priority_reason = "END_LIQUIDATION"
                 elif not portfolio.qty and pending:
-                    skip(pending, c, "END_OF_EXECUTION_WINDOW", c.close_time_ms)
+                    skip(
+                        pending,
+                        c,
+                        "END_OF_SECONDARY_EXECUTION_WINDOW" if fast else "END_OF_EXECUTION_WINDOW",
+                        c.close_time_ms,
+                    )
                     pending = None
             raw_side = strategy.candidate_side
             if pending and not pending["priority"] and raw_side and raw_side != pending["side"]:
@@ -276,14 +327,23 @@ def simulate_primary_execution(
                         None if priority_reason else evaluation.order,
                         bool(priority_reason),
                         evaluation.values,
+                        None if priority_reason else evaluation.order_context,
                     )
                     if pending:
-                        skip(ticket, c, "PENDING_PRIMARY_ORDER", c.close_time_ms)
+                        skip(
+                            ticket,
+                            c,
+                            "PENDING_SECONDARY_ORDER" if fast else "PENDING_PRIMARY_ORDER",
+                            c.close_time_ms,
+                        )
                     else:
                         pending = ticket
             values = {**evaluation.values, **(risk.series(portfolio) if risk else {})}
             indicators.append(
-                dict(open_time_ms=c.open_time_ms, values={k: wire(v) for k, v in values.items()})
+                dict(
+                    open_time_ms=c.open_time_ms,
+                    values={k: wire(v) for k, v in values.items()},
+                )
             )
             evaluations.append(
                 dict(
@@ -296,7 +356,12 @@ def simulate_primary_execution(
             )
             equity.append(dict(open_time_ms=c.open_time_ms, equity=wire(portfolio.mark(c.close))))
         if pending:
-            skip(pending, rows[-1], "NO_FUTURE_PRIMARY_OPEN", rows[-1].close_time_ms)
+            skip(
+                pending,
+                rows[-1],
+                "NO_FUTURE_SECONDARY_OPEN" if fast else "NO_FUTURE_PRIMARY_OPEN",
+                rows[-1].close_time_ms,
+            )
         ctx.traps[Inexact] = False
         summary = portfolio.summary(rows[-1].close)
     return dict(

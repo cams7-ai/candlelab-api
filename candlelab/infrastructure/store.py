@@ -894,7 +894,9 @@ class MongoStore:
             raise AppError("LEASE_LOST", "Posse da tarefa expirada.", status=409)
 
     def save_results(self, job, result):
-        for kind in ("indicators", "events", "equity", "ledger", "evaluations"):
+        for kind in ("indicators", "events", "equity", "ledger", "evaluations") + (
+            ("equity_secondary",) if "equity_secondary" in result else ()
+        ):
             rows = result[kind]
             for offset in range(0, len(rows), self.settings.batch_size):
                 self.renew(job)

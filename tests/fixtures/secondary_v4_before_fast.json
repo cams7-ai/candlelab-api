@@ -1,0 +1,4 @@
+{
+  "result_sha256": "7469d4d3dc8bb8be0027389e358565fd9ce9f059f0d49f09c9ac0670e15ebc53",
+  "config_json": "{\"dataset_id\":\"source\",\"interval\":\"5m\",\"warmup_basis\":\"secondary\",\"trend_filter\":true,\"confirmation_filter\":true,\"body_filter\":true,\"cooldown_filter\":true,\"context_period\":2,\"confirmations\":1,\"cooldown_bars\":0,\"min_body_ratio\":\"0\"}"
+}

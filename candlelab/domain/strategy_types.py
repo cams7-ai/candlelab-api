@@ -12,6 +12,13 @@ class Parameters(BaseModel):
 
 
 @dataclass(frozen=True)
+class OrderContext:
+    """Immutable strategy identity carried by an accepted order."""
+
+    pivot_token: int | None = None
+
+
+@dataclass(frozen=True)
 class Evaluation:
     values: dict
     ready: bool
@@ -19,6 +26,7 @@ class Evaluation:
     reason: str
     order: dict | None = None
     buy_allowed: bool | None = None
+    order_context: OrderContext | None = None
 
 
 @dataclass(frozen=True)
@@ -32,3 +40,4 @@ class StrategySpec:
     required_data: list[str] = field(default_factory=list)
     composition_role: str = "signal"
     components: list[dict] = field(default_factory=list)
+    allows_position_additions: bool = False

@@ -77,5 +77,6 @@ def prepare_secondary_source(store, dataset, config, spec, execution=None):
         list(store.candles(source["id"])),
         INTERVALS[dataset["interval"]],
         INTERVALS[source["interval"]],
+        check_volume=True,
     )
     return source

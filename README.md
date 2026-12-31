@@ -1037,3 +1037,66 @@ Os snapshots da biblioteca `MOMENTUM_RANKING@2` também podem preencher `paramet
 `GET /api/v1/external-sources/pairs-trading/replay-context` fornece metadados validados do manifesto `PAIRS_TRADING_11` para preencher configurações personalizadas: referência BTCUSDT, auxiliar ETHUSDT, intervalo 1h, primeira/última abertura e quantidade. Consulta somente `/v1/mock-info`, sem buscar candles, abrir WebSocket ou publicar fontes; a aquisição mantém a verificação do hash e a comparação HTTP/WebSocket existentes. Reutiliza as variáveis de Pairs Trading. As rotas `/pairs-trading/binance` (candles reais encerrados por HTTP público) e `/pairs-trading/mockoon` continuam recebendo apenas `dataset_id`. Veja o [guia](../candlelab-docs/docs/pairs_trading_mockoon.md#nova-configuração-personalizada).
 
 `GET /api/v1/external-sources/machine-learning/replay-context` consulta somente `/v1/mock-info` e retorna símbolo BTCUSDT, intervalo 1h, período e quantidade do manifesto validado `MACHINE_LEARNING_12`. Valida protocolo, fixture, modelo sintético, formato do hash e 66 aberturas horárias. A leitura não busca previsões, abre WebSocket ou publica fontes; a aquisição HTTP/WebSocket existente continua validando as observações e o hash. Reutiliza as variáveis de Machine Learning. O provedor oficial de previsões permanece sem integração, com requisitos informativos no web. Veja o [guia](../candlelab-docs/docs/machine_learning_mockoon.md#nova-configuração-personalizada).
+
+
+## Contrato de sinais secundários @4 — 31/12/2026
+
+Sem reação rápida, novos processamentos usam `SECONDARY_SIGNALS@4`. Os contratos `@1`, `@2` e `@3`
+continuam reproduzíveis; não há migração nem reescrita dos resultados salvos.
+
+- A pausa é o intervalo mínimo entre **compras executadas**, contado no tempo do
+  intervalo secundário. O limite exato é permitido: 12 candles de 5m equivalem a
+  60 minutos entre compras. Cancelamentos, gatilhos não alcançados e rejeições
+  não iniciam nem reiniciam a pausa.
+- Adições de posição são permitidas somente quando a estratégia declara essa
+  capacidade (Greedy e DCA), respeitando caixa, orçamento e limites de risco.
+  Sinais repetidos ainda não duplicam uma intenção já pendente.
+- A identidade do pivô é congelada na ordem aceita. Com posição aberta, o pivô
+  de saída fica elegível até o preenchimento, inclusive após expiração de uma
+  ordem sem gatilho na abertura. Enquanto em caixa, permanece a regra nativa de
+  invalidação do pivô de venda por toque. Saídas de risco atualizam a posição
+  sem consumir o pivô de uma ordem de estratégia diferente.
+- Sinais e saídas de risco continuam aguardando a próxima abertura principal.
+  Stops exigem que essa abertura satisfaça o gatilho; não se usa o extremo futuro
+  do candle principal. A liquidação final usa a última abertura principal.
+- O alinhamento converte somente o aquecimento explícito. Períodos de médias,
+  ATR e outros indicadores continuam contando candles da fonte escolhida.
+- A cobertura e o OHLC agregado continuam obrigatórios. O volume base agregado
+  também é validado, com tolerância absoluta de `0.00000001` por candle principal.
+
+O resumo mantém `max_drawdown_pct` nos fechamentos secundários e inclui, para
+`@4`, `max_drawdown_primary_pct` nos fechamentos principais. A série `equity`
+continua adequada ao gráfico principal. A série completa é preservada em
+`GET /api/v1/runs/{id}/series?kind=equity_secondary`, com a paginação usual.
+O resumo financeiro permite baixar essa curva em CSV, sem arredondar os valores.
+O histórico e o PDF descrevem a liquidação conforme a resolução efetiva do evento.
+
+As novas regras podem mudar trades, exposição e lucro. Repetir comparações
+relevantes em novas execuções, preservando os snapshots antigos; maior lucro em
+uma grade histórica não comprova estabilidade nem rentabilidade futura.
+
+
+## Reação rápida opcional nos candles secundários
+
+Em **Novo processamento → Intervalos dos sinais e das execuções**, a opção
+**Executar na próxima abertura secundária (reação rápida)** começa desmarcada.
+Ela fica disponível após habilitar os sinais secundários e selecionar uma fonte.
+
+- Desmarcada: `SECONDARY_SIGNALS@4`, execução na próxima abertura principal.
+- Marcada: `SECONDARY_SIGNALS@5` + `SECONDARY_NEXT_OPEN@1`, execução na próxima
+  abertura secundária, inclusive saídas de risco agendadas após o fechamento.
+- O contexto usa somente candles principais fechados e o aquecimento alinhado
+  continua baseado no intervalo principal. Os períodos dos indicadores continuam
+  no secundário.
+- Quando solicitada, a liquidação final do modo rápido usa a última abertura
+  secundária e bloqueia novas entradas nessa janela. Isso também vale para o
+  perfil comum e recortes trimestrais.
+- Stop/limit precisa satisfazer a condição nessa abertura; não há preenchimento
+  intrabar nem criação de uma abertura futura inexistente.
+
+Na API, envie `secondary_signals.execute_on_secondary: true`. Ausência ou `false`
+mantém o contrato padrão e o campo falso é omitido do snapshot, preservando a
+representação anterior. O relógio e o contrato entram na configuração imutável
+por processamento e distinguem pedidos idempotentes. Resultados @1–@4 não são
+convertidos para o modo rápido. Detalhes, PDF e curva detalhada preservam o relógio
+selecionado. O modo rápido pode melhorar ou piorar retorno, drawdown e custos.

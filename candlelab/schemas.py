@@ -195,6 +195,9 @@ class Summary(BaseModel):
     closed_trades: int
     win_rate_pct: DecimalString | None
     max_drawdown_pct: DecimalString
+    max_drawdown_primary_pct: DecimalString | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
 
 class RunMetrics(BaseModel):

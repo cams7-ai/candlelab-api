@@ -156,7 +156,7 @@ def test_new_worker_policy_is_versioned_and_old_snapshot_stays_replayable(client
     primary, source, sess, body = setup_run(client)
     response = client.post(f"/api/v1/sessions/{sess['id']}/runs", json=body)
     new = response.json()
-    assert new["policy"]["secondary_contract"] == "SECONDARY_SIGNALS@3"
+    assert new["policy"]["secondary_contract"] == "SECONDARY_SIGNALS@4"
     assert new["policy"]["execution_policy"].endswith("+PRIMARY_NEXT_OPEN@1")
     assert new["policy"]["secondary_execution_interval"] == "1h"
     assert Worker(store).once()
@@ -288,7 +288,7 @@ def test_idempotency_never_reuses_legacy_execution_for_a_new_clock(client, store
     fresh = client.post(url, json=body, headers={"Idempotency-Key": "new-clock"})
     assert fresh.status_code == 202
     assert fresh.json()["id"] != run["id"]
-    assert fresh.json()["policy"]["secondary_contract"] == "SECONDARY_SIGNALS@3"
+    assert fresh.json()["policy"]["secondary_contract"] == "SECONDARY_SIGNALS@4"
 
 
 @pytest.mark.parametrize("first_stop", [False, True])

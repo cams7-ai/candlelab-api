@@ -160,6 +160,7 @@ def register(registry):
             limitations=limitations,
             required_data=REQUIREMENTS.get(kind, []),
             components=recipe_components(kind),
+            allows_position_additions=kind == "DCA",
         )
 
     for kind, (name, fields, role) in COMPONENT_FIELDS.items():

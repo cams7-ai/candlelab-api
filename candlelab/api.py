@@ -633,7 +633,7 @@ def create_app(settings=None, store=None, binance=None, cache=None, queue=None, 
     )
     def series(
         run_id: str,
-        kind: Literal["indicators", "events", "equity"],
+        kind: Literal["indicators", "events", "equity", "equity_secondary"],
         page: Annotated[Pagination, Depends()],
         times: Annotated[TimeRange, Depends()],
     ):

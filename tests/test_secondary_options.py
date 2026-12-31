@@ -54,7 +54,7 @@ def test_aligned_warmup_is_persisted_and_input_parameters_are_not_rescaled(clien
     run = response.json()
     assert run["parameters"]["warmup_bars"] == 240
     assert run["policy"]["secondary_effective_warmup_bars"] == "2880"
-    assert run["policy"]["secondary_contract"] == "SECONDARY_SIGNALS@3"
+    assert run["policy"]["secondary_contract"] == "SECONDARY_SIGNALS@4"
     assert (
         SecondarySignals.model_validate_json(run["policy"]["secondary_signals"]).trend_filter
         is False
@@ -82,6 +82,7 @@ def test_previous_contract_ignores_new_controls_and_preserves_secondary_warmup()
         *args,
         secondary_candles=lower,
         secondary_config=config.model_copy(update={"warmup_basis": "secondary"}).model_dump(),
+        secondary_contract="SECONDARY_SIGNALS@3",
         base_runner=simulate,
     )
     actual = simulate_secondary(
